@@ -1,516 +1,2756 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destiny 2 Builds &amp; DPS Tracker</title>
+  <title>Destiny 2 Builds & DPS Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            d2: {
+              bg: '#0b0e14',
+              panel: '#121722',
+              card: '#181f2e',
+              hover: '#20293d',
+              border: '#28334a',
+              exotic: '#ceae33',
+              exoticGlow: 'rgba(206, 174, 51, 0.25)',
+              legendary: '#522f65',
+              legendaryBorder: '#7c4899',
+              solar: '#f0631e',
+              arc: '#79bbe8',
+              void: '#8e5ce6',
+              stasis: '#4d88ff',
+              strand: '#35e366',
+              prismatic: '#f472b6',
+              cyan: '#38bdf8'
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    :root {
-      --bg: #0c0f16;
-      --panel: #141924;
-      --panel-2: #1b2231;
-      --border: #2a3347;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-      --good: #34d399;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      background-color: #0b0e14;
+      color: #e2e8f0;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(206, 174, 51, 0.05) 0%, transparent 45%);
+      min-height: 100vh;
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 24px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+    .font-d2 { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.04em; }
+    .exotic-card {
+      background: linear-gradient(135deg, rgba(206, 174, 51, 0.16) 0%, rgba(24, 31, 46, 0.95) 100%);
+      border: 1px solid rgba(206, 174, 51, 0.65);
+      box-shadow: 0 0 18px rgba(206, 174, 51, 0.12);
     }
-    .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
-    .brand span { color: var(--accent-2); }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab-btn {
-      background: var(--panel-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
+    .legendary-card {
+      background: linear-gradient(135deg, rgba(82, 47, 101, 0.28) 0%, rgba(24, 31, 46, 0.95) 100%);
+      border: 1px solid rgba(124, 72, 153, 0.45);
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #0b0e14; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #28334a; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3b4b6b; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    main { max-width: 1200px; margin: 24px auto; padding: 0 20px 60px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    h2, h3 { margin: 0 0 12px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.92rem;
-      margin-bottom: 10px;
-    }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--accent-2);
-    }
-    .dps-val { font-weight: 700; color: var(--good); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 640px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 22px;
-    }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .animate-fade-slide { animation: fadeSlide 0.22s ease-out forwards; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">D2 LOADOUT &amp; <span>DPS LAB</span></div>
-    <nav id="nav-tabs">
-      <button class="tab-btn active" data-tab="Ty">Ty</button>
-      <button class="tab-btn" data-tab="Karson">Karson</button>
-      <button class="tab-btn" data-tab="Konner">Konner</button>
-      <button class="tab-btn" data-tab="Ranking">Ranking</button>
-    </nav>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#0b0e14]/90 backdrop-blur-md border-b border-d2-border">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- 3-Bar Drawer Button -->
+        <button id="openDrawerBtn" aria-label="Open Navigation Menu" class="p-2.5 rounded-xl bg-d2-card hover:bg-d2-hover border border-d2-border text-slate-200 transition flex items-center justify-center group">
+          <svg class="w-5 h-5 text-sky-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Destiny Tricorn Emblem + Title -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('builds')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/20 to-sky-500/20 border border-amber-400/40 flex items-center justify-center shadow-inner">
+            <svg class="w-5 h-5 text-d2-exotic" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L9.2 8.5L2 9.2L7.5 14L5.8 21L12 17.3L18.2 21L16.5 14L22 9.2L14.8 8.5L12 2Z" opacity="0.25"/>
+              <path d="M12 3L14.5 9.5L21 10L16 14.5L17.5 21L12 17.5L6.5 21L8 14.5L3 10L9.5 9.5L12 3ZM12 7.2L10.6 10.8L6.8 11.1L9.7 13.6L8.8 17.3L12 15.3L15.2 17.3L14.3 13.6L17.2 11.1L13.4 10.8L12 7.2Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-d2 font-bold text-lg sm:text-xl tracking-wider uppercase text-white leading-none">Vanguard Command</h1>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-d2-exotic border border-amber-500/30">Build & DPS Hub</span>
+            </div>
+            <p id="currentViewSubtitle" class="text-xs text-slate-400 mt-0.5">Guardian Loadouts & Damage Lab</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Top Pill Navigation (Desktop) -->
+      <nav class="hidden xl:flex items-center gap-1.5 bg-d2-panel p-1 rounded-xl border border-d2-border">
+        <button onclick="navigateTo('builds')" data-nav="builds" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Builds</button>
+        <button onclick="navigateTo('rankings')" data-nav="rankings" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">🏆 Rankings</button>
+        <button onclick="navigateTo('motorcycles')" data-nav="motorcycles" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">🏍️ Motorcycles</button>
+        <button onclick="navigateTo('todos')" data-nav="todos" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">✅ To-Do Lists</button>
+        <button onclick="navigateTo('fireteam')" data-nav="fireteam" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Fireteam DPS</button>
+        <button onclick="navigateTo('roulette')" data-nav="roulette" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Roulette</button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button onclick="openDimImportModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span class="hidden sm:inline">Import DIM Link</span>
+          <span class="sm:hidden">DIM</span>
+        </button>
+        <button onclick="openNewBuildModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-amber-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">New Build</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main id="app"></main>
-
-  <div class="modal-backdrop" id="inspect-modal">
-    <div class="modal">
-      <div class="modal-top">
-        <h3 id="modal-title">Build Inspect</h3>
-        <button class="secondary" id="close-modal">Close</button>
+  <!-- 3-Bar Slide-Out Navigation Drawer -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 w-72 sm:w-80 bg-[#0f141e] border-r border-d2-border z-50 transform -translate-x-full transition-transform duration-250 flex flex-col">
+    <div class="p-4 border-b border-d2-border flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-d2-exotic animate-pulse"></span>
+        <span class="font-d2 font-bold text-lg uppercase tracking-wider text-white">Director Navigation</span>
       </div>
-      <div id="modal-body"></div>
+      <button onclick="closeDrawer()" class="p-2 rounded-lg hover:bg-d2-card text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-5">
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Core Loadouts & DPS</div>
+        <div class="space-y-1">
+          <button onclick="navigateTo('builds'); closeDrawer();" data-drawer="builds" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🛡️</span> Guardian Builds</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" id="drawerBuildCount">20</span>
+          </button>
+          <button onclick="navigateTo('rankings'); closeDrawer();" data-drawer="rankings" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🏆</span> Rankings (Top 5 Combined)</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">LIVE</span>
+          </button>
+          <button onclick="navigateTo('fireteam'); closeDrawer();" data-drawer="fireteam" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🔥</span> Fireteam DPS Planner</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Fireteam Progress & Logs</div>
+        <div class="space-y-1">
+          <button onclick="navigateTo('motorcycles'); closeDrawer();" data-drawer="motorcycles" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🏍️</span> Motorcycles Tracker</span>
+            <span id="drawerMotoTotal" class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">7</span>
+          </button>
+          <button onclick="navigateTo('todos'); closeDrawer();" data-drawer="todos" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>✅</span> Player To-Do Lists</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Arsenal & Reference</div>
+        <div class="space-y-1">
+          <button onclick="navigateTo('armor'); closeDrawer();" data-drawer="armor" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>🪖</span> Armor Set Bonuses
+          </button>
+          <button onclick="navigateTo('godrolls'); closeDrawer();" data-drawer="godrolls" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>🔫</span> Weapon Godrolls
+          </button>
+          <button onclick="navigateTo('catalysts'); closeDrawer();" data-drawer="catalysts" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>✨</span> Exotic Catalysts
+          </button>
+          <button onclick="navigateTo('bosses'); closeDrawer();" data-drawer="bosses" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>💀</span> Raid & Dungeon Bosses
+          </button>
+          <button onclick="navigateTo('challenges'); closeDrawer();" data-drawer="challenges" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>⚔️</span> Challenges
+          </button>
+          <button onclick="navigateTo('roulette'); closeDrawer();" data-drawer="roulette" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <span>🎲</span> Loadout Roulette
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-d2-border bg-d2-panel/60">
+      <button onclick="resetAllData()" class="w-full py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-xs text-slate-400 hover:text-rose-300 transition">
+        Reset Sheet Data to Defaults
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Container -->
+  <main id="appContainer" class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+    <!-- Dynamic View Injected Here -->
+  </main>
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- CHARACTER INSPECT MODAL (Destiny 2 In-Game Style) -->
+  <div id="inspectModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto bg-[#111622] border border-d2-border rounded-2xl shadow-2xl overflow-hidden my-4 animate-fade-slide">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#182032] via-[#131926] to-[#1a1f2c] px-5 py-4 border-b border-d2-border flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="inspectPlayerBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider">TY</span>
+          <div>
+            <h2 id="inspectBuildName" class="font-d2 text-2xl font-bold text-white uppercase tracking-wide">Build Name</h2>
+            <p id="inspectMetaSubtitle" class="text-xs text-slate-400">Subclass • Purpose</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="inspectDimLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">
+            Open in DIM ↗
+          </a>
+          <button onclick="openEditBuildFromInspect()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold transition">
+            Edit Build & DPS
+          </button>
+          <button onclick="closeInspectModal()" class="p-2 rounded-xl bg-d2-card hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-d2-border transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inspect Sub-Navigation Tabs -->
+      <div class="flex border-b border-d2-border bg-d2-panel px-4 overflow-x-auto">
+        <button onclick="switchInspectTab('overview')" data-inspect-tab="overview" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Character Overview</button>
+        <button onclick="switchInspectTab('subclass')" data-inspect-tab="subclass" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Subclass & Aspects</button>
+        <button onclick="switchInspectTab('weapons')" data-inspect-tab="weapons" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Weapons & Perks</button>
+        <button onclick="switchInspectTab('armor')" data-inspect-tab="armor" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Armor, Stats & Mods</button>
+        <button onclick="switchInspectTab('dps')" data-inspect-tab="dps" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Dual DPS Test Labs</button>
+      </div>
+
+      <!-- Inspect Dynamic Body -->
+      <div id="inspectModalBody" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- DIM LINK AUTO-IMPORTER MODAL -->
+  <div id="dimImportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-d2-panel border border-d2-border rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-slide">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <span class="text-sky-400">🔗</span> DIM Link Auto-Importer
+        </h3>
+        <button onclick="closeDimImportModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        Paste a <span class="text-sky-300 font-semibold">destinyitemmanager.com</span> loadout URL or DIM share link below. The parser extracts the Subclass, Super, Exotic Armor, Weapons, Aspects, Fragments, and Stats automatically.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Guardian Owner</label>
+          <select id="dimImportPlayer" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Ty">Ty</option>
+            <option value="Karson">Karson</option>
+            <option value="Konner">Konner</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Build Name</label>
+          <input id="dimImportName" type="text" placeholder="e.g., Prismatic Celestial Still Hunt" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">DIM URL or Loadout JSON</label>
+          <textarea id="dimImportUrl" rows="3" placeholder="https://dim.gg/..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-sky-200 font-mono"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeDimImportModal()" class="px-4 py-2 rounded-xl bg-d2-card text-slate-300 text-xs font-semibold">Cancel</button>
+          <button onclick="processDimImport()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Parse & Add Build</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT BUILD MODAL -->
+  <div id="buildEditorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="bg-d2-panel border border-d2-border rounded-2xl max-w-4xl mx-auto p-6 shadow-2xl my-6 animate-fade-slide">
+      <div class="flex items-center justify-between pb-4 border-b border-d2-border mb-5">
+        <h3 id="buildEditorTitle" class="font-d2 text-2xl font-bold text-white uppercase tracking-wider">Create / Edit Build</h3>
+        <button onclick="closeBuildEditorModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <form id="buildEditorForm" onsubmit="saveBuildForm(event)" class="space-y-5">
+        <input type="hidden" id="editBuildId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Player</label>
+            <select id="editPlayer" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Ty">Ty</option>
+              <option value="Karson">Karson</option>
+              <option value="Konner">Konner</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Build Name *</label>
+            <input id="editName" required type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Purpose / Role</label>
+            <input id="editPurpose" type="text" placeholder="Raid DPS / Add Clear / GM" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Subclass</label>
+            <select id="editSubclass" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Solar">Solar</option>
+              <option value="Arc">Arc</option>
+              <option value="Void">Void</option>
+              <option value="Stasis">Stasis</option>
+              <option value="Strand">Strand</option>
+              <option value="Prismatic">Prismatic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Super</label>
+            <input id="editSuper" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Exotic Armor</label>
+            <input id="editExoticArmor" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-amber-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Kinetic / Primary Weapon</label>
+            <input id="editPrimary" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Energy / Secondary Weapon</label>
+            <input id="editSecondary" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Power / Heavy Weapon</label>
+            <input id="editHeavy" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Armor Stats (Top 3 Automatically Highlighted on Rankings)</label>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <div><label class="text-[11px] text-slate-400">Weapons</label><input id="statWeapons" type="number" value="100" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label class="text-[11px] text-slate-400">Health</label><input id="statHealth" type="number" value="60" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label class="text-[11px] text-slate-400">Class</label><input id="statClass" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label class="text-[11px] text-slate-400">Grenade</label><input id="statGrenade" type="number" value="80" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label class="text-[11px] text-slate-400">Super</label><input id="statSuper" type="number" value="100" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label class="text-[11px] text-slate-400">Melee</label><input id="statMelee" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+          </div>
+        </div>
+
+        <!-- Dual DPS Test Labs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-d2-card border border-d2-border space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">DPS Test Lab 1</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-slate-400">Timer Preset</label>
+                <select id="dps1Preset" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="Well Timer (30s)">Well Timer (30s)</option>
+                  <option value="Short Phase">Short Phase</option>
+                  <option value="Long Phase (45s)">Long Phase (45s)</option>
+                  <option value="Custom Timer">Custom Timer</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Seconds</label>
+                <input id="dps1Seconds" type="number" step="0.1" value="30" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Total Damage</label>
+              <input id="dps1Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-amber-300">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Extra Buffs & Debuffs Used</label>
+              <input id="dps1Buffs" type="text" placeholder="Well, Tractor, 3x Surge..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-d2-card border border-d2-border space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">DPS Test Lab 2</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-slate-400">Timer Preset</label>
+                <select id="dps2Preset" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="Well Timer (30s)">Well Timer (30s)</option>
+                  <option value="Short Phase">Short Phase</option>
+                  <option value="Long Phase (45s)">Long Phase (45s)</option>
+                  <option value="Custom Timer">Custom Timer</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Seconds</label>
+                <input id="dps2Seconds" type="number" step="0.1" value="15" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Total Damage</label>
+              <input id="dps2Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-sky-300">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Extra Buffs & Debuffs Used</label>
+              <input id="dps2Buffs" type="text" placeholder="Radiant, Tether..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Artifact Perks</label>
+            <input id="editArtifact" type="text" placeholder="Void/Solar Surge, Limit Break..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">DIM URL</label>
+            <input id="editDimUrl" type="url" placeholder="https://dim.gg/..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-sky-300" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-d2-border">
+          <button type="button" onclick="closeBuildEditorModal()" class="px-4 py-2 rounded-xl bg-d2-card text-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-lg shadow-amber-500/20">Save Build</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "d2_tracker_prototype_v1";
-    const PLAYERS = ["Ty", "Karson", "Konner"];
+    // =========================================================================
+    // 1. INITIAL STATE & SPREADSHEET SEED DATA (13 Ty Builds + 7 Karson Builds)
+    // =========================================================================
+    const STORAGE_KEY = 'd2_vanguard_tracker_v3';
 
-    const defaultData = {
-      Ty: [
-        {
-          id: "ty-1",
-          dimLink: "https://dim.gg/r7rmtbq/Well-Add-Clear",
-          buildName: "Well - Add Clear",
-          purpose: "Add Clear",
-          subclass: "Solar",
-          super: "Well of Radiance",
-          exoticArmor: "Karnstein Armlets",
-          primary: "Mint Retrograde",
-          secondary: "Yeartide Apex",
-          heavy: "Sleeper Simulant",
-          totalDamage: 0,
-          timerSec: 30,
-          notes: "Starter build from tracker"
+    const DEFAULT_BUILDS = [
+      // ---------------- TY'S 13 BUILDS ----------------
+      {
+        id: 'ty-1',
+        player: 'Ty',
+        name: 'Song of Flame Melee with Slug',
+        purpose: 'Close-Range Boss DPS',
+        subclass: 'Solar',
+        super: 'Song of Flame',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
+        aspects: ['Touch of Flame', 'Hellion'],
+        fragments: ['Ember of Torches', 'Ember of Singeing', 'Ember of Ashes', 'Ember of Solace'],
+        artifact: 'Solar Fulmination, Flint Striker, Rays of Precision',
+        weapons: {
+          primary: { name: 'Heritage (Recombination)', exotic: false, perks: 'Reconstruction / Recombination' },
+          secondary: { name: 'First In, Last Out (Slug)', exotic: false, perks: 'Auto-Loading / Vorpal Weapon' },
+          heavy: { name: 'Tractor Cannon', exotic: true, perks: 'Repulsor Force / The Scientific Method' }
         },
-        {
-          id: "ty-2",
-          dimLink: "",
-          buildName: "Song of Flame Melee with Slug",
-          purpose: "Boss DPS - Close",
-          subclass: "Solar",
-          super: "Song of Flame",
-          exoticArmor: "Winters Guile",
-          primary: "Perfect Paradox",
-          secondary: "Unvoiced",
-          heavy: "Tractor Cannon",
-          totalDamage: 179338,
-          timerSec: 20,
-          notes: "Short Phase test"
-        }
+        exoticArmor: 'Sunbracers / Necrotic Grips',
+        armorSet: '4-Piece VoG / Raid Mod Setup',
+        stats: { Weapons: 176, Health: 52, Class: 68, Grenade: 74, Super: 98, Melee: 100 },
+        mods: ['3x Solar/Kinetic Weapon Surge', 'Time Dilation', 'Heavy Handed', 'Lucent Blade'],
+        dimUrl: 'https://dim.gg/song-of-flame-slug',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 187987, buffs: 'Song of Flame, Radiant, Tractor Cannon (30%), 3x Surge' },
+          { preset: 'Short Phase', seconds: 15, totalDamage: 104200, buffs: 'Song of Flame, Tractor Cannon, 3x Surge' }
+        ]
+      },
+      {
+        id: 'ty-2',
+        player: 'Ty',
+        name: 'Well - Truth',
+        purpose: 'Rocket Burst / Well Support',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
+        aspects: ['Touch of Flame', 'Icarus Dash'],
+        fragments: ['Ember of Benevolence', 'Ember of Torches', 'Ember of Empyrean', 'Ember of Ashes'],
+        artifact: 'Argent Ordnance, Void Hegemony',
+        weapons: {
+          primary: { name: 'Supremacy (Kinetic Sniper)', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
+          secondary: { name: 'Cartesian Coordinate', exotic: false, perks: 'Lead from Gold / Vorpal Weapon' },
+          heavy: { name: 'Truth (Catalyst)', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+        },
+        exoticArmor: 'Lunafaction Boots',
+        armorSet: '2-Piece Crystocrene + 2-Piece VoG',
+        stats: { Weapons: 162, Health: 60, Class: 72, Grenade: 84, Super: 100, Melee: 45 },
+        mods: ['3x Void Weapon Surge', 'Void Holster', 'Time Dilation', '2x Void Reserves'],
+        dimUrl: 'https://dim.gg/well-truth',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 126353, buffs: 'Well of Radiance, Lunafaction, Tractor Cannon, 3x Void Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 174900, buffs: 'Well of Radiance, Lunafaction, Tractor, Sniper Swap' }
+        ]
+      },
+      {
+        id: 'ty-3',
+        player: 'Ty',
+        name: 'Well - 1k',
+        purpose: 'Solar Heavy Fusion DPS',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
+        aspects: ['Touch of Flame', 'Hellion'],
+        fragments: ['Ember of Ashes', 'Ember of Char', 'Ember of Eruption', 'Ember of Singeing'],
+        artifact: 'Rays of Precision, Solar Fulmination, Heart of the Flame',
+        weapons: {
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading Holster / Recombination' },
+          secondary: { name: 'Zaouli’s Bane', exotic: false, perks: 'Explosive Payload / Incandescent' },
+          heavy: { name: 'One Thousand Voices', exotic: true, perks: 'Ahamkara’s Eye / Unforeseen Repercussions' }
+        },
+        exoticArmor: 'Rain of Fire',
+        armorSet: '4-Piece Descending Echo',
+        stats: { Weapons: 158, Health: 65, Class: 70, Grenade: 78, Super: 100, Melee: 50 },
+        mods: ['3x Solar Weapon Surge', 'Time Dilation', 'Solar Scavenger', 'Ashes to Assets'],
+        dimUrl: 'https://dim.gg/well-1k',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 123794, buffs: 'Well of Radiance, Rain of Fire Reload, 3x Solar Surge, Ignition' },
+          { preset: 'Short Phase', seconds: 15, totalDamage: 74500, buffs: 'Well of Radiance, 3x Solar Surge' }
+        ]
+      },
+      {
+        id: 'ty-4',
+        player: 'Ty',
+        name: 'Prismatic DPS',
+        purpose: 'All-Around Raid Boss DPS',
+        subclass: 'Prismatic',
+        super: 'Needlestorm',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
+        aspects: ['Feed the Void', 'Hellion'],
+        fragments: ['Facet of Dominance', 'Facet of Purpose', 'Facet of Courage', 'Facet of Dawn', 'Facet of Ruin'],
+        artifact: 'Transcendence Extender, Shieldcrush, Expanding Abyss',
+        weapons: {
+          primary: { name: 'The Call (Rocket Sidearm)', exotic: false, perks: 'Lead from Gold / One for All' },
+          secondary: { name: 'Still Hunt', exotic: true, perks: 'Cayde’s Retribution / Golden Munitions' },
+          heavy: { name: 'Edge Transit (Envious/BnS)', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+        },
+        exoticArmor: 'Solipsism (Apotheosis / Star-Eater)',
+        armorSet: '4-Piece CODA',
+        stats: { Weapons: 170, Health: 55, Class: 64, Grenade: 92, Super: 100, Melee: 60 },
+        mods: ['3x Void Weapon Surge', 'Time Dilation', 'Font of Wisdom', 'Siphon'],
+        dimUrl: 'https://dim.gg/prismatic-warlock-dps',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 121170, buffs: 'Star-Eater x6 Needlestorm, Transcendence, Bait & Switch, 3x Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 184600, buffs: 'Star-Eater x6, Transcendence, Well, Tether' }
+        ]
+      },
+      {
+        id: 'ty-5',
+        player: 'Ty',
+        name: 'Well - Sleeper',
+        purpose: 'Precision Crit Boss DPS',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Healing Grenade' },
+        aspects: ['Touch of Flame', 'Icarus Dash'],
+        fragments: ['Ember of Benevolence', 'Ember of Torches', 'Ember of Solace', 'Ember of Singeing'],
+        artifact: 'From Whence You Came, Precision Instrument',
+        weapons: {
+          primary: { name: 'Succession', exotic: false, perks: 'Reconstruction / Vorpal Weapon' },
+          secondary: { name: 'Null Composure', exotic: false, perks: 'Feeding Frenzy / High-Impact Reserves' },
+          heavy: { name: 'Sleeper Simulant', exotic: true, perks: 'Dornröschen / Moving Target' }
+        },
+        exoticArmor: 'Lunafaction Boots',
+        armorSet: '4-Piece Seventh Seraph',
+        stats: { Weapons: 165, Health: 60, Class: 68, Grenade: 72, Super: 100, Melee: 48 },
+        mods: ['3x Solar Weapon Surge', 'Solar Holster', 'Time Dilation'],
+        dimUrl: 'https://dim.gg/well-sleeper',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 118340, buffs: 'Well of Radiance, Divinity/Tractor, 3x Solar Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 169200, buffs: 'Well of Radiance, Divinity, 3x Solar Surge' }
+        ]
+      },
+      {
+        id: 'ty-6',
+        player: 'Ty',
+        name: 'Well - Whisper',
+        purpose: 'Long-Range Sustained Crit',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
+        aspects: ['Touch of Flame', 'Hellion'],
+        fragments: ['Ember of Benevolence', 'Ember of Ashes', 'Ember of Torches', 'Ember of Empyrean'],
+        artifact: 'Sniper’s Meditation, Solar Fulmination',
+        weapons: {
+          primary: { name: 'Midnight Coup', exotic: false, perks: 'Firefly / One for All' },
+          secondary: { name: 'Ikelos_SR_v1.0.3', exotic: false, perks: 'Fourth Time’s the Charm / Focused Fury' },
+          heavy: { name: 'Whisper of the Worm', exotic: true, perks: 'White Nail / Whispered Breathing' }
+        },
+        exoticArmor: 'Speaker’s Sight',
+        armorSet: '4-Piece Exodus Down',
+        stats: { Weapons: 160, Health: 62, Class: 75, Grenade: 80, Super: 96, Melee: 44 },
+        mods: ['3x Solar Weapon Surge', 'Solar Targeting', 'Time Dilation'],
+        dimUrl: 'https://dim.gg/well-whisper',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 106800, buffs: 'Well of Radiance, Whispered Breathing, 3x Solar Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 179500, buffs: 'Well of Radiance, Whispered Breathing, 3x Solar Surge' }
+        ]
+      },
+      {
+        id: 'ty-7',
+        player: 'Ty',
+        name: 'Prismatic Getaway Buddy',
+        purpose: 'Add Clear / GM Survivability',
+        subclass: 'Prismatic',
+        super: 'Nova Bomb: Cataclysm',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
+        aspects: ['Feed the Void', 'Bleak Watcher'],
+        fragments: ['Facet of Dominance', 'Facet of Protection', 'Facet of Purpose', 'Facet of Hope', 'Facet of Balance'],
+        artifact: 'Galvanic Armor, Elemental Siphon',
+        weapons: {
+          primary: { name: 'The Call', exotic: false, perks: 'Demo / Desperate Measures' },
+          secondary: { name: 'Graviton Lance', exotic: true, perks: 'Black Hole / Vorpal Weapon' },
+          heavy: { name: 'Hammerhead', exotic: false, perks: 'Rewind Rounds / Killing Tally' }
+        },
+        exoticArmor: 'Getaway Artist',
+        armorSet: '4-Piece VoG',
+        stats: { Weapons: 120, Health: 75, Class: 82, Grenade: 100, Super: 88, Melee: 65 },
+        mods: ['Firepower', 'Innervation', 'Absolution', '2x Void Surge'],
+        dimUrl: 'https://dim.gg/prismatic-getaway',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 88400, buffs: 'Devour, Arc Soul, Stasis Turret, Nova Bomb' }
+        ]
+      },
+      {
+        id: 'ty-8',
+        player: 'Ty',
+        name: 'Cenotaph Div Well',
+        purpose: 'Team Support & Heavy Ammo Gen',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
+        aspects: ['Touch of Flame', 'Icarus Dash'],
+        fragments: ['Ember of Benevolence', 'Ember of Singeing', 'Ember of Torches', 'Ember of Empyrean'],
+        artifact: 'Authorized Mods: Trace Rifles',
+        weapons: {
+          primary: { name: 'Riptide', exotic: false, perks: 'Auto-Loading / Chill Clip' },
+          secondary: { name: 'Divinity', exotic: true, perks: 'Judgment / Penance' },
+          heavy: { name: 'Apex Predator', exotic: false, perks: 'Reconstruction / Bait and Switch' }
+        },
+        exoticArmor: 'Cenotaph Mask',
+        armorSet: '4-Piece VoG',
+        stats: { Weapons: 115, Health: 70, Class: 85, Grenade: 78, Super: 100, Melee: 55 },
+        mods: ['3x Solar Surge', 'Special Finisher', 'Heavy Ammo Finder'],
+        dimUrl: 'https://dim.gg/cenotaph-div',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 79200, buffs: 'Well of Radiance, Divinity Cage (15% Weaken)' }
+        ]
+      },
+      {
+        id: 'ty-9',
+        player: 'Ty',
+        name: 'Sunbracers Add Clear Swap',
+        purpose: 'Encounter Add Clear / Solar',
+        subclass: 'Solar',
+        super: 'Well of Radiance',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Solar Grenade' },
+        aspects: ['Touch of Flame', 'Heat Rises'],
+        fragments: ['Ember of Empyrean', 'Ember of Ashes', 'Ember of Singeing', 'Ember of Resolve'],
+        artifact: 'Solar Fulmination, Flint Striker',
+        weapons: {
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Sunshot', exotic: true, perks: 'Sunburn / Highlights' },
+          heavy: { name: 'Apex Predator', exotic: false, perks: 'Reconstruction / Bait and Switch' }
+        },
+        exoticArmor: 'Sunbracers',
+        armorSet: '2-Piece Crystocrene + 2-Piece Seventh Seraph',
+        stats: { Weapons: 110, Health: 68, Class: 74, Grenade: 96, Super: 90, Melee: 100 },
+        mods: ['Momentum Transfer', 'Heavy Handed', 'Ashes to Assets'],
+        dimUrl: 'https://dim.gg/sunbracers-swap',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 92450, buffs: 'Sunbracers x5 Lava Blobs, Restoration x2, Radiant' }
+        ]
+      },
+      {
+        id: 'ty-10',
+        player: 'Ty',
+        name: 'Void Briarbinds Contraverse',
+        purpose: 'Void Weaken & Add Control',
+        subclass: 'Void',
+        super: 'Nova Bomb: Vortex',
+        abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Pocket Singularity', grenade: 'Vortex Grenade' },
+        aspects: ['Feed the Void', 'Child of the Old Gods'],
+        fragments: ['Echo of Undermining', 'Echo of Remnants', 'Echo of Instability', 'Echo of Harvest'],
+        artifact: 'Expanding Abyss, Void Hegemony',
+        weapons: {
+          primary: { name: 'Witherhoard', exotic: true, perks: 'Primeval’s Torment' },
+          secondary: { name: 'Recluse', exotic: false, perks: 'Repulsor Brace / Desperate Measures' },
+          heavy: { name: 'Falling Guillotine', exotic: false, perks: 'Frenzy / Whirlwind Blade' }
+        },
+        exoticArmor: 'Briarbinds',
+        armorSet: '4-Piece Descending Echo',
+        stats: { Weapons: 118, Health: 72, Class: 95, Grenade: 100, Super: 85, Melee: 45 },
+        mods: ['2x Void Surge', 'Bolstering Detonation', 'Reaper'],
+        dimUrl: 'https://dim.gg/void-briarbinds',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 84100, buffs: 'Void Soul Weaken (15%), Expanding Abyss, Nova Bomb' }
+        ]
+      },
+      {
+        id: 'ty-11',
+        player: 'Ty',
+        name: 'Arc Geomag Chaos Reach',
+        purpose: 'Arc Add Clear & Mid-Boss Melt',
+        subclass: 'Arc',
+        super: 'Chaos Reach',
+        abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Chain Lightning', grenade: 'Pulse Grenade' },
+        aspects: ['Electrostatic Mind', 'Arc Soul'],
+        fragments: ['Spark of Ions', 'Spark of Shock', 'Spark of Magnitude', 'Spark of Discharge'],
+        artifact: 'Galvanic Armor, Arc Compounding',
+        weapons: {
+          primary: { name: 'Riptide', exotic: false, perks: 'Auto-Loading / Chill Clip' },
+          secondary: { name: 'Coldheart', exotic: true, perks: 'Cold Fusion / Longest Winter' },
+          heavy: { name: 'Wendigo GL3', exotic: false, perks: 'Auto-Loading / Explosive Light' }
+        },
+        exoticArmor: 'Geomag Stabilizers',
+        armorSet: '4-Piece CODA',
+        stats: { Weapons: 124, Health: 65, Class: 80, Grenade: 88, Super: 100, Melee: 55 },
+        mods: ['2x Arc Surge', 'Ionic Trace Font', 'Dynamo'],
+        dimUrl: 'https://dim.gg/arc-geomag',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 95600, buffs: 'Geomag Extended Chaos Reach, Jolt, 2x Arc Surge' }
+        ]
+      },
+      {
+        id: 'ty-12',
+        player: 'Ty',
+        name: 'Strand Swarmers Threadling',
+        purpose: 'Strand Unravel & Ad Clear',
+        subclass: 'Strand',
+        super: 'Needlestorm',
+        abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Threadling Grenade' },
+        aspects: ['Mindspun Invocation', 'Weavewalk'],
+        fragments: ['Thread of Evolution', 'Thread of Generation', 'Thread of Rebirth', 'Thread of Continuity'],
+        artifact: 'Horde Shuttle, Unraveling Orbs',
+        weapons: {
+          primary: { name: 'Quicksilver Storm', exotic: true, perks: 'Rocket Tracers / Grenade Chaser' },
+          secondary: { name: 'Forbearance', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
+          heavy: { name: 'Cataphract GL3', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+        },
+        exoticArmor: 'Swarmers',
+        armorSet: '4-Piece Exodus Down',
+        stats: { Weapons: 132, Health: 64, Class: 76, Grenade: 96, Super: 92, Melee: 58 },
+        mods: ['2x Strand Surge', 'Firepower', 'Harmonic Siphon'],
+        dimUrl: 'https://dim.gg/strand-swarmers',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 97800, buffs: 'Unravel, Thread of Evolution, Needlestorm' }
+        ]
+      },
+      {
+        id: 'ty-13',
+        player: 'Ty',
+        name: 'Stasis Osmiomancy Bleak Watcher',
+        purpose: 'GM Crowd Control & Freeze',
+        subclass: 'Stasis',
+        super: 'Winter’s Wrath',
+        abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Penumbral Blast', grenade: 'Coldsnap Grenade' },
+        aspects: ['Bleak Watcher', 'Iceflare Bolts'],
+        fragments: ['Whisper of Durance', 'Whisper of Torment', 'Whisper of Chains', 'Whisper of Fissures'],
+        artifact: 'Hail the Storm, Pillar of Ice',
+        weapons: {
+          primary: { name: 'Verglas Curve', exotic: true, perks: 'Hail Barrage' },
+          secondary: { name: 'Indebted Kindness', exotic: false, perks: 'Lead from Gold / Voltshot' },
+          heavy: { name: 'Cold Comfort', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+        },
+        exoticArmor: 'Osmiomancy Gloves',
+        armorSet: '2-Piece Crystocrene + 2-Piece VoG',
+        stats: { Weapons: 108, Health: 78, Class: 82, Grenade: 100, Super: 80, Melee: 50 },
+        mods: ['2x Grenade Kickstart', 'Innervation', 'Bomber'],
+        dimUrl: 'https://dim.gg/stasis-osmiomancy',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 76500, buffs: 'Shatter Damage, Cold Comfort Bait & Switch' }
+        ]
+      },
+
+      // ---------------- KARSON'S 7 BUILDS ----------------
+      {
+        id: 'karson-1',
+        player: 'Karson',
+        name: 'Glacial Quake/ Truth',
+        purpose: 'Mega Boss Melt / Stasis Crystals',
+        subclass: 'Stasis',
+        super: 'Glacial Quake',
+        abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shiver Strike', grenade: 'Glacier Grenade' },
+        aspects: ['Howl of the Storm', 'Tectonic Harvest'],
+        fragments: ['Whisper of Fissures', 'Whisper of Rending', 'Whisper of Shards', 'Whisper of Impetus'],
+        artifact: 'Hail the Storm, Argent Ordnance',
+        weapons: {
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'The Call', exotic: false, perks: 'Lead from Gold / Vorpal' },
+          heavy: { name: 'Truth (Catalyst)', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+        },
+        exoticArmor: 'Synthoceps',
+        armorSet: '2-Piece Crystocrene + 2-Piece VoG',
+        stats: { Weapons: 184, Health: 54, Class: 62, Grenade: 76, Super: 100, Melee: 92 },
+        mods: ['3x Void Weapon Surge', 'Time Dilation', 'Void Holster', 'Stasis Siphon'],
+        dimUrl: 'https://dim.gg/karson-glacial-truth',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 193600, buffs: 'Synthoceps Biotic Enhancements, Glacial Quake Shatter, Well, Tractor, 3x Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 241800, buffs: 'Synthoceps, Glacial Quake, Tractor, Truth Dump' }
+        ]
+      },
+      {
+        id: 'karson-2',
+        player: 'Karson',
+        name: 'Glacial Quake/ Queensbreaker',
+        purpose: 'Stasis Shatter + Precision Linear',
+        subclass: 'Stasis',
+        super: 'Glacial Quake',
+        abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shiver Strike', grenade: 'Glacier Grenade' },
+        aspects: ['Howl of the Storm', 'Diamond Lance'],
+        fragments: ['Whisper of Fissures', 'Whisper of Conduction', 'Whisper of Shards', 'Whisper of Torment'],
+        artifact: 'Hail the Storm, Arc Compounding',
+        weapons: {
+          primary: { name: 'Succession', exotic: false, perks: 'Reconstruction / Firing Line' },
+          secondary: { name: 'Forbearance', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
+          heavy: { name: 'The Queenbreaker', exotic: true, perks: 'Wire Rifle / Marksman Sights' }
+        },
+        exoticArmor: 'Synthoceps',
+        armorSet: '4-Piece VoG',
+        stats: { Weapons: 174, Health: 58, Class: 60, Grenade: 74, Super: 100, Melee: 88 },
+        mods: ['3x Arc Weapon Surge', 'Time Dilation', 'Arc Holster'],
+        dimUrl: 'https://dim.gg/karson-glacial-queensbreaker',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 141178, buffs: 'Synthoceps Glacial Quake, Well of Radiance, Divinity, 3x Arc Surge' },
+          { preset: 'Short Phase', seconds: 15, totalDamage: 81400, buffs: 'Glacial Quake Burst, 3x Arc Surge' }
+        ]
+      },
+      {
+        id: 'karson-3',
+        player: 'Karson',
+        name: 'Thundercrash/Rockets(Chest)(Truth)',
+        purpose: 'Cuirass Burst + Rocket Dump',
+        subclass: 'Arc',
+        super: 'Thundercrash',
+        abilities: { classAbility: 'Thruster', movement: 'Strafe Lift', melee: 'Ballistic Slam', grenade: 'Pulse Grenade' },
+        aspects: ['Touch of Thunder', 'Knockout'],
+        fragments: ['Spark of Magnitude', 'Spark of Shock', 'Spark of Resistance', 'Spark of Feedback'],
+        artifact: 'Argent Ordnance, Galvanic Armor',
+        weapons: {
+          primary: { name: 'Supremacy', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
+          secondary: { name: 'Indebted Kindness', exotic: false, perks: 'Impulse Amplifier / Voltshot' },
+          heavy: { name: 'Truth', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+        },
+        exoticArmor: 'Cuirass of the Falling Star',
+        armorSet: '4-Piece Seventh Seraph',
+        stats: { Weapons: 168, Health: 60, Class: 64, Grenade: 72, Super: 98, Melee: 82 },
+        mods: ['3x Void Weapon Surge', 'Void Holster', 'Time Dilation'],
+        dimUrl: 'https://dim.gg/karson-tcrash-truth',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 138448, buffs: 'Cuirass Thundercrash, Well, Tractor, 3x Void Surge' },
+          { preset: 'Short Phase', seconds: 15, totalDamage: 96300, buffs: 'Cuirass Thundercrash + Truth Burst' }
+        ]
+      },
+      {
+        id: 'karson-4',
+        player: 'Karson',
+        name: 'Thundercrash/Bolt charge',
+        purpose: 'Arc Barricade Bolt Charge DPS',
+        subclass: 'Arc',
+        super: 'Thundercrash',
+        abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Thunderclap', grenade: 'Pulse Grenade' },
+        aspects: ['Storm’s Keep', 'Touch of Thunder'],
+        fragments: ['Spark of Ions', 'Spark of Frequency', 'Spark of Shock', 'Spark of Discharge'],
+        artifact: 'Flashover, Defibrillating Blast',
+        weapons: {
+          primary: { name: 'Praedyth’s Revenge', exotic: false, perks: 'Rewind Rounds / Frenzy' },
+          secondary: { name: 'Le Monarque / Psychopomp', exotic: true, perks: 'Poison Arrows / Rolling Storm' },
+          heavy: { name: 'Thunderlord', exotic: true, perks: 'Reign Havoc / Feeding Frenzy' }
+        },
+        exoticArmor: 'Cuirass of the Falling Star / Hazardous Propulsion',
+        armorSet: '4-Piece CODA',
+        stats: { Weapons: 160, Health: 64, Class: 88, Grenade: 74, Super: 96, Melee: 70 },
+        mods: ['3x Arc Weapon Surge', 'Utility Kickstart', 'Time Dilation'],
+        dimUrl: 'https://dim.gg/karson-tcrash-boltcharge',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 108542, buffs: 'Storm’s Keep Bolt Charge, Cuirass Thundercrash, Well, 3x Arc Surge' },
+          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 159800, buffs: 'Storm’s Keep Bolt Charge, Cuirass, 3x Arc Surge' }
+        ]
+      },
+      {
+        id: 'karson-5',
+        player: 'Karson',
+        name: 'Prismatic Consecration Slam',
+        purpose: 'GM / Encounter Ad Clear & Champs',
+        subclass: 'Prismatic',
+        super: 'Twilight Arsenal',
+        abilities: { classAbility: 'Thruster', movement: 'Strafe Lift', melee: 'Frenzied Blade', grenade: 'Glacier Grenade' },
+        aspects: ['Consecration', 'Knockout'],
+        fragments: ['Facet of Ruin', 'Facet of Purpose', 'Facet of Protection', 'Facet of Dawn', 'Facet of Balance'],
+        artifact: 'Shieldcrush, Solar Fulmination',
+        weapons: {
+          primary: { name: 'Lost Signal', exotic: false, perks: 'Auto-Loading / Vorpal' },
+          secondary: { name: 'Buried Bloodline', exotic: true, perks: 'Hungering Quarrel / Devour' },
+          heavy: { name: 'Edge Transit', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+        },
+        exoticArmor: 'Stoicism (Inmost Light / Synthoceps)',
+        armorSet: '4-Piece Descending Echo',
+        stats: { Weapons: 135, Health: 72, Class: 78, Grenade: 80, Super: 90, Melee: 100 },
+        mods: ['3x Heavy Handed', 'Hands-On', 'Invigoration'],
+        dimUrl: 'https://dim.gg/karson-prismatic-consecration',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 98400, buffs: 'Twilight Arsenal Weaken, Transcendence Consecration Ignitions' }
+        ]
+      },
+      {
+        id: 'karson-6',
+        player: 'Karson',
+        name: 'Strand Banner of War',
+        purpose: 'Melee Survivability & Sword DPS',
+        subclass: 'Strand',
+        super: 'Bladefury',
+        abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Frenzied Blade', grenade: 'Grapple' },
+        aspects: ['Banner of War', 'Into the Fray'],
+        fragments: ['Thread of Fury', 'Thread of Generation', 'Thread of Warding', 'Thread of Transmutation'],
+        artifact: 'Unraveling Orbs, Horde Shuttle',
+        weapons: {
+          primary: { name: 'Swordbreaker (1-2 Punch)', exotic: false, perks: 'Pugilist / One-Two Punch' },
+          secondary: { name: 'Navigator', exotic: true, perks: 'Weavewalker / Sever' },
+          heavy: { name: 'Bequest', exotic: false, perks: 'Relentless Strikes / Surrounded' }
+        },
+        exoticArmor: 'Synthoceps',
+        armorSet: '4-Piece VoG',
+        stats: { Weapons: 140, Health: 70, Class: 65, Grenade: 76, Super: 85, Melee: 100 },
+        mods: ['3x Arc/Strand Surge', 'Lucent Blade', 'Heavy Handed'],
+        dimUrl: 'https://dim.gg/karson-banner-of-war',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 103200, buffs: 'Banner of War x4, Synthoceps, Tractor Cannon, Surrounded' }
+        ]
+      },
+      {
+        id: 'karson-7',
+        player: 'Karson',
+        name: 'Void Peregrine / Twilight Support',
+        purpose: 'Void Debuff & Champion Delete',
+        subclass: 'Void',
+        super: 'Twilight Arsenal',
+        abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shield Bash', grenade: 'Suppressor Grenade' },
+        aspects: ['Controlled Demolition', 'Bastion'],
+        fragments: ['Echo of Undermining', 'Echo of Starvation', 'Echo of Persistence', 'Echo of Vigilance'],
+        artifact: 'Expanding Abyss, Void Hegemony',
+        weapons: {
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Choir of One', exotic: true, perks: 'Command Frame / Destabilizing' },
+          heavy: { name: 'Doomed Petitioner', exotic: false, perks: 'Reconstruction / Precision Instrument' }
+        },
+        exoticArmor: 'Peregrine Greaves / Ursa Furiosa',
+        armorSet: '2-Piece Descending Echo + 2-Piece Seventh Seraph',
+        stats: { Weapons: 138, Health: 76, Class: 84, Grenade: 80, Super: 92, Melee: 96 },
+        mods: ['2x Void Surge', 'Heavy Handed', 'Reaper'],
+        dimUrl: 'https://dim.gg/karson-void-twilight',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 91700, buffs: 'Twilight Arsenal Axes (15% Weaken), Expanding Abyss, 2x Void Surge' }
+        ]
+      }
+    ];
+
+    // Motorcycles Sheet Default Data
+    const DEFAULT_MOTORCYCLES = {
+      currentActivity: 'Salvation’s Edge / Raid Night',
+      encounters: [
+        { encounter: 1, ty: 0, karson: 0, konner: 0 },
+        { encounter: 2, ty: 0, karson: 0, konner: 0 },
+        { encounter: 3, ty: 0, karson: 0, konner: 0 },
+        { encounter: 4, ty: 0, karson: 0, konner: 0 },
+        { encounter: 5, ty: 0, karson: 0, konner: 0 },
+        { encounter: 6, ty: 0, karson: 0, konner: 0 }
+      ],
+      history: [
+        { id: 'run-1', runNumber: 1, activity: 'Pantheon', ty: 3, karson: 2, konner: 2 }
+      ]
+    };
+
+    // Player To-Do Lists Default Data (Exact 14 for Ty, 9 for Karson, 0 for Konner)
+    const DEFAULT_TODOS = {
+      Ty: [
+        { id: 'ty-todo-1', text: 'Get Truth Catalyst', category: 'Catalyst', done: true },
+        { id: 'ty-todo-2', text: 'Create Multi Subclass Add Clear Builds', category: 'Build Crafting', done: true },
+        { id: 'ty-todo-3', text: 'Get VOG 4-Piece', category: 'Build Crafting', done: true },
+        { id: 'ty-todo-4', text: 'Create a Well Add Clear Swap For Main Build', category: 'Build Crafting', done: true },
+        { id: 'ty-todo-5', text: 'Log All new Builds In Sheet', category: 'General', done: true },
+        { id: 'ty-todo-6', text: 'Get Exodus Down 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'ty-todo-7', text: 'Get Crystocrene 2-Piece', category: 'Build Crafting', done: true },
+        { id: 'ty-todo-8', text: 'Get Decending Echo 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'ty-todo-9', text: 'Get CODA 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'ty-todo-10', text: 'Get Seventh Seraph 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'ty-todo-11', text: 'Guardian Rank Up', category: 'General', done: true },
+        { id: 'ty-todo-12', text: 'Clean Vault', category: 'General', done: false },
+        { id: 'ty-todo-13', text: 'Make Challenge and Roulette Page', category: 'General', done: true },
+        { id: 'ty-todo-14', text: 'Update Exotic Catalyst Page', category: 'Catalyst', done: false }
       ],
       Karson: [
-        {
-          id: "ka-1",
-          dimLink: "",
-          buildName: "Thundercrash / Bolt Charge",
-          purpose: "Boss DPS - Far",
-          subclass: "Arc",
-          super: "Thundercrash",
-          exoticArmor: "Cuirass Of The Falling Star",
-          primary: "The Call",
-          secondary: "Prosecutor Adept",
-          heavy: "Queensbreaker",
-          totalDamage: 108542,
-          timerSec: 30,
-          notes: "Well + Tractor"
-        }
+        { id: 'karson-todo-1', text: 'Complete Truth Catalyst', category: 'Catalyst', done: true },
+        { id: 'karson-todo-2', text: 'Clean old armor out of vault', category: 'General', done: true },
+        { id: 'karson-todo-3', text: 'Get VOG 4-Piece', category: 'Build Crafting', done: true },
+        { id: 'karson-todo-4', text: 'Get Crystocrene 2-Piece', category: 'Build Crafting', done: false },
+        { id: 'karson-todo-5', text: 'Get CODA 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'karson-todo-6', text: 'Get Decending Echo 2-Piece', category: 'Build Crafting', done: false },
+        { id: 'karson-todo-7', text: 'Get Seventh Seraph 4-Piece', category: 'Build Crafting', done: false },
+        { id: 'karson-todo-8', text: 'Remember Cuirass/Rocket chest isnt good stats- Better peices in vault', category: 'Build Crafting', done: false },
+        { id: 'karson-todo-9', text: 'Get Decending Echo 4-Piece', category: 'Build Crafting', done: false }
       ],
       Konner: []
     };
 
-    let state = loadState();
-    let activeTab = "Ty";
+    // Reference Pages Data
+    const ARMOR_SETS = [
+      { name: 'Vault of Glass (VoG) Raid Set', pieces: '4-Piece', bonus: 'Precise Oracle Disruptor & Super energy on Oracle/Construct kills; high stat spikes for Raid DPS.', status: 'Ty ✅ | Karson ✅' },
+      { name: 'Crystocrene Armor (Europa)', pieces: '2-Piece', bonus: 'Stasis resistance & stat pairing synergy for Stasis/Well swap setups.', status: 'Ty ✅ | Karson Farming' },
+      { name: 'Descending Echo (Grasp of Avarice)', pieces: '2-Piece / 4-Piece', bonus: 'Artifice extra +3 stat slot on every piece for hitting triple 100s & 180+ Weapons stat.', status: 'Farming' },
+      { name: 'CODA Armor (Prophecy)', pieces: '4-Piece', bonus: 'High mobility/super distribution & clean dungeon mod sockets.', status: 'Farming' },
+      { name: 'Seventh Seraph Armor', pieces: '4-Piece', bonus: 'Legacy Warmind-era stat distribution ideal for Weapons + Super spikes.', status: 'Farming' },
+      { name: 'Exodus Down (Nessus)', pieces: '4-Piece', bonus: 'Balanced stat distribution for backup Solar & Strand loadouts.', status: 'Farming' }
+    ];
 
+    const GODROLL_WEAPONS = [
+      { weapon: 'Truth', slot: 'Heavy (Void Rocket)', perks: 'Prototype Trueseeker • Tripod (3 in mag) • Catalyst', note: 'Top 30s Well DPS meta for Ty & Karson' },
+      { weapon: 'Edge Transit', slot: 'Heavy (Void GL)', perks: 'Hard Launch • Spike Grenades • Envious Assassin • Bait and Switch', note: 'Best Prismatic dump heavy' },
+      { weapon: 'Apex Predator', slot: 'Heavy (Solar Rocket)', perks: 'Quick Launch • Impact Casing • Reconstruction • Bait and Switch', note: 'Craftable Solar king' },
+      { weapon: 'The Queenbreaker', slot: 'Heavy (Arc Linear)', perks: 'Marksman Sights • Wire Rifle • Triple-burst / Blind', note: 'Karson #3 Well DPS (141,178)' },
+      { weapon: 'Mountaintop', slot: 'Kinetic (Micro-Missile GL)', perks: 'Hard Launch • Implosion Rounds • Auto-Loading Holster • Recombination', note: '10x Recombination opener burst' },
+      { weapon: 'The Call', slot: 'Strand (Rocket Sidearm)', perks: 'Beacon Rounds / Lead from Gold • One for All / Vorpal', note: 'Premier special workhorse' }
+    ];
+
+    const EXOTIC_CATALYSTS = [
+      { exotic: 'Truth', requirement: 'Complete Nightfall Strikes & Rocket kills', ty: true, karson: true, konner: false, effect: '+1 Magazine Capacity (Tripod — 3 Rockets per mag)' },
+      { exotic: 'Whisper of the Worm', requirement: 'Whisper Mission Heroic + Blights', ty: true, karson: true, konner: true, effect: 'Whispered Breathing (Bonus Precision Damage)' },
+      { exotic: 'Sleeper Simulant', requirement: 'Nightfall Strikes & Ikelos kills', ty: true, karson: true, konner: false, effect: 'Accelerated Coils & Deeper Pockets' },
+      { exotic: 'One Thousand Voices', requirement: 'Last Wish Raid (No Catalyst yet)', ty: true, karson: false, konner: false, effect: 'Base Exotic — Scorch & Ignition synergy' },
+      { exotic: 'The Queenbreaker', requirement: 'Playlist Drops & Blind Kills', ty: false, karson: true, konner: false, effect: 'Enhanced hip-fire & blinding burst' },
+      { exotic: 'Tractor Cannon', requirement: '400 Enemy Kills', ty: true, karson: true, konner: true, effect: 'Deeper Pockets (7 in the mag)' }
+    ];
+
+    const BOSS_ENCOUNTERS = [
+      { raid: 'Pantheon / Rhulk', boss: 'Rhulk, Disciple of the Witness', timer: 'Long Phase (45s)', crit: 'Chest / Glaive Weakspots (Divinity Helpful)', meta: 'Glacial Quake Truth / Prismatic Star-Eater / Song of Flame' },
+      { raid: 'Pantheon / Oryx', boss: 'Oryx, the Taken King', timer: 'Well Timer (30s)', crit: 'Massive Chest Crit (2x Precision)', meta: 'Whisper of the Worm / Sleeper Simulant / Queenbreaker' },
+      { raid: 'Salvation’s Edge', boss: 'The Witness', timer: 'Well Timer (30s)', crit: 'Chest Glyph Crit (Jump Lasers)', meta: 'Still Hunt + Rocket/GL Swap / Microcosm / Whisper' },
+      { raid: 'Crota’s End', boss: 'Crota, Son of Oryx', timer: 'Well Timer (30s)', crit: 'Close-Range Melee/Sword', meta: 'Song of Flame Slug + Tractor / Banner of War Synthoceps' },
+      { raid: 'Vesper’s Host', boss: 'The Corrupted Puppeteer', timer: 'Long Phase (45s)', crit: 'Chest Crit + Lightning Dodges', meta: 'Well of Radiance + Grand Overture / Anarchy + Snipers' }
+    ];
+
+    const CHALLENGES_LIST = [
+      { title: 'Zero Motorcycle Raid Clear', desc: 'Complete a full Raid or Pantheon run with 0 total deaths (0 🏍️ across Ty, Karson, Konner).', reward: 'Flawless Emblem / Bragging Rights', status: 'Active' },
+      { title: '190k+ Well Timer Club', desc: 'Break 190,000 Total Damage in a single 30s Well Timer test.', reward: 'Karson (193,600) Achieved!', status: 'Completed by Karson' },
+      { title: 'All-Truth Fireteam Melt', desc: 'All 3 Guardians run Truth Catalyst + 3x Void Surge on a Raid Boss.', reward: 'Synchronized Rocket Volley', status: 'Ready' },
+      { title: 'Off-Meta Roulette Clear', desc: 'Spin the Loadout Roulette for all 3 players and clear a Dungeon boss without changing exotics.', reward: 'Fireteam Chaos Trophy', status: 'Active' }
+    ];
+
+    // Load or initialize app state
     function loadState() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return saved ? { ...defaultData, ...saved } : structuredClone(defaultData);
-      } catch {
-        return structuredClone(defaultData);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            builds: parsed.builds || DEFAULT_BUILDS,
+            motorcycles: parsed.motorcycles || DEFAULT_MOTORCYCLES,
+            todos: parsed.todos || DEFAULT_TODOS
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
       }
+      return {
+        builds: JSON.parse(JSON.stringify(DEFAULT_BUILDS)),
+        motorcycles: JSON.parse(JSON.stringify(DEFAULT_MOTORCYCLES)),
+        todos: JSON.parse(JSON.stringify(DEFAULT_TODOS))
+      };
     }
+
+    let appState = loadState();
+    let currentView = 'builds';
+    let selectedPlayerTab = 'All';
+    let buildSearchQuery = '';
+    let selectedRankingTimer = 'Well Timer (30s)';
+    let todoFilterMode = 'All'; // 'All', 'Ty', 'Karson', 'Konner'
+    let inspectBuildId = null;
+    let inspectActiveTab = 'overview';
+    let fireteamSlots = { Ty: 'ty-1', Karson: 'karson-1', Konner: '' };
+    let rouletteResults = null;
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function calcDps(dmg, sec) {
-      const d = Number(dmg) || 0;
-      const t = Number(sec) || 30;
-      return t > 0 ? Math.round(d / t) : 0;
-    }
-
-    function parseDimLink(url) {
-      if (!url) return "";
-      const parts = url.split("/").filter(Boolean);
-      const last = parts[parts.length - 1] || "";
-      if (last.includes("-")) {
-        return decodeURIComponent(last.replace(/-/g, " "));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateDrawerCounters();
+      } catch (e) {
+        console.error('Failed to save state:', e);
       }
-      return "";
     }
 
-    function render() {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === activeTab);
-      });
-      const app = document.getElementById("app");
-      if (activeTab === "Ranking") {
-        app.innerHTML = renderRanking();
-        return;
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        builds: JSON.parse(JSON.stringify(DEFAULT_BUILDS)),
+        motorcycles: JSON.parse(JSON.stringify(DEFAULT_MOTORCYCLES)),
+        todos: JSON.parse(JSON.stringify(DEFAULT_TODOS))
+      };
+      saveState();
+      renderCurrentView();
+      showToast('All spreadsheet data restored to defaults!', 'info');
+    }
+
+    // =========================================================================
+    // 2. HELPER UTILITIES
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        info: 'bg-sky-950/95 border-sky-500/50 text-sky-200',
+        gold: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        warn: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 animate-fade-slide ${colors[type] || colors.success}`;
+      el.innerHTML = `<span>${type === 'gold' ? '🏆' : type === 'warn' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function getSubclassStyle(subclass) {
+      const map = {
+        Solar: { color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/40', icon: '☀️' },
+        Arc: { color: 'text-sky-300', bg: 'bg-sky-500/15', border: 'border-sky-400/40', icon: '⚡' },
+        Void: { color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-500/40', icon: '🟣' },
+        Stasis: { color: 'text-blue-400', bg: 'bg-blue-500/15', border: 'border-blue-500/40', icon: '❄️' },
+        Strand: { color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', icon: '🕸️' },
+        Prismatic: { color: 'text-pink-400', bg: 'bg-gradient-to-r from-pink-500/20 to-sky-500/20', border: 'border-pink-400/40', icon: '💎' }
+      };
+      return map[subclass] || map.Solar;
+    }
+
+    function getPlayerBadgeStyle(player) {
+      if (player === 'Ty') return 'bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      if (player === 'Karson') return 'bg-sky-500/20 text-sky-300 border border-sky-400/40';
+      return 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+    }
+
+    function getTop3StatsString(stats) {
+      if (!stats) return 'N/A';
+      const entries = Object.entries(stats)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      return entries.map(([k, v]) => `${k}: ${v}`).join(' | ');
+    }
+
+    function updateDrawerCounters() {
+      const countEl = document.getElementById('drawerBuildCount');
+      if (countEl) countEl.textContent = appState.builds.length;
+
+      const motoEl = document.getElementById('drawerMotoTotal');
+      if (motoEl) {
+        const totals = getMotorcycleLifetimeTotals();
+        motoEl.textContent = totals.fireteamTotal;
       }
-      app.innerHTML = renderPlayerView(activeTab);
-      bindPlayerEvents(activeTab);
     }
 
-    function renderPlayerView(player) {
-      const builds = state[player] || [];
-      const rows = builds
-        .map((b) => {
-          const dps = calcDps(b.totalDamage, b.timerSec);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(b.buildName)}</strong><br><span class="pill">${escapeHtml(b.subclass)}</span></td>
-              <td>${escapeHtml(b.purpose)}</td>
-              <td>${escapeHtml(b.exoticArmor || "—")}</td>
-              <td>${Number(b.totalDamage || 0).toLocaleString()}</td>
-              <td>${b.timerSec || 30}s</td>
-              <td class="dps-val">${dps.toLocaleString()}</td>
-              <td><button class="secondary" onclick="openInspect('${player}', '${b.id}')">Inspect</button></td>
-            </tr>
-          `;
-        })
-        .join("");
+    // =========================================================================
+    // 3. NAVIGATION & DRAWER CONTROLS
+    // =========================================================================
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const navDrawer = document.getElementById('navDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
 
-      return `
-        <div class="grid-2">
-          <div class="card">
-            <h2>Add / Import Build — ${player}</h2>
-            <label>DIM Link (auto-suggests build name)</label>
-            <input id="f-dim" placeholder="https://dim.gg/..." />
-
-            <div class="row-2">
-              <div>
-                <label>Build Name</label>
-                <input id="f-name" placeholder="e.g. Well - 1k" required />
-              </div>
-              <div>
-                <label>Purpose</label>
-                <input id="f-purpose" placeholder="Boss DPS - Far / Add Clear" value="Boss DPS - Far" />
-              </div>
-            </div>
-
-            <div class="row-3">
-              <div>
-                <label>Subclass</label>
-                <select id="f-subclass">
-                  <option>Solar</option>
-                  <option>Prismatic</option>
-                  <option>Arc</option>
-                  <option>Void</option>
-                  <option>Stasis</option>
-                  <option>Strand</option>
-                </select>
-              </div>
-              <div>
-                <label>Super</label>
-                <input id="f-super" placeholder="Well of Radiance" />
-              </div>
-              <div>
-                <label>Exotic Armor</label>
-                <input id="f-exotic" placeholder="Sanguine Alchemy" />
-              </div>
-            </div>
-
-            <div class="row-3">
-              <div>
-                <label>Primary Weapon</label>
-                <input id="f-primary" placeholder="Mint Retrograde" />
-              </div>
-              <div>
-                <label>Secondary Weapon</label>
-                <input id="f-secondary" placeholder="Yeartide Apex" />
-              </div>
-              <div>
-                <label>Heavy Weapon</label>
-                <input id="f-heavy" placeholder="Sleeper Simulant" />
-              </div>
-            </div>
-
-            <button class="primary" id="btn-add-build">Save Build to ${player}</button>
-          </div>
-
-          <div class="card">
-            <h2>DPS Test Lab — ${player}</h2>
-            <label>Select Build</label>
-            <select id="lab-build">
-              ${builds.map((b) => `<option value="${b.id}">${escapeHtml(b.buildName)}</option>`).join("")}
-            </select>
-            <div class="row-2">
-              <div>
-                <label>Total Damage</label>
-                <input id="lab-dmg" type="number" placeholder="123794" />
-              </div>
-              <div>
-                <label>Timer (Seconds)</label>
-                <input id="lab-sec" type="number" value="30" />
-              </div>
-            </div>
-            <label>Buffs / Debuffs / Notes</label>
-            <input id="lab-notes" placeholder="Well, Tractor, 30s phase" />
-            <button class="primary" id="btn-save-dps">Log DPS Result</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Saved Builds (${builds.length})</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Build</th>
-                <th>Purpose</th>
-                <th>Exotic</th>
-                <th>Total Damage</th>
-                <th>Timer</th>
-                <th>DPS</th>
-                <th>Inspect</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows || `<tr><td colspan="7">No builds logged yet for ${player}.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function renderRanking() {
-      const all = [];
-      PLAYERS.forEach((p) => {
-        (state[p] || []).forEach((b) => {
-          all.push({
-            player: p,
-            ...b,
-            dps: calcDps(b.totalDamage, b.timerSec)
-          });
-        });
+    openDrawerBtn.addEventListener('click', () => {
+      drawerBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawerBackdrop.classList.remove('opacity-0');
+        navDrawer.classList.remove('-translate-x-full');
       });
-      all.sort((a, b) => b.dps - a.dps);
+    });
 
-      const rows = all
-        .map(
-          (item, idx) => `
-          <tr>
-            <td>#${idx + 1}</td>
-            <td><strong>${escapeHtml(item.player)}</strong></td>
-            <td>${escapeHtml(item.buildName)}</td>
-            <td>${escapeHtml(item.purpose)}</td>
-            <td>${Number(item.totalDamage || 0).toLocaleString()}</td>
-            <td>${item.timerSec || 30}s</td>
-            <td class="dps-val">${item.dps.toLocaleString()}</td>
-          </tr>
-        `
-        )
-        .join("");
-
-      return `
-        <div class="card">
-          <h2>DPS Ranking Leaderboard</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Player</th>
-                <th>Build</th>
-                <th>Purpose</th>
-                <th>Total Damage</th>
-                <th>Timer</th>
-                <th>DPS</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows || `<tr><td colspan="7">No DPS runs logged yet.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
+    function closeDrawer() {
+      drawerBackdrop.classList.add('opacity-0');
+      navDrawer.classList.add('-translate-x-full');
+      setTimeout(() => drawerBackdrop.classList.add('hidden'), 220);
     }
 
-    function bindPlayerEvents(player) {
-      const dimInput = document.getElementById("f-dim");
-      const nameInput = document.getElementById("f-name");
-      dimInput?.addEventListener("input", () => {
-        if (!nameInput.value.trim()) {
-          const guessed = parseDimLink(dimInput.value.trim());
-          if (guessed) nameInput.value = guessed;
+    function navigateTo(view) {
+      currentView = view;
+      updateNavHighlight();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.top-nav-pill').forEach(btn => {
+        if (btn.dataset.nav === currentView) {
+          btn.className = 'top-nav-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition';
+        } else {
+          btn.className = 'top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-d2-card transition';
         }
       });
 
-      document.getElementById("btn-add-build")?.addEventListener("click", () => {
-        const buildName = nameInput.value.trim();
-        if (!buildName) return alert("Enter a Build Name first.");
-        const newBuild = {
-          id: `${player.toLowerCase()}-${Date.now()}`,
-          dimLink: dimInput.value.trim(),
-          buildName,
-          purpose: document.getElementById("f-purpose").value.trim() || "Boss DPS - Far",
-          subclass: document.getElementById("f-subclass").value,
-          super: document.getElementById("f-super").value.trim(),
-          exoticArmor: document.getElementById("f-exotic").value.trim(),
-          primary: document.getElementById("f-primary").value.trim(),
-          secondary: document.getElementById("f-secondary").value.trim(),
-          heavy: document.getElementById("f-heavy").value.trim(),
-          totalDamage: 0,
-          timerSec: 30,
-          notes: ""
-        };
-        state[player].unshift(newBuild);
-        saveState();
-        render();
+      document.querySelectorAll('.drawer-item').forEach(btn => {
+        if (btn.dataset.drawer === currentView) {
+          btn.className = 'drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 transition';
+        } else {
+          btn.className = 'drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-d2-card hover:text-white transition';
+        }
       });
 
-      document.getElementById("btn-save-dps")?.addEventListener("click", () => {
-        const id = document.getElementById("lab-build")?.value;
-        const target = (state[player] || []).find((b) => b.id === id);
-        if (!target) return alert("Add or select a build first.");
-        target.totalDamage = Number(document.getElementById("lab-dmg").value) || 0;
-        target.timerSec = Number(document.getElementById("lab-sec").value) || 30;
-        target.notes = document.getElementById("lab-notes").value.trim();
-        saveState();
-        render();
-      });
+      const subtitles = {
+        builds: 'Guardian Loadouts, Inspect Modals & Dual DPS Test Labs',
+        rankings: 'Unified Top-5 Per Player Leaderboards (Ty, Karson & Konner Combined)',
+        motorcycles: 'Fireteam Encounter Tracker, Visual Garage & Lifetime Records',
+        todos: 'Separated Guardian Checklists & Farm Objectives',
+        fireteam: '3-Guardian Combined Boss DPS & Buff Synergy Calculator',
+        armor: 'Targeted Dungeon & Raid Armor Set Bonuses',
+        godrolls: 'Meta Heavy & Special Weapon Perk Combinations',
+        catalysts: 'Fireteam Exotic Catalyst Completion Matrix',
+        bosses: 'Raid & Pantheon Boss Crit & Timer Reference',
+        challenges: 'Custom Fireteam Raid & Dungeon Challenges',
+        roulette: 'Random Subclass, Weapon & Exotic Loadout Generator'
+      };
+      document.getElementById('currentViewSubtitle').textContent = subtitles[currentView] || '';
     }
 
-    window.openInspect = function (player, id) {
-      const b = (state[player] || []).find((item) => item.id === id);
-      if (!b) return;
-      document.getElementById("modal-title").textContent = `${player} — ${b.buildName}`;
-      document.getElementById("modal-body").innerHTML = `
-        <p><strong>Purpose:</strong> ${escapeHtml(b.purpose)} | <strong>Subclass:</strong> ${escapeHtml(b.subclass)} | <strong>Super:</strong> ${escapeHtml(b.super || "—")}</p>
-        <p><strong>Exotic Armor:</strong> ${escapeHtml(b.exoticArmor || "—")}</p>
-        <p><strong>Weapons:</strong> ${escapeHtml(b.primary || "—")} / ${escapeHtml(b.secondary || "—")} / ${escapeHtml(b.heavy || "—")}</p>
-        <p><strong>Damage &amp; DPS:</strong> ${Number(b.totalDamage || 0).toLocaleString()} in ${b.timerSec || 30}s (<span class="dps-val">${calcDps(b.totalDamage, b.timerSec).toLocaleString()} DPS</span>)</p>
-        <p><strong>Notes:</strong> ${escapeHtml(b.notes || "None")}</p>
-        <p><strong>DIM Link:</strong> ${b.dimLink ? `<a href="${escapeHtml(b.dimLink)}" target="_blank" style="color:var(--accent-2)">${escapeHtml(b.dimLink)}</a>` : "None"}</p>
+    // =========================================================================
+    // 4. VIEW 1: GUARDIAN BUILDS PAGE
+    // =========================================================================
+    function renderBuildsView() {
+      const players = ['All', 'Ty', 'Karson', 'Konner'];
+      const filteredBuilds = appState.builds.filter(b => {
+        const matchesPlayer = selectedPlayerTab === 'All' || b.player === selectedPlayerTab;
+        const q = buildSearchQuery.toLowerCase().trim();
+        const matchesQuery = !q ||
+          b.name.toLowerCase().includes(q) ||
+          b.subclass.toLowerCase().includes(q) ||
+          b.exoticArmor.toLowerCase().includes(q) ||
+          b.weapons.heavy.name.toLowerCase().includes(q) ||
+          b.purpose.toLowerCase().includes(q);
+        return matchesPlayer && matchesQuery;
+      });
+
+      const countByPlayer = (p) => p === 'All'
+        ? appState.builds.length
+        : appState.builds.filter(b => b.player === p).length;
+
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <!-- Player Filter Bar + Search -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-d2-panel p-4 rounded-2xl border border-d2-border">
+            <div class="flex flex-wrap items-center gap-2">
+              ${players.map(p => {
+                const active = selectedPlayerTab === p;
+                return `
+                  <button onclick="selectedPlayerTab='${p}'; renderCurrentView();"
+                    class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition flex items-center gap-2 ${
+                      active
+                        ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
+                        : 'bg-d2-card text-slate-300 hover:bg-d2-hover border border-d2-border'
+                    }">
+                    <span>${p === 'All' ? 'All Guardians' : p}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'}">${countByPlayer(p)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="relative w-full md:w-80">
+              <input type="text" value="${buildSearchQuery}" oninput="buildSearchQuery=this.value; renderCurrentView();"
+                placeholder="Search build, subclass, exotic, heavy..."
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl pl-9 pr-4 py-2 text-xs text-white outline-none transition" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Builds Grid -->
+          ${filteredBuilds.length === 0 ? `
+            <div class="bg-d2-panel border border-d2-border rounded-2xl p-12 text-center">
+              <p class="text-slate-400 text-sm mb-3">No builds found for <span class="text-white font-semibold">${selectedPlayerTab}</span>.</p>
+              <button onclick="openNewBuildModal('${selectedPlayerTab === 'All' ? 'Ty' : selectedPlayerTab}')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">
+                + Create Build for ${selectedPlayerTab === 'All' ? 'Ty' : selectedPlayerTab}
+              </button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${filteredBuilds.map(build => {
+                const sub = getSubclassStyle(build.subclass);
+                const bestTest = [...(build.dpsTests || [])].sort((a, b) => b.totalDamage - a.totalDamage)[0];
+                const bestDps = bestTest && bestTest.seconds > 0 ? Math.round(bestTest.totalDamage / bestTest.seconds) : 0;
+
+                return `
+                  <div class="bg-d2-panel hover:bg-[#161d2b] border border-d2-border hover:border-amber-400/50 rounded-2xl p-5 transition-all flex flex-col justify-between group shadow-lg">
+                    <div>
+                      <!-- Card Top Row -->
+                      <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider ${getPlayerBadgeStyle(build.player)}">${build.player}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${build.subclass}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-medium">${build.purpose}</span>
+                      </div>
+
+                      <!-- Build Title -->
+                      <h3 onclick="openInspectModal('${build.id}')" class="font-d2 text-xl font-bold text-white group-hover:text-d2-exotic uppercase tracking-wide cursor-pointer transition mb-1">
+                        ${build.name}
+                      </h3>
+                      <p class="text-xs text-slate-400 mb-4">Super: <span class="text-slate-200 font-medium">${build.super}</span></p>
+
+                      <!-- Exotic & Heavy Highlight -->
+                      <div class="space-y-2 mb-4">
+                        <div class="exotic-card rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase tracking-wider text-d2-exotic">Exotic Armor</span>
+                          <span class="text-xs font-bold text-amber-100 truncate">${build.exoticArmor}</span>
+                        </div>
+                        <div class="bg-d2-card border border-d2-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Heavy</span>
+                          <span class="text-xs font-semibold ${build.weapons.heavy.exotic ? 'text-d2-exotic' : 'text-slate-200'} truncate">${build.weapons.heavy.name}</span>
+                        </div>
+                      </div>
+
+                      <!-- Top 3 Stats Pill -->
+                      <div class="text-[11px] text-slate-400 bg-d2-bg/70 border border-d2-border/80 rounded-lg px-3 py-1.5 mb-4">
+                        <span class="text-slate-500 font-semibold">Top Stats:</span> <span class="text-slate-200">${getTop3StatsString(build.stats)}</span>
+                      </div>
+                    </div>
+
+                    <!-- Bottom DPS Summary + Inspect Button -->
+                    <div class="pt-3 border-t border-d2-border flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">${bestTest ? bestTest.preset : 'No DPS Logged'}</div>
+                        <div class="flex items-baseline gap-2">
+                          <span class="font-d2 text-lg font-bold text-emerald-400">${bestTest ? formatNumber(bestTest.totalDamage) : '—'}</span>
+                          ${bestDps ? `<span class="text-[11px] text-slate-400">(${formatNumber(bestDps)} DPS)</span>` : ''}
+                        </div>
+                      </div>
+                      <button onclick="openInspectModal('${build.id}')" class="px-3.5 py-2 rounded-xl bg-d2-card hover:bg-amber-500 text-slate-200 hover:text-slate-950 border border-d2-border hover:border-amber-400 text-xs font-bold uppercase tracking-wider transition">
+                        Inspect
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
       `;
-      document.getElementById("inspect-modal").classList.add("open");
-    };
-
-    document.getElementById("close-modal").addEventListener("click", () => {
-      document.getElementById("inspect-modal").classList.remove("open");
-    });
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        render();
-      });
-    });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
-    render();
+    // =========================================================================
+    // 5. VIEW 2: UNIFIED RANKINGS PAGE (TOP 5 PER PLAYER COMBINED INTO ONE RANKING)
+    // =========================================================================
+    function getUnifiedTop5RankingsForTimer(timerPreset) {
+      const players = ['Ty', 'Karson', 'Konner'];
+      let combinedTopEntries = [];
+
+      players.forEach(player => {
+        const playerRuns = [];
+
+        appState.builds
+          .filter(b => b.player === player)
+          .forEach(build => {
+            // Evaluate BOTH DPS Test Lab 1 and DPS Test Lab 2 on every build
+            (build.dpsTests || []).forEach((test, testIdx) => {
+              if (test.preset === timerPreset && Number(test.totalDamage) > 0) {
+                const seconds = Number(test.seconds) || 30;
+                const totalDamage = Number(test.totalDamage);
+                const dps = Math.round(totalDamage / seconds);
+                playerRuns.push({
+                  buildId: build.id,
+                  player: build.player,
+                  buildName: build.name,
+                  purpose: build.purpose,
+                  subclass: build.subclass,
+                  super: build.super,
+                  artifact: build.artifact || 'Standard Seasonal Artifact',
+                  primary: build.weapons?.primary?.name || '—',
+                  secondary: build.weapons?.secondary?.name || '—',
+                  heavy: build.weapons?.heavy?.name || '—',
+                  heavyExotic: build.weapons?.heavy?.exotic || false,
+                  exoticArmor: build.exoticArmor || '—',
+                  top3Stats: getTop3StatsString(build.stats),
+                  timerPreset: test.preset,
+                  seconds,
+                  totalDamage,
+                  dps,
+                  buffs: test.buffs || '—',
+                  labLabel: `Lab ${testIdx + 1}`
+                });
+              }
+            });
+          });
+
+        // Sort this player's runs descending by Total Damage and take ONLY their Top 5
+        playerRuns.sort((a, b) => b.totalDamage - a.totalDamage);
+        const top5ForPlayer = playerRuns.slice(0, 5);
+        combinedTopEntries = combinedTopEntries.concat(top5ForPlayer);
+      });
+
+      // Combine all 3 players' Top 5 entries into ONE unified leaderboard sorted descending by Total Damage
+      combinedTopEntries.sort((a, b) => b.totalDamage - a.totalDamage);
+      return combinedTopEntries;
+    }
+
+    function renderRankingsView() {
+      const timerPresets = ['Well Timer (30s)', 'Short Phase', 'Long Phase (45s)', 'Custom Timer'];
+      const unifiedRows = getUnifiedTop5RankingsForTimer(selectedRankingTimer);
+
+      const tyCount = unifiedRows.filter(r => r.player === 'Ty').length;
+      const karsonCount = unifiedRows.filter(r => r.player === 'Karson').length;
+      const konnerCount = unifiedRows.filter(r => r.player === 'Konner').length;
+
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <!-- Header & Timer Selector Banner -->
+          <div class="bg-d2-panel border border-d2-border rounded-2xl p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🏆</span>
+                  <h2 class="font-d2 text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">Unified Fireteam DPS Rankings</h2>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                  Automatically pulls each guardian's <span class="text-amber-300 font-semibold">Top 5 highest Total Damage runs</span> (evaluating both DPS Test Lab 1 & Lab 2) for the selected timer and merges Ty, Karson, and Konner into one unified ranking.
+                </p>
+              </div>
+
+              <!-- Timer Preset Tabs -->
+              <div class="flex flex-wrap gap-2">
+                ${timerPresets.map(preset => {
+                  const active = selectedRankingTimer === preset;
+                  return `
+                    <button onclick="selectedRankingTimer='${preset}'; renderCurrentView();"
+                      class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                        active
+                          ? 'bg-d2-exotic text-slate-950 shadow-lg shadow-amber-500/20'
+                          : 'bg-d2-card text-slate-300 hover:bg-d2-hover border border-d2-border'
+                      }">
+                      ${preset}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Qualification Summary Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-d2-border text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-400 font-semibold">Qualified Top-5 Pool (${unifiedRows.length} / 15 Max):</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30 font-bold">Ty: ${tyCount}/5</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30 font-bold">Karson: ${karsonCount}/5</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-bold">Konner: ${konnerCount}/5</span>
+              </div>
+              <span class="text-[11px] text-slate-400">Click any Build Name to open Character Inspect & edit DPS Labs</span>
+            </div>
+          </div>
+
+          <!-- Unified Leaderboard Table -->
+          <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse min-w-[1380px]">
+                <thead>
+                  <tr class="bg-[#161d2c] border-b border-d2-border text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-3 text-center w-16">Rank</th>
+                    <th class="py-3.5 px-3">Player</th>
+                    <th class="py-3.5 px-3">Build Name</th>
+                    <th class="py-3.5 px-3">Total Damage</th>
+                    <th class="py-3.5 px-3">Calc DPS</th>
+                    <th class="py-3.5 px-3">Timer</th>
+                    <th class="py-3.5 px-3">Subclass / Super</th>
+                    <th class="py-3.5 px-3">Exotic Armor</th>
+                    <th class="py-3.5 px-3">Weapons (Kin / Eng / Hvy)</th>
+                    <th class="py-3.5 px-3">Top 3 Highest Stats</th>
+                    <th class="py-3.5 px-3">Artifact</th>
+                    <th class="py-3.5 px-3">Purpose</th>
+                    <th class="py-3.5 px-3">Extra Buffs & Debuffs Used</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-d2-border/60 text-xs">
+                  ${unifiedRows.length === 0 ? `
+                    <tr>
+                      <td colspan="13" class="py-12 text-center text-slate-400">
+                        No DPS runs logged yet for <span class="text-white font-semibold">${selectedRankingTimer}</span>. Open any build's Inspect modal to log a run!
+                      </td>
+                    </tr>
+                  ` : unifiedRows.map((row, index) => {
+                    const rank = index + 1;
+                    let rankBadge = `<span class="font-d2 font-bold text-sm text-slate-400">#${rank}</span>`;
+                    let rowHighlight = 'hover:bg-d2-card/70';
+                    if (rank === 1) {
+                      rankBadge = `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-300 font-d2 font-extrabold text-sm">🥇 #1</span>`;
+                      rowHighlight = 'bg-amber-500/[0.06] hover:bg-amber-500/[0.11]';
+                    } else if (rank === 2) {
+                      rankBadge = `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-slate-300/20 border border-slate-300/40 text-slate-200 font-d2 font-extrabold text-sm">🥈 #2</span>`;
+                      rowHighlight = 'bg-slate-400/[0.04] hover:bg-slate-400/[0.08]';
+                    } else if (rank === 3) {
+                      rankBadge = `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-orange-600/20 border border-orange-500/40 text-orange-300 font-d2 font-extrabold text-sm">🥉 #3</span>`;
+                      rowHighlight = 'bg-orange-500/[0.04] hover:bg-orange-500/[0.08]';
+                    }
+
+                    const sub = getSubclassStyle(row.subclass);
+
+                    return `
+                      <tr class="${rowHighlight} transition">
+                        <td class="py-3 px-3 text-center whitespace-nowrap">${rankBadge}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                          <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase ${getPlayerBadgeStyle(row.player)}">${row.player}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <button onclick="openInspectModal('${row.buildId}')" class="text-left font-bold text-white hover:text-d2-exotic underline decoration-slate-600 hover:decoration-amber-400 transition">
+                            ${row.buildName}
+                          </button>
+                          <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${row.labLabel}</span>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                          <span class="font-d2 text-base font-extrabold text-emerald-400">${formatNumber(row.totalDamage)}</span>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap font-semibold text-sky-300">
+                          ${formatNumber(row.dps)}/s
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap text-slate-300 font-mono">
+                          ${row.seconds}s
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${row.subclass}</span>
+                          <div class="text-[11px] text-slate-400 mt-0.5">${row.super}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="text-amber-300 font-semibold">${row.exoticArmor}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <div class="text-[11px] text-slate-300"><span class="text-slate-500">K:</span> ${row.primary}</div>
+                          <div class="text-[11px] text-slate-300"><span class="text-slate-500">E:</span> ${row.secondary}</div>
+                          <div class="text-[11px] font-semibold ${row.heavyExotic ? 'text-d2-exotic' : 'text-slate-200'}"><span class="text-slate-500">H:</span> ${row.heavy}</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                          <span class="px-2 py-1 rounded-lg bg-d2-bg border border-d2-border text-[11px] text-slate-200 font-medium">${row.top3Stats}</span>
+                        </td>
+                        <td class="py-3 px-3 max-w-[180px] text-[11px] text-slate-300">${row.artifact}</td>
+                        <td class="py-3 px-3 text-[11px] text-slate-400">${row.purpose}</td>
+                        <td class="py-3 px-3 max-w-[230px] text-[11px] text-slate-300">${row.buffs}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VIEW 3: ACCURATE MOTORCYCLES PAGE (MATCHING MOTORCYCLES SHEET)
+    // =========================================================================
+    function getMotorcycleLifetimeTotals() {
+      let ty = 0, karson = 0, konner = 0;
+      (appState.motorcycles.history || []).forEach(run => {
+        ty += Number(run.ty) || 0;
+        karson += Number(run.karson) || 0;
+        konner += Number(run.konner) || 0;
+      });
+      return {
+        ty,
+        karson,
+        konner,
+        fireteamTotal: ty + karson + konner
+      };
+    }
+
+    function getSingleRunRecords() {
+      const players = [
+        { key: 'ty', name: 'Ty' },
+        { key: 'karson', name: 'Karson' },
+        { key: 'konner', name: 'Konner' }
+      ];
+
+      return players.map(p => {
+        let bestCount = 0;
+        let bestActivity = '—';
+        (appState.motorcycles.history || []).forEach(run => {
+          const val = Number(run[p.key]) || 0;
+          if (val >= bestCount) {
+            bestCount = val;
+            bestActivity = run.activity || 'Unknown Activity';
+          }
+        });
+        return { player: p.name, count: bestCount, activity: bestActivity };
+      }).sort((a, b) => b.count - a.count);
+    }
+
+    function renderVisualGarageCell(count) {
+      const n = Math.max(0, Number(count) || 0);
+      if (n === 0) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">✨ 0 (Clean)</span>`;
+      }
+      const bikes = '🏍️'.repeat(Math.min(n, 10)) + (n > 10 ? ` +${n - 10}` : '');
+      return `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs font-bold"><span>${bikes}</span><span class="text-rose-300">(x${n})</span></div>`;
+    }
+
+    function updateEncounterMotorcycle(encIndex, playerKey, deltaOrValue, isDirect = false) {
+      const enc = appState.motorcycles.encounters[encIndex];
+      if (!enc) return;
+      if (isDirect) {
+        enc[playerKey] = Math.max(0, parseInt(deltaOrValue, 10) || 0);
+      } else {
+        enc[playerKey] = Math.max(0, (Number(enc[playerKey]) || 0) + deltaOrValue);
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function logCurrentRunToHistory() {
+      const encs = appState.motorcycles.encounters;
+      const tyRun = encs.reduce((acc, e) => acc + (Number(e.ty) || 0), 0);
+      const karsonRun = encs.reduce((acc, e) => acc + (Number(e.karson) || 0), 0);
+      const konnerRun = encs.reduce((acc, e) => acc + (Number(e.konner) || 0), 0);
+
+      const activityInput = document.getElementById('currentRunActivityInput');
+      const activityName = (activityInput ? activityInput.value.trim() : appState.motorcycles.currentActivity) || 'Raid / Dungeon Run';
+
+      const nextRunNum = (appState.motorcycles.history.length > 0)
+        ? Math.max(...appState.motorcycles.history.map(r => r.runNumber)) + 1
+        : 1;
+
+      appState.motorcycles.history.push({
+        id: 'run-' + Date.now(),
+        runNumber: nextRunNum,
+        activity: activityName,
+        ty: tyRun,
+        karson: karsonRun,
+        konner: konnerRun
+      });
+
+      // Reset Encounters 1-6 back to 0
+      appState.motorcycles.encounters = [1, 2, 3, 4, 5, 6].map(num => ({
+        encounter: num,
+        ty: 0,
+        karson: 0,
+        konner: 0
+      }));
+
+      saveState();
+      renderCurrentView();
+      showToast(`Logged Run #${nextRunNum} (${activityName}) to History & reset current run!`, 'gold');
+    }
+
+    function addQuickHistoryRun(event) {
+      event.preventDefault();
+      const activity = document.getElementById('quickHistoryActivity').value.trim() || 'Raid Run';
+      const ty = Math.max(0, parseInt(document.getElementById('quickHistoryTy').value, 10) || 0);
+      const karson = Math.max(0, parseInt(document.getElementById('quickHistoryKarson').value, 10) || 0);
+      const konner = Math.max(0, parseInt(document.getElementById('quickHistoryKonner').value, 10) || 0);
+
+      const nextRunNum = (appState.motorcycles.history.length > 0)
+        ? Math.max(...appState.motorcycles.history.map(r => r.runNumber)) + 1
+        : 1;
+
+      appState.motorcycles.history.push({
+        id: 'run-' + Date.now(),
+        runNumber: nextRunNum,
+        activity,
+        ty,
+        karson,
+        konner
+      });
+      saveState();
+      renderCurrentView();
+      showToast(`Added Run #${nextRunNum} (${activity})`, 'success');
+    }
+
+    function deleteHistoryRun(id) {
+      appState.motorcycles.history = appState.motorcycles.history.filter(r => r.id !== id);
+      saveState();
+      renderCurrentView();
+      showToast('Removed run from history', 'info');
+    }
+
+    function renderMotorcyclesView() {
+      const lifetime = getMotorcycleLifetimeTotals();
+      const lifetimeSorted = [
+        { name: 'Ty', count: lifetime.ty, badge: getPlayerBadgeStyle('Ty') },
+        { name: 'Karson', count: lifetime.karson, badge: getPlayerBadgeStyle('Karson') },
+        { name: 'Konner', count: lifetime.konner, badge: getPlayerBadgeStyle('Konner') }
+      ].sort((a, b) => b.count - a.count);
+
+      const encs = appState.motorcycles.encounters;
+      const curTy = encs.reduce((sum, e) => sum + (Number(e.ty) || 0), 0);
+      const curKarson = encs.reduce((sum, e) => sum + (Number(e.karson) || 0), 0);
+      const curKonner = encs.reduce((sum, e) => sum + (Number(e.konner) || 0), 0);
+      const curTotal = curTy + curKarson + curKonner;
+
+      const records = getSingleRunRecords();
+      const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd'];
+
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <!-- TOP LIFETIME LEADERBOARD & FIRETEAM TOTAL BANNER -->
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <!-- Fireteam Lifetime Total Banner -->
+            <div class="bg-gradient-to-br from-rose-950/60 via-d2-panel to-d2-card border border-rose-500/40 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300">Fireteam Lifetime Total</span>
+                <span class="text-2xl">🏍️</span>
+              </div>
+              <div class="my-2">
+                <div class="font-d2 text-4xl font-extrabold text-white">${lifetime.fireteamTotal} <span class="text-2xl">🏍️</span></div>
+                <p class="text-xs text-slate-400 mt-1">Total Motorcycles across ${appState.motorcycles.history.length} logged runs</p>
+              </div>
+            </div>
+
+            <!-- 1st, 2nd, 3rd Lifetime Podium Cards -->
+            ${lifetimeSorted.map((p, idx) => `
+              <div class="bg-d2-panel border ${idx === 0 ? 'border-amber-400/50' : 'border-d2-border'} rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider ${idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-200' : 'text-orange-300'}">${medals[idx]}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase ${p.badge}">${p.name}</span>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between">
+                  <div class="font-d2 text-3xl font-extrabold text-white">${p.name} <span class="text-rose-400">(${p.count} 🏍️)</span></div>
+                </div>
+                <div class="mt-2 text-[11px] text-slate-400">Lifetime Logged Motorcycles</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- CURRENT RUN ENCOUNTER TRACKER (ENCOUNTERS 1-6) & VISUAL GARAGE -->
+          <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-hidden shadow-xl">
+            <div class="p-5 border-b border-d2-border flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#151c2a]">
+              <div>
+                <h2 class="font-d2 text-2xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
+                  <span>🏁</span> Current Run Encounter Tracker (Encounters 1–6)
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Track motorcycles live per encounter. Visual Garage updates automatically below.</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input id="currentRunActivityInput" type="text"
+                  value="${appState.motorcycles.currentActivity}"
+                  onchange="appState.motorcycles.currentActivity=this.value; saveState();"
+                  placeholder="Activity Name (e.g., Pantheon)"
+                  class="bg-d2-card border border-d2-border rounded-xl px-3.5 py-2 text-xs text-white font-semibold" />
+                <button onclick="logCurrentRunToHistory()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-amber-500/20 transition whitespace-nowrap">
+                  Log Run to History & Reset Current Run
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-d2-card border-b border-d2-border text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-4">Encounter</th>
+                    <th class="py-3 px-4 text-center text-amber-300">Ty 🏍️</th>
+                    <th class="py-3 px-4 text-center text-sky-300">Karson 🏍️</th>
+                    <th class="py-3 px-4 text-center text-emerald-300">Konner 🏍️</th>
+                    <th class="py-3 px-4 text-center text-white">Encounter Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-d2-border/60 text-sm">
+                  ${encs.map((enc, idx) => {
+                    const rowTotal = (Number(enc.ty) || 0) + (Number(enc.karson) || 0) + (Number(enc.konner) || 0);
+                    return `
+                      <tr class="hover:bg-d2-card/40 transition">
+                        <td class="py-3 px-4 font-d2 font-bold text-base text-slate-200">Encounter ${enc.encounter}</td>
+                        ${['ty', 'karson', 'konner'].map(pKey => `
+                          <td class="py-2.5 px-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                              <button onclick="updateEncounterMotorcycle(${idx}, '${pKey}', -1)" class="w-7 h-7 rounded-lg bg-d2-card hover:bg-rose-500/20 border border-d2-border text-slate-300 hover:text-rose-300 font-bold transition">-</button>
+                              <input type="number" min="0" value="${enc[pKey]}"
+                                onchange="updateEncounterMotorcycle(${idx}, '${pKey}', this.value, true)"
+                                class="w-12 text-center bg-d2-bg border border-d2-border rounded-lg py-1 text-sm font-bold text-white" />
+                              <button onclick="updateEncounterMotorcycle(${idx}, '${pKey}', 1)" class="w-7 h-7 rounded-lg bg-d2-card hover:bg-emerald-500/20 border border-d2-border text-slate-300 hover:text-emerald-300 font-bold transition">+</button>
+                            </div>
+                          </td>
+                        `).join('')}
+                        <td class="py-3 px-4 text-center">
+                          <span class="px-3 py-1 rounded-lg font-d2 font-bold text-base ${rowTotal > 0 ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-slate-800/70 text-slate-400'}">
+                            ${rowTotal} 🏍️
+                          </span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+                <tfoot>
+                  <!-- CURRENT RUN TOTAL ROW -->
+                  <tr class="bg-[#182133] border-t-2 border-amber-400/40 font-bold">
+                    <td class="py-3.5 px-4 font-d2 text-base uppercase tracking-wider text-amber-300">CURRENT RUN TOTAL</td>
+                    <td class="py-3.5 px-4 text-center font-d2 text-xl text-amber-300">${curTy} 🏍️</td>
+                    <td class="py-3.5 px-4 text-center font-d2 text-xl text-sky-300">${curKarson} 🏍️</td>
+                    <td class="py-3.5 px-4 text-center font-d2 text-xl text-emerald-300">${curKonner} 🏍️</td>
+                    <td class="py-3.5 px-4 text-center font-d2 text-xl text-white">${curTotal} 🏍️</td>
+                  </tr>
+                  <!-- VISUAL GARAGE ROW -->
+                  <tr class="bg-[#111724] border-t border-d2-border">
+                    <td class="py-3.5 px-4 font-d2 text-sm uppercase tracking-wider text-slate-300">Visual Garage 🏍️</td>
+                    <td class="py-3.5 px-4 text-center">${renderVisualGarageCell(curTy)}</td>
+                    <td class="py-3.5 px-4 text-center">${renderVisualGarageCell(curKarson)}</td>
+                    <td class="py-3.5 px-4 text-center">${renderVisualGarageCell(curKonner)}</td>
+                    <td class="py-3.5 px-4 text-center text-xs text-slate-400">${curTotal === 0 ? 'Flawless Pace!' : `${curTotal} Total Bikes Parked`}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- BOTTOM SECTION: SINGLE-RUN RECORD PODIUM + RUN HISTORY LOG -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Single-Run Record Podium -->
+            <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
+              <div>
+                <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
+                  <span>🏅</span> Single-Run Record Podium (Record 🏍️)
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Highest single-run motorcycle count per guardian from Run History.</p>
+              </div>
+              <div class="space-y-3">
+                ${records.map((rec, idx) => `
+                  <div class="p-3.5 rounded-xl bg-d2-card border ${idx === 0 ? 'border-amber-400/40' : 'border-d2-border'} flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-extrabold ${idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-200' : 'text-orange-300'}">
+                        ${medals[idx]} ${rec.player}
+                      </div>
+                      <div class="text-xs text-slate-400 mt-0.5">Activity: <span class="text-slate-200 font-medium">${rec.activity}</span></div>
+                    </div>
+                    <div class="font-d2 text-2xl font-extrabold text-rose-400">${rec.count} 🏍️</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Run History Log -->
+            <div class="lg:col-span-2 bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wide">📜 Run History Log</h3>
+                  <p class="text-xs text-slate-400">All completed Raid & Pantheon runs feeding the Lifetime Leaderboard.</p>
+                </div>
+              </div>
+
+              <!-- Quick Manual Run Entry -->
+              <form onsubmit="addQuickHistoryRun(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-d2-card p-3 rounded-xl border border-d2-border">
+                <input id="quickHistoryActivity" type="text" placeholder="Activity (e.g. Crota)" required class="col-span-2 sm:col-span-1 bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <input id="quickHistoryTy" type="number" min="0" placeholder="Ty 🏍️" required class="bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-amber-300" />
+                <input id="quickHistoryKarson" type="number" min="0" placeholder="Karson 🏍️" required class="bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-300" />
+                <input id="quickHistoryKonner" type="number" min="0" placeholder="Konner 🏍️" required class="bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-emerald-300" />
+                <button type="submit" class="col-span-2 sm:col-span-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg py-1.5 transition">+ Add Run</button>
+              </form>
+
+              <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-d2-border text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <th class="py-2.5 px-3">Run #</th>
+                      <th class="py-2.5 px-3">Activity</th>
+                      <th class="py-2.5 px-3 text-center text-amber-300">Ty</th>
+                      <th class="py-2.5 px-3 text-center text-sky-300">Karson</th>
+                      <th class="py-2.5 px-3 text-center text-emerald-300">Konner</th>
+                      <th class="py-2.5 px-3 text-center">Run Total</th>
+                      <th class="py-2.5 px-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-d2-border/60 text-xs">
+                    ${appState.motorcycles.history.map(run => {
+                      const runTotal = (Number(run.ty) || 0) + (Number(run.karson) || 0) + (Number(run.konner) || 0);
+                      return `
+                        <tr class="hover:bg-d2-card/50">
+                          <td class="py-2.5 px-3 font-bold text-slate-300">Run #${run.runNumber}</td>
+                          <td class="py-2.5 px-3 font-semibold text-white">${run.activity}</td>
+                          <td class="py-2.5 px-3 text-center font-bold text-amber-300">${run.ty} 🏍️</td>
+                          <td class="py-2.5 px-3 text-center font-bold text-sky-300">${run.karson} 🏍️</td>
+                          <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${run.konner} 🏍️</td>
+                          <td class="py-2.5 px-3 text-center font-d2 font-bold text-sm text-rose-300">${runTotal} 🏍️</td>
+                          <td class="py-2.5 px-3 text-right">
+                            <button onclick="deleteHistoryRun('${run.id}')" class="text-slate-500 hover:text-rose-400 transition">Delete</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW 4: CLEARLY SEPARATED PLAYER TO-DO LISTS (TY, KARSON, KONNER)
+    // =========================================================================
+    function togglePlayerTodo(player, todoId) {
+      const list = appState.todos[player] || [];
+      const item = list.find(t => t.id === todoId);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderCurrentView();
+      }
+    }
+
+    function deletePlayerTodo(player, todoId) {
+      appState.todos[player] = (appState.todos[player] || []).filter(t => t.id !== todoId);
+      saveState();
+      renderCurrentView();
+      showToast(`Removed task from ${player}'s list`, 'info');
+    }
+
+    function addPlayerTodo(event, player) {
+      event.preventDefault();
+      const input = document.getElementById(`todoInput-${player}`);
+      const catSelect = document.getElementById(`todoCat-${player}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!appState.todos[player]) appState.todos[player] = [];
+      appState.todos[player].push({
+        id: `${player.toLowerCase()}-todo-${Date.now()}`,
+        text,
+        category: catSelect.value,
+        done: false
+      });
+
+      saveState();
+      renderCurrentView();
+      showToast(`Added task to ${player}'s To-Do List!`, 'success');
+    }
+
+    function getCategoryPill(category) {
+      if (category === 'Catalyst') return 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+      if (category === 'Build Crafting') return 'bg-purple-500/15 text-purple-300 border-purple-400/30';
+      return 'bg-sky-500/15 text-sky-300 border-sky-400/30';
+    }
+
+    function renderTodosView() {
+      const allPlayers = [
+        {
+          name: 'Ty',
+          accentBorder: 'border-amber-400/40',
+          headerBg: 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent',
+          badgeClass: 'bg-amber-500 text-slate-950',
+          barColor: 'bg-amber-400',
+          subtitle: 'Warlock Main • Build & Catalyst Checklist'
+        },
+        {
+          name: 'Karson',
+          accentBorder: 'border-sky-400/40',
+          headerBg: 'bg-gradient-to-r from-sky-500/20 via-sky-500/10 to-transparent',
+          badgeClass: 'bg-sky-400 text-slate-950',
+          barColor: 'bg-sky-400',
+          subtitle: 'Titan Main • Armor & Vault Checklist'
+        },
+        {
+          name: 'Konner',
+          accentBorder: 'border-emerald-400/40',
+          headerBg: 'bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent',
+          badgeClass: 'bg-emerald-400 text-slate-950',
+          barColor: 'bg-emerald-400',
+          subtitle: 'Hunter / Fireteam • Personal Checklist'
+        }
+      ];
+
+      const visiblePlayers = todoFilterMode === 'All'
+        ? allPlayers
+        : allPlayers.filter(p => p.name === todoFilterMode);
+
+      const gridColsClass = visiblePlayers.length === 1
+        ? 'grid-cols-1 max-w-3xl mx-auto'
+        : 'grid-cols-1 lg:grid-cols-3';
+
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <!-- Top Filter Bar -->
+          <div class="bg-d2-panel border border-d2-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
+                <span>✅</span> Guardian To-Do Lists (Separated by Player)
+              </h2>
+              <p class="text-xs text-slate-400">Each guardian has an isolated checklist, individual progress counter, and dedicated task creator.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 bg-d2-bg p-1.5 rounded-xl border border-d2-border">
+              ${['All', 'Ty', 'Karson', 'Konner'].map(mode => {
+                const active = todoFilterMode === mode;
+                const label = mode === 'All' ? 'All Players (Side-by-Side)' : `${mode} Only`;
+                return `
+                  <button onclick="todoFilterMode='${mode}'; renderCurrentView();"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                      active
+                        ? 'bg-amber-500 text-slate-950 shadow'
+                        : 'text-slate-400 hover:text-white hover:bg-d2-card'
+                    }">
+                    ${label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Separated Player Columns -->
+          <div class="grid ${gridColsClass} gap-6">
+            ${visiblePlayers.map(p => {
+              const tasks = appState.todos[p.name] || [];
+              const completedCount = tasks.filter(t => t.done).length;
+              const totalCount = tasks.length;
+              const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+              return `
+                <section class="bg-d2-panel border-2 ${p.accentBorder} rounded-2xl overflow-hidden flex flex-col shadow-xl">
+                  <!-- Player-Specific Header -->
+                  <div class="${p.headerBg} p-5 border-b border-d2-border">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${p.badgeClass}">${p.name}</span>
+                        <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wide">${p.name}'s To-Do List</h3>
+                      </div>
+                      <span class="text-xs font-bold text-slate-200 bg-d2-bg/80 px-2.5 py-1 rounded-lg border border-d2-border">
+                        ✅ ${completedCount} / ${totalCount} Completed
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-3">${p.subtitle}</p>
+
+                    <!-- Individual Progress Bar -->
+                    <div class="w-full h-2.5 bg-d2-bg rounded-full overflow-hidden border border-d2-border">
+                      <div class="${p.barColor} h-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Add Task Scoped Directly to This Player -->
+                  <form onsubmit="addPlayerTodo(event, '${p.name}')" class="p-3.5 bg-d2-card/70 border-b border-d2-border flex flex-col sm:flex-row gap-2">
+                    <input id="todoInput-${p.name}" type="text" required placeholder="Add task for ${p.name}..."
+                      class="flex-1 bg-d2-bg border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                    <div class="flex gap-2">
+                      <select id="todoCat-${p.name}" class="bg-d2-bg border border-d2-border rounded-xl px-2.5 py-2 text-xs text-slate-300">
+                        <option value="Build Crafting">Build Crafting</option>
+                        <option value="Catalyst">Catalyst</option>
+                        <option value="General">General</option>
+                      </select>
+                      <button type="submit" class="px-3.5 py-2 rounded-xl ${p.badgeClass} text-xs font-extrabold uppercase tracking-wider hover:opacity-90 transition whitespace-nowrap">
+                        + Add
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Task Checklist -->
+                  <div class="p-4 space-y-2 flex-1 max-h-[560px] overflow-y-auto custom-scrollbar">
+                    ${tasks.length === 0 ? `
+                      <div class="py-10 text-center border border-dashed border-d2-border rounded-xl">
+                        <p class="text-xs text-slate-400">No tasks assigned to <span class="text-white font-semibold">${p.name}</span> yet.</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Use the input above to add ${p.name}'s first goal.</p>
+                      </div>
+                    ` : tasks.map(task => `
+                      <div class="flex items-start justify-between gap-3 p-3 rounded-xl border transition ${
+                        task.done
+                          ? 'bg-d2-bg/50 border-d2-border/50 opacity-70'
+                          : 'bg-d2-card border-d2-border hover:border-slate-500'
+                      }">
+                        <label class="flex items-start gap-3 cursor-pointer flex-1 select-none">
+                          <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePlayerTodo('${p.name}', '${task.id}')"
+                            class="mt-0.5 w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+                          <div class="space-y-1">
+                            <div class="text-xs font-medium leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-100'}">
+                              ${task.text}
+                            </div>
+                            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border ${getCategoryPill(task.category)}">
+                              ${task.category}
+                            </span>
+                          </div>
+                        </label>
+                        <button onclick="deletePlayerTodo('${p.name}', '${task.id}')" title="Delete Task" class="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-0.5 transition">
+                          ✕
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. CHARACTER INSPECT MODAL (DESTINY 2 IN-GAME INSPECT)
+    // =========================================================================
+    function openInspectModal(buildId) {
+      inspectBuildId = buildId;
+      inspectActiveTab = 'overview';
+      const modal = document.getElementById('inspectModal');
+      modal.classList.remove('hidden');
+      renderInspectModalContent();
+    }
+
+    function closeInspectModal() {
+      document.getElementById('inspectModal').classList.add('hidden');
+      inspectBuildId = null;
+    }
+
+    function switchInspectTab(tab) {
+      inspectActiveTab = tab;
+      renderInspectModalContent();
+    }
+
+    function openEditBuildFromInspect() {
+      const id = inspectBuildId;
+      closeInspectModal();
+      openEditBuildModal(id);
+    }
+
+    function addQuickDpsRunFromInspect(event) {
+      event.preventDefault();
+      const build = appState.builds.find(b => b.id === inspectBuildId);
+      if (!build) return;
+
+      const labIndex = parseInt(document.getElementById('inspectLabSlot').value, 10);
+      const preset = document.getElementById('inspectDpsPreset').value;
+      const seconds = parseFloat(document.getElementById('inspectDpsSeconds').value) || 30;
+      const totalDamage = parseInt(document.getElementById('inspectDpsDamage').value, 10) || 0;
+      const buffs = document.getElementById('inspectDpsBuffs').value.trim() || 'Standard Buffs';
+
+      if (!build.dpsTests) build.dpsTests = [];
+      build.dpsTests[labIndex] = { preset, seconds, totalDamage, buffs };
+
+      saveState();
+      renderInspectModalContent();
+      showToast(`Updated DPS Test Lab ${labIndex + 1} (${formatNumber(totalDamage)} dmg) — Rankings updated!`, 'gold');
+    }
+
+    function renderInspectModalContent() {
+      const build = appState.builds.find(b => b.id === inspectBuildId);
+      if (!build) return;
+
+      const badgeEl = document.getElementById('inspectPlayerBadge');
+      badgeEl.textContent = build.player;
+      badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${getPlayerBadgeStyle(build.player)}`;
+
+      document.getElementById('inspectBuildName').textContent = build.name;
+      document.getElementById('inspectMetaSubtitle').textContent = `${build.subclass} • ${build.super} • ${build.purpose}`;
+      document.getElementById('inspectDimLink').href = build.dimUrl || 'https://app.destinyitemmanager.com/';
+
+      document.querySelectorAll('.inspect-tab-btn').forEach(btn => {
+        if (btn.dataset.inspectTab === inspectActiveTab) {
+          btn.className = 'inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-amber-400 text-amber-300 transition whitespace-nowrap';
+        } else {
+          btn.className = 'inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-slate-400 hover:text-white transition whitespace-nowrap';
+        }
+      });
+
+      const body = document.getElementById('inspectModalBody');
+      const sub = getSubclassStyle(build.subclass);
+
+      if (inspectActiveTab === 'overview') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 animate-fade-slide">
+            <!-- Left Column: Subclass & Weapons -->
+            <div class="space-y-3">
+              <div class="p-4 rounded-xl border ${sub.bg} ${sub.border}">
+                <div class="text-[10px] font-bold uppercase tracking-widest ${sub.color}">Subclass & Super</div>
+                <div class="font-d2 text-xl font-bold text-white mt-0.5">${sub.icon} ${build.subclass} — ${build.super}</div>
+                <div class="text-xs text-slate-300 mt-1">Artifact: ${build.artifact || 'Standard'}</div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Equipped Weapons</div>
+                ${['primary', 'secondary', 'heavy'].map(slot => {
+                  const w = build.weapons[slot];
+                  return `
+                    <div class="p-3 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot}</span>
+                        ${w.exotic ? '<span class="text-[10px] font-extrabold text-d2-exotic">EXOTIC</span>' : ''}
+                      </div>
+                      <div class="text-sm font-bold text-white mt-0.5">${w.name}</div>
+                      <div class="text-[11px] text-slate-300 mt-0.5">${w.perks || ''}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Middle Column: Character Emblem & Stats -->
+            <div class="bg-d2-panel border border-d2-border rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Guardian Armor Stats</div>
+                <div class="space-y-2.5">
+                  ${Object.entries(build.stats || {}).map(([statName, val]) => {
+                    const pct = Math.min(100, Math.round((val / 200) * 100));
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs mb-1">
+                          <span class="font-semibold text-slate-300">${statName}</span>
+                          <span class="font-bold ${val >= 100 ? 'text-amber-300' : 'text-white'}">${val}</span>
+                        </div>
+                        <div class="w-full h-2 bg-d2-bg rounded-full overflow-hidden">
+                          <div class="h-full ${val >= 100 ? 'bg-amber-400' : 'bg-sky-400'}" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-d2-border text-xs text-slate-400">
+                Armor Set Target: <span class="text-slate-200 font-semibold">${build.armorSet || 'Custom'}</span>
+              </div>
+            </div>
+
+            <!-- Right Column: Exotic Armor & DPS Test Labs -->
+            <div class="space-y-3">
+              <div class="exotic-card rounded-xl p-4">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-d2-exotic">Equipped Exotic Armor</div>
+                <div class="font-d2 text-xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
+                <div class="text-xs text-slate-300 mt-2">Key Mods: ${(build.mods || []).join(', ')}</div>
+              </div>
+
+              <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dual DPS Test Labs</div>
+                ${(build.dpsTests || []).map((t, i) => `
+                  <div class="p-3 rounded-lg bg-d2-card border border-d2-border">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold text-amber-300">Lab ${i + 1}: ${t.preset} (${t.seconds}s)</span>
+                      <span class="font-d2 text-base font-extrabold text-emerald-400">${formatNumber(t.totalDamage)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">${t.buffs}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (inspectActiveTab === 'subclass') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-slide">
+            <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-3">
+              <h4 class="font-d2 text-lg font-bold text-white uppercase">Abilities & Super</h4>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Super</span><span class="font-bold text-white">${build.super}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Class Ability</span><span class="font-bold text-white">${build.abilities?.classAbility || 'Rift / Barricade'}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Melee</span><span class="font-bold text-white">${build.abilities?.melee || 'Charged Melee'}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Grenade</span><span class="font-bold text-white">${build.abilities?.grenade || 'Grenade'}</span></div>
+              </div>
+            </div>
+            <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-3">
+              <h4 class="font-d2 text-lg font-bold text-white uppercase">Aspects & Fragments</h4>
+              <div>
+                <div class="text-xs font-bold text-amber-300 mb-1.5">Aspects</div>
+                <div class="flex flex-wrap gap-2">
+                  ${(build.aspects || ['Aspect 1', 'Aspect 2']).map(a => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-white">${a}</span>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-sky-300 mb-1.5">Fragments</div>
+                <div class="flex flex-wrap gap-2">
+                  ${(build.fragments || ['Fragment 1', 'Fragment 2']).map(f => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-d2-border text-xs text-slate-200">${f}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (inspectActiveTab === 'weapons') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-slide">
+            ${['primary', 'secondary', 'heavy'].map(slot => {
+              const w = build.weapons[slot];
+              return `
+                <div class="p-5 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'} space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot} Slot</div>
+                  <div class="font-d2 text-2xl font-bold text-white">${w.name}</div>
+                  <div class="text-xs text-slate-300 bg-black/30 p-2.5 rounded-lg border border-white/10">Perks: ${w.perks || 'Godroll Setup'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (inspectActiveTab === 'armor') {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-slide">
+            <div class="exotic-card rounded-xl p-5">
+              <div class="text-xs font-bold uppercase text-d2-exotic">Exotic Armor Piece</div>
+              <div class="font-d2 text-2xl font-bold text-white mt-1">${build.exoticArmor}</div>
+              <div class="text-xs text-slate-300 mt-2">Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span></div>
+            </div>
+            <div class="bg-d2-panel border border-d2-border rounded-xl p-5">
+              <div class="text-xs font-bold uppercase text-slate-400 mb-2">Equipped Armor Mods</div>
+              <div class="flex flex-wrap gap-2">
+                ${(build.mods || []).map(m => `<span class="px-3 py-1.5 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-sky-200">${m}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (inspectActiveTab === 'dps') {
+        body.innerHTML = `
+          <div class="space-y-5 animate-fade-slide">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${[0, 1].map(idx => {
+                const t = (build.dpsTests && build.dpsTests[idx]) || { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: 'None' };
+                const dps = t.seconds > 0 ? Math.round(t.totalDamage / t.seconds) : 0;
+                return `
+                  <div class="p-4 rounded-xl bg-d2-panel border border-d2-border">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold uppercase tracking-wider ${idx === 0 ? 'text-amber-300' : 'text-sky-300'}">DPS Test Lab ${idx + 1}</span>
+                      <span class="px-2 py-0.5 rounded bg-d2-card text-xs text-slate-300">${t.preset} (${t.seconds}s)</span>
+                    </div>
+                    <div class="font-d2 text-3xl font-extrabold text-emerald-400">${formatNumber(t.totalDamage)} <span class="text-sm text-slate-400 font-sans">(${formatNumber(dps)} DPS)</span></div>
+                    <p class="text-xs text-slate-400 mt-2">Buffs: ${t.buffs}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Live Quick Updater -->
+            <form onsubmit="addQuickDpsRunFromInspect(event)" class="p-4 rounded-xl bg-d2-card border border-d2-border space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-white">Log / Update DPS Test Run (Auto-Updates Unified Rankings)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <select id="inspectLabSlot" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white">
+                  <option value="0">DPS Test Lab 1</option>
+                  <option value="1">DPS Test Lab 2</option>
+                </select>
+                <select id="inspectDpsPreset" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white">
+                  <option value="Well Timer (30s)">Well Timer (30s)</option>
+                  <option value="Short Phase">Short Phase</option>
+                  <option value="Long Phase (45s)">Long Phase (45s)</option>
+                  <option value="Custom Timer">Custom Timer</option>
+                </select>
+                <input id="inspectDpsSeconds" type="number" step="0.1" value="30" placeholder="Seconds" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input id="inspectDpsDamage" type="number" required placeholder="Total Damage (e.g. 195000)" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-emerald-300 font-bold" />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input id="inspectDpsBuffs" type="text" placeholder="Buffs & Debuffs used..." class="flex-1 bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white" />
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold uppercase">Save DPS Result</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. DIM LINK IMPORTER & BUILD EDITOR MODALS
+    // =========================================================================
+    function openDimImportModal() {
+      document.getElementById('dimImportModal').classList.remove('hidden');
+    }
+    function closeDimImportModal() {
+      document.getElementById('dimImportModal').classList.add('hidden');
+    }
+
+    function processDimImport() {
+      const player = document.getElementById('dimImportPlayer').value;
+      const customName = document.getElementById('dimImportName').value.trim();
+      const url = document.getElementById('dimImportUrl').value.trim();
+
+      let detectedSubclass = 'Prismatic';
+      if (/solar|well|song/i.test(url + customName)) detectedSubclass = 'Solar';
+      else if (/arc|thunder|chaos/i.test(url + customName)) detectedSubclass = 'Arc';
+      else if (/void|nova|twilight/i.test(url + customName)) detectedSubclass = 'Void';
+      else if (/stasis|glacial|bleak/i.test(url + customName)) detectedSubclass = 'Stasis';
+      else if (/strand|banner|needle/i.test(url + customName)) detectedSubclass = 'Strand';
+
+      const newBuild = {
+        id: `${player.toLowerCase()}-${Date.now()}`,
+        player,
+        name: customName || `DIM Imported ${detectedSubclass} Loadout`,
+        purpose: 'Imported DIM Loadout',
+        subclass: detectedSubclass,
+        super: detectedSubclass === 'Solar' ? 'Well of Radiance' : detectedSubclass === 'Stasis' ? 'Glacial Quake' : 'Prismatic Super',
+        abilities: { classAbility: 'Class Ability', movement: 'Glide / Lift', melee: 'Powered Melee', grenade: 'Grenade' },
+        aspects: ['Aspect Slot 1', 'Aspect Slot 2'],
+        fragments: ['Fragment 1', 'Fragment 2', 'Fragment 3', 'Fragment 4'],
+        artifact: 'Current Episode Artifact',
+        weapons: {
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Still Hunt', exotic: true, perks: 'Cayde’s Retribution' },
+          heavy: { name: 'Edge Transit', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+        },
+        exoticArmor: player === 'Ty' ? 'Solipsism / Speaker’s Sight' : player === 'Karson' ? 'Synthoceps / Cuirass' : 'Celestial Nighthawk',
+        armorSet: 'Artifice / Raid Mix',
+        stats: { Weapons: 165, Health: 60, Class: 70, Grenade: 85, Super: 100, Melee: 65 },
+        mods: ['3x Weapon Surge', 'Time Dilation', 'Heavy Ammo Finder'],
+        dimUrl: url || 'https://app.destinyitemmanager.com/',
+        dpsTests: [
+          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 115000, buffs: 'Well of Radiance, 3x Surge' }
+        ]
+      };
+
+      appState.builds.unshift(newBuild);
+      saveState();
+      closeDimImportModal();
+      selectedPlayerTab = player;
+      navigateTo('builds');
+      showToast(`Imported "${newBuild.name}" for ${player}!`, 'gold');
+    }
+
+    function openNewBuildModal(defaultPlayer = 'Ty') {
+      document.getElementById('buildEditorTitle').textContent = 'Create New Guardian Build';
+      document.getElementById('editBuildId').value = '';
+      document.getElementById('editPlayer').value = defaultPlayer;
+      document.getElementById('editName').value = '';
+      document.getElementById('editPurpose').value = 'Raid Boss DPS';
+      document.getElementById('editSubclass').value = 'Solar';
+      document.getElementById('editSuper').value = '';
+      document.getElementById('editExoticArmor').value = '';
+      document.getElementById('editPrimary').value = '';
+      document.getElementById('editSecondary').value = '';
+      document.getElementById('editHeavy').value = '';
+      document.getElementById('dps1Damage').value = 0;
+      document.getElementById('dps2Damage').value = 0;
+      document.getElementById('buildEditorModal').classList.remove('hidden');
+    }
+
+    function openEditBuildModal(buildId) {
+      const b = appState.builds.find(item => item.id === buildId);
+      if (!b) return;
+      document.getElementById('buildEditorTitle').textContent = `Edit Build: ${b.name}`;
+      document.getElementById('editBuildId').value = b.id;
+      document.getElementById('editPlayer').value = b.player;
+      document.getElementById('editName').value = b.name;
+      document.getElementById('editPurpose').value = b.purpose;
+      document.getElementById('editSubclass').value = b.subclass;
+      document.getElementById('editSuper').value = b.super;
+      document.getElementById('editExoticArmor').value = b.exoticArmor;
+      document.getElementById('editPrimary').value = b.weapons?.primary?.name || '';
+      document.getElementById('editSecondary').value = b.weapons?.secondary?.name || '';
+      document.getElementById('editHeavy').value = b.weapons?.heavy?.name || '';
+      document.getElementById('statWeapons').value = b.stats?.Weapons ?? 100;
+      document.getElementById('statHealth').value = b.stats?.Health ?? 60;
+      document.getElementById('statClass').value = b.stats?.Class ?? 70;
+      document.getElementById('statGrenade').value = b.stats?.Grenade ?? 80;
+      document.getElementById('statSuper').value = b.stats?.Super ?? 100;
+      document.getElementById('statMelee').value = b.stats?.Melee ?? 60;
+
+      const t1 = (b.dpsTests && b.dpsTests[0]) || { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: '' };
+      const t2 = (b.dpsTests && b.dpsTests[1]) || { preset: 'Short Phase', seconds: 15, totalDamage: 0, buffs: '' };
+
+      document.getElementById('dps1Preset').value = t1.preset;
+      document.getElementById('dps1Seconds').value = t1.seconds;
+      document.getElementById('dps1Damage').value = t1.totalDamage;
+      document.getElementById('dps1Buffs').value = t1.buffs;
+
+      document.getElementById('dps2Preset').value = t2.preset;
+      document.getElementById('dps2Seconds').value = t2.seconds;
+      document.getElementById('dps2Damage').value = t2.totalDamage;
+      document.getElementById('dps2Buffs').value = t2.buffs;
+
+      document.getElementById('editArtifact').value = b.artifact || '';
+      document.getElementById('editDimUrl').value = b.dimUrl || '';
+      document.getElementById('buildEditorModal').classList.remove('hidden');
+    }
+
+    function closeBuildEditorModal() {
+      document.getElementById('buildEditorModal').classList.add('hidden');
+    }
+
+    function saveBuildForm(event) {
+      event.preventDefault();
+      const id = document.getElementById('editBuildId').value;
+      const player = document.getElementById('editPlayer').value;
+      const buildObj = {
+        id: id || `${player.toLowerCase()}-${Date.now()}`,
+        player,
+        name: document.getElementById('editName').value.trim(),
+        purpose: document.getElementById('editPurpose').value.trim() || 'General',
+        subclass: document.getElementById('editSubclass').value,
+        super: document.getElementById('editSuper').value.trim() || 'Super',
+        exoticArmor: document.getElementById('editExoticArmor').value.trim() || 'Exotic Armor',
+        weapons: {
+          primary: { name: document.getElementById('editPrimary').value.trim() || 'Kinetic Weapon', exotic: false, perks: '' },
+          secondary: { name: document.getElementById('editSecondary').value.trim() || 'Energy Weapon', exotic: false, perks: '' },
+          heavy: { name: document.getElementById('editHeavy').value.trim() || 'Heavy Weapon', exotic: true, perks: '' }
+        },
+        stats: {
+          Weapons: parseInt(document.getElementById('statWeapons').value, 10) || 0,
+          Health: parseInt(document.getElementById('statHealth').value, 10) || 0,
+          Class: parseInt(document.getElementById('statClass').value, 10) || 0,
+          Grenade: parseInt(document.getElementById('statGrenade').value, 10) || 0,
+          Super: parseInt(document.getElementById('statSuper').value, 10) || 0,
+          Melee: parseInt(document.getElementById('statMelee').value, 10) || 0
+        },
+        artifact: document.getElementById('editArtifact').value.trim(),
+        dimUrl: document.getElementById('editDimUrl').value.trim(),
+        dpsTests: [
+          {
+            preset: document.getElementById('dps1Preset').value,
+            seconds: parseFloat(document.getElementById('dps1Seconds').value) || 30,
+            totalDamage: parseInt(document.getElementById('dps1Damage').value, 10) || 0,
+            buffs: document.getElementById('dps1Buffs').value.trim()
+          },
+          {
+            preset: document.getElementById('dps2Preset').value,
+            seconds: parseFloat(document.getElementById('dps2Seconds').value) || 15,
+            totalDamage: parseInt(document.getElementById('dps2Damage').value, 10) || 0,
+            buffs: document.getElementById('dps2Buffs').value.trim()
+          }
+        ]
+      };
+
+      if (id) {
+        const idx = appState.builds.findIndex(b => b.id === id);
+        if (idx !== -1) {
+          appState.builds[idx] = { ...appState.builds[idx], ...buildObj };
+        }
+      } else {
+        appState.builds.unshift(buildObj);
+      }
+
+      saveState();
+      closeBuildEditorModal();
+      renderCurrentView();
+      showToast(`Saved build "${buildObj.name}" & recalculated Top-5 Rankings!`, 'gold');
+    }
+
+    // =========================================================================
+    // 10. SECONDARY VIEWS (FIRETEAM DPS, ARMOR, GODROLLS, CATALYSTS, BOSSES, CHALLENGES, ROULETTE)
+    // =========================================================================
+    function renderFireteamView() {
+      const players = ['Ty', 'Karson', 'Konner'];
+      let combinedDamage = 0;
+
+      const slotCards = players.map(p => {
+        const pBuilds = appState.builds.filter(b => b.player === p);
+        const chosen = pBuilds.find(b => b.id === fireteamSlots[p]) || pBuilds[0] || null;
+        if (chosen) fireteamSlots[p] = chosen.id;
+        const bestTest = chosen ? [...(chosen.dpsTests || [])].sort((a, b) => b.totalDamage - a.totalDamage)[0] : null;
+        const dmg = bestTest ? Number(bestTest.totalDamage) : 0;
+        combinedDamage += dmg;
+
+        return `
+          <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase ${getPlayerBadgeStyle(p)}">${p}</span>
+              <span class="font-d2 text-xl font-bold text-emerald-400">${formatNumber(dmg)}</span>
+            </div>
+            <select onchange="fireteamSlots['${p}']=this.value; renderCurrentView();" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-white">
+              ${pBuilds.length === 0 ? `<option value="">No builds for ${p} yet</option>` : pBuilds.map(b => `<option value="${b.id}" ${chosen && chosen.id === b.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+            </select>
+            ${chosen ? `
+              <div class="text-xs text-slate-300 space-y-1 bg-d2-card p-3 rounded-xl border border-d2-border">
+                <div><span class="text-slate-500">Super:</span> ${chosen.super}</div>
+                <div><span class="text-slate-500">Exotic:</span> <span class="text-amber-300">${chosen.exoticArmor}</span></div>
+                <div><span class="text-slate-500">Heavy:</span> ${chosen.weapons.heavy.name}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <div class="bg-gradient-to-r from-amber-500/15 via-d2-panel to-sky-500/15 border border-amber-400/40 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase">🔥 Fireteam 3-Guardian Combined DPS Planner</h2>
+              <p class="text-xs text-slate-400">Pair Ty, Karson, and Konner’s best setups to calculate single-phase boss damage.</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Combined 30s Phase Damage</div>
+              <div class="font-d2 text-4xl font-extrabold text-emerald-400">${formatNumber(combinedDamage)}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">${slotCards}</div>
+        </div>
+      `;
+    }
+
+    function renderArmorView() {
+      return `
+        <div class="space-y-4 animate-fade-slide">
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">🪖 Targeted Armor Set Bonuses</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${ARMOR_SETS.map(s => `
+              <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-bold">${s.pieces}</span>
+                  <span class="text-[11px] text-slate-400">${s.status}</span>
+                </div>
+                <h3 class="font-d2 text-xl font-bold text-white">${s.name}</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">${s.bonus}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGodrollsView() {
+      return `
+        <div class="space-y-4 animate-fade-slide">
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">🔫 Meta Weapon Godrolls</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${GODROLL_WEAPONS.map(w => `
+              <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
+                <span class="text-[11px] font-bold uppercase text-sky-400">${w.slot}</span>
+                <h3 class="font-d2 text-xl font-bold text-white">${w.weapon}</h3>
+                <div class="text-xs text-amber-300 font-semibold bg-d2-card p-2.5 rounded-xl border border-d2-border">${w.perks}</div>
+                <p class="text-xs text-slate-400">${w.note}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalystsView() {
+      return `
+        <div class="space-y-4 animate-fade-slide">
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">✨ Exotic Catalyst Fireteam Tracker</h2>
+          <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-d2-card border-b border-d2-border text-[11px] font-bold uppercase text-slate-400">
+                  <th class="py-3 px-4">Exotic Weapon</th>
+                  <th class="py-3 px-4">Catalyst Effect</th>
+                  <th class="py-3 px-4 text-center">Ty</th>
+                  <th class="py-3 px-4 text-center">Karson</th>
+                  <th class="py-3 px-4 text-center">Konner</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-d2-border/60 text-xs">
+                ${EXOTIC_CATALYSTS.map(c => `
+                  <tr>
+                    <td class="py-3 px-4 font-bold text-d2-exotic">${c.exotic}</td>
+                    <td class="py-3 px-4 text-slate-300">${c.effect}</td>
+                    <td class="py-3 px-4 text-center">${c.ty ? '✅' : '⏳'}</td>
+                    <td class="py-3 px-4 text-center">${c.karson ? '✅' : '⏳'}</td>
+                    <td class="py-3 px-4 text-center">${c.konner ? '✅' : '⏳'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBossesView() {
+      return `
+        <div class="space-y-4 animate-fade-slide">
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">💀 Raid & Pantheon Boss Reference</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${BOSS_ENCOUNTERS.map(b => `
+              <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-rose-400 uppercase">${b.raid}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-semibold">${b.timer}</span>
+                </div>
+                <h3 class="font-d2 text-xl font-bold text-white">${b.boss}</h3>
+                <p class="text-xs text-slate-400">Crit / Mechanics: <span class="text-slate-200">${b.crit}</span></p>
+                <p class="text-xs text-emerald-300 font-semibold">Recommended Meta: ${b.meta}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChallengesView() {
+      return `
+        <div class="space-y-4 animate-fade-slide">
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">⚔️ Fireteam Challenges</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${CHALLENGES_LIST.map(ch => `
+              <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-d2 text-xl font-bold text-white">${ch.title}</h3>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold">${ch.status}</span>
+                </div>
+                <p class="text-xs text-slate-300">${ch.desc}</p>
+                <div class="text-xs text-amber-300 font-semibold pt-1">Reward: ${ch.reward}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function spinLoadoutRoulette() {
+      const subclasses = ['Solar', 'Arc', 'Void', 'Stasis', 'Strand', 'Prismatic'];
+      const exotics = ['Truth', 'One Thousand Voices', 'Sleeper Simulant', 'Whisper of the Worm', 'The Queenbreaker', 'Tractor Cannon', 'Divinity', 'Gjallarhorn'];
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      rouletteResults = ['Ty', 'Karson', 'Konner'].map(player => ({
+        player,
+        subclass: pick(subclasses),
+        exotic: pick(exotics)
+      }));
+      renderCurrentView();
+      showToast('Loadout Roulette spun for the Fireteam!', 'gold');
+    }
+
+    function renderRouletteView() {
+      return `
+        <div class="space-y-6 animate-fade-slide">
+          <div class="bg-d2-panel border border-d2-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase">🎲 Fireteam Loadout Roulette</h2>
+              <p class="text-xs text-slate-400">Randomly assign a Subclass & Exotic Weapon to Ty, Karson, and Konner.</p>
+            </div>
+            <button onclick="spinLoadoutRoulette()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg">
+              🎲 Spin Fireteam Roulette
+            </button>
+          </div>
+
+          ${rouletteResults ? `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${rouletteResults.map(r => `
+                <div class="bg-d2-panel border border-amber-400/40 rounded-2xl p-5 space-y-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase ${getPlayerBadgeStyle(r.player)}">${r.player}</span>
+                  <div class="font-d2 text-2xl font-bold text-white pt-1">${r.subclass}</div>
+                  <div class="text-sm font-bold text-d2-exotic">Exotic: ${r.exotic}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MAIN RENDER ROUTER & INIT
+    // =========================================================================
+    function renderCurrentView() {
+      const container = document.getElementById('appContainer');
+      switch (currentView) {
+        case 'builds': container.innerHTML = renderBuildsView(); break;
+        case 'rankings': container.innerHTML = renderRankingsView(); break;
+        case 'motorcycles': container.innerHTML = renderMotorcyclesView(); break;
+        case 'todos': container.innerHTML = renderTodosView(); break;
+        case 'fireteam': container.innerHTML = renderFireteamView(); break;
+        case 'armor': container.innerHTML = renderArmorView(); break;
+        case 'godrolls': container.innerHTML = renderGodrollsView(); break;
+        case 'catalysts': container.innerHTML = renderCatalystsView(); break;
+        case 'bosses': container.innerHTML = renderBossesView(); break;
+        case 'challenges': container.innerHTML = renderChallengesView(); break;
+        case 'roulette': container.innerHTML = renderRouletteView(); break;
+        default: container.innerHTML = renderBuildsView();
+      }
+    }
+
+    window.onload = function () {
+      updateDrawerCounters();
+      updateNavHighlight();
+      renderCurrentView();
+    };
   </script>
 </body>
 </html>
