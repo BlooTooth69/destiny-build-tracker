@@ -3402,21 +3402,33 @@ const D2_MANIFEST_CACHE_KEY = 'd2_bungie_manifest_items_v1';
       return map[code] || 'Kinetic';
     }
 
-const GOOGLE_DIM_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzgUGjpZ6UzPd2DQa-kFlNj4RKNA4Mwj-AuYRAVjvI5aay5vYSW7XFcU_ZO62rpbI50/exec';
+const GOOGLE_DIM_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzgUGjpZ6UzPd2DQa-kFlNj4RKNA4Mwj-AuYRAVjvi5aay5vYSW7XFcU_ZO62rpbI50/exec';
 
     async function tryFetchDimSharePayload(dimUrl) {
-      if (!GOOGLE_DIM_PROXY_URL || GOOGLE_DIM_PROXY_URL.includes('AKfycbzgUGjpZ6UzPd2DQa-kFlNj4RKNA4Mwj-AuYRAVjvI5aay5vYSW7XFcU_ZO62rpbI50')) {
+      if (!GOOGLE_DIM_PROXY_URL || GOOGLE_DIM_PROXY_URL.includes('YOUR_DEPLOYED_ID')) {
+        console.warn('DIM Proxy URL not configured yet.');
         return null;
       }
       try {
-        const res = await fetch(`${GOOGLE_DIM_PROXY_URL}?url=${encodeURIComponent(dimUrl)}`);
-        if (!res.ok) return null;
+        const endpoint = `${GOOGLE_DIM_PROXY_URL}?url=${encodeURIComponent(dimUrl)}`;
+        const res = await fetch(endpoint, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) {
+          console.warn('DIM proxy HTTP error:', res.status);
+          return null;
+        }
         const json = await res.json();
+        if (json?.error) {
+          console.warn('DIM proxy returned error:', json.error);
+          return null;
+        }
         const candidate = json?.loadout || json?.share?.loadout || json;
         if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
           return candidate;
         }
-      } catch (_) {}
+        console.warn('DIM proxy response had no items array:', json);
+      } catch (err) {
+        console.warn('DIM proxy fetch failed (check deployment access = Anyone & /exec URL):', err);
+      }
       return null;
     }
 
