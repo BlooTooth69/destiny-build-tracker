@@ -688,16 +688,16 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="dps1Preset" class="text-[11px] text-slate-400">Timer Preset</label>
-                <select id="dps1Preset" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
-                  <option value="Well Timer (30s)">Well Timer (30s)</option>
+                <select id="dps1Preset" onchange="handleTimerPresetChange('dps1Preset', 'dps1Seconds')" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="Well Timer">Well Timer</option>
                   <option value="Short Phase">Short Phase</option>
-                  <option value="Long Phase (45s)">Long Phase (45s)</option>
-                  <option value="Custom Timer">Custom Timer</option>
+                  <option value="Long Phase">Long Phase</option>
+                  <option value="Custom">Custom</option>
                 </select>
               </div>
               <div>
                 <label for="dps1Seconds" class="text-[11px] text-slate-400">Seconds</label>
-                <input id="dps1Seconds" type="number" step="0.1" value="30" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <input id="dps1Seconds" type="number" step="0.1" min="0.1" value="30" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
               </div>
             </div>
             <div>
@@ -715,16 +715,16 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="dps2Preset" class="text-[11px] text-slate-400">Timer Preset</label>
-                <select id="dps2Preset" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
-                  <option value="Well Timer (30s)">Well Timer (30s)</option>
+                <select id="dps2Preset" onchange="handleTimerPresetChange('dps2Preset', 'dps2Seconds')" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="Well Timer">Well Timer</option>
                   <option value="Short Phase">Short Phase</option>
-                  <option value="Long Phase (45s)">Long Phase (45s)</option>
-                  <option value="Custom Timer">Custom Timer</option>
+                  <option value="Long Phase">Long Phase</option>
+                  <option value="Custom">Custom</option>
                 </select>
               </div>
               <div>
                 <label for="dps2Seconds" class="text-[11px] text-slate-400">Seconds</label>
-                <input id="dps2Seconds" type="number" step="0.1" value="15" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <input id="dps2Seconds" type="number" step="0.1" min="0.1" value="20" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
               </div>
             </div>
             <div>
@@ -844,6 +844,46 @@
       'Complete 4 Piece',
       'Split 2 Piece'
     ];
+
+    const DPS_TIMER_PRESET_SECONDS = {
+      'Well Timer': 30,
+      'Short Phase': 20,
+      'Long Phase': 45
+    };
+
+    const DPS_TIMER_PRESET_OPTIONS = [
+      'Well Timer',
+      'Short Phase',
+      'Long Phase',
+      'Custom'
+    ];
+
+    function normalizeTimerPreset(rawPreset) {
+      const cleaned = String(rawPreset || '').trim();
+      if (!cleaned) return 'Well Timer';
+      if (/well/i.test(cleaned)) return 'Well Timer';
+      if (/short/i.test(cleaned)) return 'Short Phase';
+      if (/long/i.test(cleaned)) return 'Long Phase';
+      if (/custom/i.test(cleaned)) return 'Custom';
+      return DPS_TIMER_PRESET_OPTIONS.includes(cleaned) ? cleaned : 'Custom';
+    }
+
+    function handleTimerPresetChange(presetSelectId, secondsInputId) {
+      const presetEl = safeEl(presetSelectId);
+      const secondsEl = safeEl(secondsInputId);
+      if (!presetEl || !secondsEl) return;
+
+      const normalized = normalizeTimerPreset(presetEl.value);
+      presetEl.value = normalized;
+
+      // Always keep Seconds unlocked; set preset defaults when choosing Well Timer, Short Phase, or Long Phase
+      secondsEl.disabled = false;
+      secondsEl.readOnly = false;
+
+      if (Object.prototype.hasOwnProperty.call(DPS_TIMER_PRESET_SECONDS, normalized)) {
+        secondsEl.value = String(DPS_TIMER_PRESET_SECONDS[normalized]);
+      }
+    }
 
     const PLAYER_OPTIONS = ['Ty', 'Karson', 'Konner'];
     const PLAYER_CLASS_MAP = {
@@ -1298,15 +1338,21 @@
         },
         dimUrl: String(src.dimUrl || 'https://app.destinyitemmanager.com/').trim(),
         dpsTests: Array.isArray(src.dpsTests) && src.dpsTests.length
-          ? src.dpsTests.slice(0, 2).map((t, idx) => ({
-              preset: t?.preset || (idx === 0 ? 'Well Timer (30s)' : 'Short Phase'),
-              seconds: Number(t?.seconds) > 0 ? Number(t.seconds) : (idx === 0 ? 30 : 15),
-              totalDamage: Number(t?.totalDamage) || 0,
-              buffs: String(t?.buffs || '').trim()
-            }))
+          ? src.dpsTests.slice(0, 2).map((t, idx) => {
+              const normalizedPreset = normalizeTimerPreset(t?.preset || (idx === 0 ? 'Well Timer' : 'Short Phase'));
+              const fallbackSeconds = Object.prototype.hasOwnProperty.call(DPS_TIMER_PRESET_SECONDS, normalizedPreset)
+                ? DPS_TIMER_PRESET_SECONDS[normalizedPreset]
+                : (idx === 0 ? 30 : 20);
+              return {
+                preset: normalizedPreset,
+                seconds: Number(t?.seconds) > 0 ? Number(t.seconds) : fallbackSeconds,
+                totalDamage: Number(t?.totalDamage) || 0,
+                buffs: String(t?.buffs || '').trim()
+              };
+            })
           : [
-              { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: '' },
-              { preset: 'Short Phase', seconds: 15, totalDamage: 0, buffs: '' }
+              { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
+              { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' }
             ]
       };
     }
@@ -1345,8 +1391,8 @@
         },
         dimUrl: 'https://dim.gg/ty-song-of-flame-slug',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 187987, buffs: 'Song of Flame, Radiant, Tractor Cannon (30%), 3x Surge' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 104200, buffs: 'Song of Flame, Tractor Cannon, 3x Surge' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 187987, buffs: 'Song of Flame, Radiant, Tractor Cannon (30%), 3x Surge' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 104200, buffs: 'Song of Flame, Tractor Cannon, 3x Surge' }
         ]
       },
       {
@@ -1378,8 +1424,8 @@
         },
         dimUrl: 'https://dim.gg/ty-well-truth',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 126353, buffs: 'Well of Radiance, Lunafaction, Tractor Cannon, 3x Void Surge' },
-          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 174900, buffs: 'Well of Radiance, Lunafaction, Tractor, Sniper Swap' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 126353, buffs: 'Well of Radiance, Lunafaction, Tractor Cannon, 3x Void Surge' },
+          { preset: 'Long Phase', seconds: 45, totalDamage: 174900, buffs: 'Well of Radiance, Lunafaction, Tractor, Sniper Swap' }
         ]
       },
       {
@@ -1411,8 +1457,8 @@
         },
         dimUrl: 'https://dim.gg/ty-prismatic-dps',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 121170, buffs: 'Star-Eater Needlestorm, Transcendence, Bait & Switch, 3x Surge' },
-          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 184600, buffs: 'Transcendence, Well, Tether' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 121170, buffs: 'Star-Eater Needlestorm, Transcendence, Bait & Switch, 3x Surge' },
+          { preset: 'Long Phase', seconds: 45, totalDamage: 184600, buffs: 'Transcendence, Well, Tether' }
         ]
       },
 
@@ -1446,8 +1492,8 @@
         },
         dimUrl: 'https://dim.gg/karson-pyrogale-solar',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 176400, buffs: 'Pyrogale Cyclone, Roaring Flames x3, Ignitions, 1K Voices' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 99200, buffs: 'Pyrogale Slam + Ignition Burst' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 176400, buffs: 'Pyrogale Cyclone, Roaring Flames x3, Ignitions, 1K Voices' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 99200, buffs: 'Pyrogale Slam + Ignition Burst' }
         ]
       },
       {
@@ -1479,8 +1525,8 @@
         },
         dimUrl: 'https://dim.gg/karson-banner-synthos',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 168900, buffs: 'Banner of War x4, Synthoceps Biotic Enhancements, Lament Combo' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 94500, buffs: 'Banner of War + Lament Burst' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 168900, buffs: 'Banner of War x4, Synthoceps Biotic Enhancements, Lament Combo' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 94500, buffs: 'Banner of War + Lament Burst' }
         ]
       },
       {
@@ -1512,8 +1558,8 @@
         },
         dimUrl: 'https://dim.gg/karson-cuirass-prismatic',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 134200, buffs: 'Cuirass Thundercrash + Edge Transit' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 78600, buffs: 'Thundercrash Impact' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 134200, buffs: 'Cuirass Thundercrash + Edge Transit' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 78600, buffs: 'Thundercrash Impact' }
         ]
       },
 
@@ -1547,8 +1593,8 @@
         },
         dimUrl: 'https://dim.gg/konner-nighthawk-dps',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 191800, buffs: 'Celestial Crit, Still Hunt Golden Shots, Well, 3x Solar Surge' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 108900, buffs: 'Celestial Shot + Apex Predator Dump' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 191800, buffs: 'Celestial Crit, Still Hunt Golden Shots, Well, 3x Solar Surge' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 108900, buffs: 'Celestial Shot + Apex Predator Dump' }
         ]
       },
       {
@@ -1580,8 +1626,8 @@
         },
         dimUrl: 'https://dim.gg/konner-prismatic-liars',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 158400, buffs: 'Combination Blow x3, One-Two Punch, Tractor Cannon' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 89500, buffs: 'Melee Loop + Tractor Debuff' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 158400, buffs: 'Combination Blow x3, One-Two Punch, Tractor Cannon' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 89500, buffs: 'Melee Loop + Tractor Debuff' }
         ]
       },
       {
@@ -1613,17 +1659,17 @@
         },
         dimUrl: 'https://dim.gg/konner-gyrfalcon-gm',
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 112600, buffs: 'Deadfall Tether (30%), Volatile Rounds, 3x Void Surge' },
-          { preset: 'Long Phase (45s)', seconds: 45, totalDamage: 159400, buffs: 'Tether + Edge Transit Rotation' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 112600, buffs: 'Deadfall Tether (30%), Volatile Rounds, 3x Void Surge' },
+          { preset: 'Long Phase', seconds: 45, totalDamage: 159400, buffs: 'Tether + Edge Transit Rotation' }
         ]
       }
     ];
 
     const DEFAULT_TODOS = [
-      { id: 'todo-1', text: 'Verify Song of Flame Melee with Slug 30s DPS log', category: 'Build Crafting', done: true },
+      { id: 'todo-1', text: 'Verify Song of Flame Melee with Slug Well Timer DPS log', category: 'Build Crafting', done: true },
       { id: 'todo-2', text: 'Farm VoG 4-Piece sets for Ty, Karson & Konner', category: 'Build Crafting', done: true },
       { id: 'todo-3', text: 'Complete Still Hunt catalyst & testing', category: 'Catalyst', done: false },
-      { id: 'todo-4', text: 'Log Karson & Konner 45s Long Phase runs', category: 'General', done: false },
+      { id: 'todo-4', text: 'Log Karson & Konner Long Phase runs', category: 'General', done: false },
       { id: 'todo-5', text: 'Clean vault rolls across all 3 Guardians', category: 'General', done: false }
     ];
 
@@ -1681,7 +1727,7 @@
     let selectedRosterFilter = 'All';
     let selectedSubclassFilter = 'All';
     let buildSearchQuery = '';
-    let selectedRankingTimer = 'Well Timer (30s)';
+    let selectedRankingTimer = 'Well Timer';
     let inspectBuildId = null;
     let inspectActiveTab = 'overview';
     let pendingDeleteBuildId = null;
@@ -1902,8 +1948,10 @@
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               ${filtered.map(build => {
                 const sub = getSubclassStyle(build.subclass);
-                const lab1 = (build.dpsTests && build.dpsTests[0]) || { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0 };
+                const lab1 = (build.dpsTests && build.dpsTests[0]) || { preset: 'Well Timer', seconds: 30, totalDamage: 0 };
                 const lab2 = (build.dpsTests && build.dpsTests[1]) || null;
+                const lab1Preset = normalizeTimerPreset(lab1.preset);
+                const lab2Preset = lab2 ? normalizeTimerPreset(lab2.preset) : null;
                 const dps1 = lab1.seconds > 0 ? Math.round(Number(lab1.totalDamage) / Number(lab1.seconds)) : 0;
                 const dps2 = lab2 && lab2.seconds > 0 ? Math.round(Number(lab2.totalDamage) / Number(lab2.seconds)) : 0;
 
@@ -1963,7 +2011,7 @@
                       <div class="grid grid-cols-2 gap-2 mb-4">
                         <div class="p-2.5 rounded-xl bg-d2-card border border-amber-400/30">
                           <div class="flex items-center justify-between gap-1 text-[10px] font-bold uppercase text-amber-300">
-                            <span class="truncate">Lab 1 &bull; ${escapeHtml(lab1.preset)}</span>
+                            <span class="truncate">Lab 1 &bull; ${escapeHtml(lab1Preset)}</span>
                             <span class="font-mono text-amber-200 shrink-0">${escapeHtml(lab1.seconds)}s</span>
                           </div>
                           <div class="font-d2 text-base font-extrabold text-emerald-400 mt-0.5">${formatNumber(lab1.totalDamage)}</div>
@@ -1972,7 +2020,7 @@
 
                         <div class="p-2.5 rounded-xl bg-d2-card border border-sky-400/30">
                           <div class="flex items-center justify-between gap-1 text-[10px] font-bold uppercase text-sky-300">
-                            <span class="truncate">${lab2 ? `Lab 2 &bull; ${escapeHtml(lab2.preset)}` : 'Lab 2 &bull; Standby'}</span>
+                            <span class="truncate">${lab2 ? `Lab 2 &bull; ${escapeHtml(lab2Preset)}` : 'Lab 2 &bull; Standby'}</span>
                             <span class="font-mono text-sky-200 shrink-0">${lab2 ? `${escapeHtml(lab2.seconds)}s` : '&mdash;'}</span>
                           </div>
                           <div class="font-d2 text-base font-extrabold ${lab2 ? 'text-sky-300' : 'text-slate-500'} mt-0.5">
@@ -2003,11 +2051,13 @@
     // 5. TOP 5 DPS RANKINGS VIEW
     // =========================================================================
     function getTop5RankingsForTimer(timerPreset) {
+      const targetPreset = normalizeTimerPreset(timerPreset);
       const runs = [];
       const pool = getRosterFilteredBuilds();
       pool.forEach(build => {
         (build.dpsTests || []).forEach((test, idx) => {
-          if (test.preset === timerPreset && Number(test.totalDamage) > 0) {
+          const runPreset = normalizeTimerPreset(test.preset);
+          if (runPreset === targetPreset && Number(test.totalDamage) > 0) {
             const seconds = Number(test.seconds) || 30;
             const totalDamage = Number(test.totalDamage);
             runs.push({
@@ -2039,7 +2089,8 @@
     }
 
     function renderRankingsView() {
-      const presets = ['Well Timer (30s)', 'Short Phase', 'Long Phase (45s)', 'Custom Timer'];
+      const presets = DPS_TIMER_PRESET_OPTIONS;
+      selectedRankingTimer = normalizeTimerPreset(selectedRankingTimer);
       const top5 = getTop5RankingsForTimer(selectedRankingTimer);
 
       return `
@@ -2316,7 +2367,7 @@
                 ${(build.dpsTests || []).map((t, i) => `
                   <div class="p-3 rounded-lg bg-d2-card border border-d2-border">
                     <div class="flex justify-between items-center text-xs">
-                      <span class="font-bold text-amber-300">Lab ${i + 1}: ${escapeHtml(t.preset)} (${escapeHtml(t.seconds)}s)</span>
+                      <span class="font-bold text-amber-300">Lab ${i + 1}: ${escapeHtml(normalizeTimerPreset(t.preset))} (${escapeHtml(t.seconds)}s)</span>
                       <span class="font-d2 text-lg font-extrabold text-emerald-400">${formatNumber(t.totalDamage)}</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(t.buffs || 'No extra buffs noted')}</div>
@@ -2466,7 +2517,8 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${[0, 1].map(idx => {
-                const t = (build.dpsTests && build.dpsTests[idx]) || { preset: idx === 0 ? 'Well Timer (30s)' : 'Short Phase', seconds: idx === 0 ? 30 : 15, totalDamage: 0, buffs: 'None' };
+                const t = (build.dpsTests && build.dpsTests[idx]) || { preset: idx === 0 ? 'Well Timer' : 'Short Phase', seconds: idx === 0 ? 30 : 20, totalDamage: 0, buffs: 'None' };
+                const presetName = normalizeTimerPreset(t.preset);
                 const secs = Number(t.seconds) || 0;
                 const dmg = Number(t.totalDamage) || 0;
                 const dps = secs > 0 ? Math.round(dmg / secs) : 0;
@@ -2474,7 +2526,7 @@
                   <div class="p-5 rounded-2xl bg-d2-panel border ${idx === 0 ? 'border-amber-400/35' : 'border-sky-400/35'} space-y-3">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-extrabold uppercase tracking-wider ${idx === 0 ? 'text-amber-300' : 'text-sky-300'}">DPS Test Lab ${idx + 1}</span>
-                      <span class="px-2.5 py-1 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-slate-200">${escapeHtml(t.preset)} (${escapeHtml(secs)}s)</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-slate-200">${escapeHtml(presetName)} (${escapeHtml(secs)}s)</span>
                     </div>
                     <div>
                       <div class="text-[11px] uppercase tracking-wider text-slate-400">Total Damage</div>
@@ -3063,27 +3115,27 @@
 
       if (safeEl('modHelmet')) safeEl('modHelmet').value = b.armorMods.helmet;
       if (safeEl('modArms')) safeEl('modArms').value = b.armorMods.arms;
-      if (safeEl('modChest')) safeEl('modChest').value = b.armorMods.chest;
-      if (safeEl('modLegs')) safeEl('modLegs').value = b.armorMods.legs;
-      if (safeEl('modClassItem')) safeEl('modClassItem').value = b.armorMods.classItem;
+      const t1 = b.dpsTests[0] || { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' };
+      const t2 = b.dpsTests[1] || { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' };
 
-      if (safeEl('statWeapons')) safeEl('statWeapons').value = b.stats.Weapons;
-      if (safeEl('statHealth')) safeEl('statHealth').value = b.stats.Health;
-      if (safeEl('statClass')) safeEl('statClass').value = b.stats.Class;
-      if (safeEl('statGrenade')) safeEl('statGrenade').value = b.stats.Grenade;
-      if (safeEl('statSuper')) safeEl('statSuper').value = b.stats.Super;
-      if (safeEl('statMelee')) safeEl('statMelee').value = b.stats.Melee;
+      const t1Preset = normalizeTimerPreset(t1.preset);
+      const t2Preset = normalizeTimerPreset(t2.preset);
 
-      const t1 = b.dpsTests[0] || { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: '' };
-      const t2 = b.dpsTests[1] || { preset: 'Short Phase', seconds: 15, totalDamage: 0, buffs: '' };
-
-      if (safeEl('dps1Preset')) safeEl('dps1Preset').value = t1.preset;
-      if (safeEl('dps1Seconds')) safeEl('dps1Seconds').value = t1.seconds;
+      if (safeEl('dps1Preset')) safeEl('dps1Preset').value = t1Preset;
+      if (safeEl('dps1Seconds')) {
+        safeEl('dps1Seconds').disabled = false;
+        safeEl('dps1Seconds').readOnly = false;
+        safeEl('dps1Seconds').value = t1.seconds;
+      }
       if (safeEl('dps1Damage')) safeEl('dps1Damage').value = t1.totalDamage;
       if (safeEl('dps1Buffs')) safeEl('dps1Buffs').value = t1.buffs;
 
-      if (safeEl('dps2Preset')) safeEl('dps2Preset').value = t2.preset;
-      if (safeEl('dps2Seconds')) safeEl('dps2Seconds').value = t2.seconds;
+      if (safeEl('dps2Preset')) safeEl('dps2Preset').value = t2Preset;
+      if (safeEl('dps2Seconds')) {
+        safeEl('dps2Seconds').disabled = false;
+        safeEl('dps2Seconds').readOnly = false;
+        safeEl('dps2Seconds').value = t2.seconds;
+      }
       if (safeEl('dps2Damage')) safeEl('dps2Damage').value = t2.totalDamage;
       if (safeEl('dps2Buffs')) safeEl('dps2Buffs').value = t2.buffs;
 
@@ -3121,8 +3173,8 @@
           classItem: 'Time Dilation, Bomber'
         },
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: '' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: 0, buffs: '' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' }
         ],
         artifact: ''
       });
@@ -3216,14 +3268,14 @@
         },
         dpsTests: [
           {
-            preset: safeEl('dps1Preset')?.value || 'Well Timer (30s)',
+            preset: normalizeTimerPreset(safeEl('dps1Preset')?.value || 'Well Timer'),
             seconds: parseFloat(safeEl('dps1Seconds')?.value || '30') || 30,
             totalDamage: parseInt(safeEl('dps1Damage')?.value || '0', 10) || 0,
             buffs: (safeEl('dps1Buffs')?.value || '').trim()
           },
           {
-            preset: safeEl('dps2Preset')?.value || 'Short Phase',
-            seconds: parseFloat(safeEl('dps2Seconds')?.value || '15') || 15,
+            preset: normalizeTimerPreset(safeEl('dps2Preset')?.value || 'Short Phase'),
+            seconds: parseFloat(safeEl('dps2Seconds')?.value || '20') || 20,
             totalDamage: parseInt(safeEl('dps2Damage')?.value || '0', 10) || 0,
             buffs: (safeEl('dps2Buffs')?.value || '').trim()
           }
@@ -3410,8 +3462,8 @@
         artifact: parsed?.artifact || 'Solar Fulmination, Flint Striker, Expanding Abyss',
         dimUrl: /^https?:\/\//i.test(rawPayload) ? rawPayload : (parsed?.dimUrl || 'https://app.destinyitemmanager.com/'),
         dpsTests: [
-          { preset: 'Well Timer (30s)', seconds: 30, totalDamage: parsed?.dpsTests?.[0]?.totalDamage || parsedDamage, buffs: parsed?.dpsTests?.[0]?.buffs || 'Auto-parsed from DIM / Sheet input' },
-          { preset: 'Short Phase', seconds: 15, totalDamage: parsed?.dpsTests?.[1]?.totalDamage || Math.round(parsedDamage * 0.56), buffs: parsed?.dpsTests?.[1]?.buffs || 'Short phase estimate' }
+          { preset: 'Well Timer', seconds: 30, totalDamage: parsed?.dpsTests?.[0]?.totalDamage || parsedDamage, buffs: parsed?.dpsTests?.[0]?.buffs || 'Auto-parsed from DIM / Sheet input' },
+          { preset: 'Short Phase', seconds: 20, totalDamage: parsed?.dpsTests?.[1]?.totalDamage || Math.round(parsedDamage * 0.67), buffs: parsed?.dpsTests?.[1]?.buffs || 'Short phase estimate' }
         ]
       });
 
