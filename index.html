@@ -208,7 +208,7 @@
     <!-- Dynamic View Injected Here -->
   </main>
 
-  <!-- Toast Notification Box -->
+  <!-- Toast Notification Box (Replaces alert) -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- CHARACTER INSPECT MODAL (Destiny 2 In-Game Style) -->
@@ -230,6 +230,12 @@
           <button onclick="openEditBuildFromInspect()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold transition">
             Edit Build & DPS
           </button>
+          <button onclick="openDeleteBuildWarning()" title="Delete Build" aria-label="Delete Build" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span class="hidden sm:inline">Delete</span>
+          </button>
           <button onclick="closeInspectModal()" class="p-2 rounded-xl bg-d2-card hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-d2-border transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
@@ -250,6 +256,47 @@
     </div>
   </div>
 
+  <!-- DELETE BUILD CONFIRMATION WARNING MODAL -->
+  <div id="deleteBuildModal" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#131926] border-2 border-rose-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-slide">
+      <div class="flex items-start gap-3.5 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wide">Delete Guardian Build?</h3>
+          <p class="text-xs text-rose-300/90 mt-0.5 font-medium">This action cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-d2-bg border border-d2-border mb-4">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Target Build to Remove</div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="deleteTargetBuildName" class="text-sm font-bold text-white truncate">Build Name</span>
+          <span id="deleteTargetPlayerBadge" class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0">PLAYER</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed mb-6">
+        Deleting this build will <span class="text-rose-300 font-semibold">permanently remove</span> it from the tracker and immediately <span class="text-amber-300 font-semibold">recalculate the Unified DPS Rankings</span> and build counts.
+      </p>
+
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeDeleteBuildModal()" class="px-4 py-2 rounded-xl bg-d2-card hover:bg-d2-hover border border-d2-border text-slate-200 text-xs font-semibold transition">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmDeleteBuild()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-rose-600/25 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Confirm Delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- DIM LINK AUTO-IMPORTER MODAL -->
   <div id="dimImportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-d2-panel border border-d2-border rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-slide">
@@ -260,7 +307,7 @@
         <button onclick="closeDimImportModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-        Paste a <span class="text-sky-300 font-semibold">destinyitemmanager.com</span> loadout URL or DIM/loadout JSON below. The parser extracts the Subclass, Super, Exotic Armor, Weapons (elements, perks, exotic flags), per-piece Armor Mods, Artifact, and Stats automatically.
+        Paste a <span class="text-sky-300 font-semibold">destinyitemmanager.com</span> loadout URL or DIM share link below. The parser extracts the Subclass, Super, Exotic Armor, Weapons, Aspects, Fragments, and Stats automatically.
       </p>
       <div class="space-y-3">
         <div>
@@ -337,78 +384,18 @@
           </div>
         </div>
 
-        <!-- Weapons (Name, Element, Exotic Toggle, Perks) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="p-3 rounded-xl bg-d2-card/60 border border-d2-border space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-xs font-semibold text-slate-300">Kinetic / Primary Weapon</label>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-d2-exotic cursor-pointer select-none">
-                <input id="editPrimaryExotic" type="checkbox" class="rounded accent-amber-400" />
-                <span>Exotic</span>
-              </label>
-            </div>
-            <input id="editPrimary" type="text" placeholder="Weapon name" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-[11px] font-semibold text-slate-400">Element</label>
-              <select id="editPrimaryElement" class="bg-d2-panel border border-d2-border rounded-lg px-2 py-1 text-xs text-slate-200">
-                <option value="Kinetic">Kinetic</option>
-                <option value="Solar">Solar</option>
-                <option value="Void">Void</option>
-                <option value="Arc">Arc</option>
-                <option value="Stasis">Stasis</option>
-                <option value="Strand">Strand</option>
-              </select>
-            </div>
-            <label class="block text-[11px] font-semibold text-slate-400">Primary Perks</label>
-            <input id="editPrimaryPerks" type="text" placeholder="e.g., Reconstruction / Recombination" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Kinetic / Primary Weapon</label>
+            <input id="editPrimary" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
           </div>
-
-          <div class="p-3 rounded-xl bg-d2-card/60 border border-d2-border space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-xs font-semibold text-slate-300">Energy / Secondary Weapon</label>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-d2-exotic cursor-pointer select-none">
-                <input id="editSecondaryExotic" type="checkbox" class="rounded accent-amber-400" />
-                <span>Exotic</span>
-              </label>
-            </div>
-            <input id="editSecondary" type="text" placeholder="Weapon name" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-[11px] font-semibold text-slate-400">Element</label>
-              <select id="editSecondaryElement" class="bg-d2-panel border border-d2-border rounded-lg px-2 py-1 text-xs text-slate-200">
-                <option value="Solar">Solar</option>
-                <option value="Arc">Arc</option>
-                <option value="Void">Void</option>
-                <option value="Stasis">Stasis</option>
-                <option value="Strand">Strand</option>
-                <option value="Kinetic">Kinetic</option>
-              </select>
-            </div>
-            <label class="block text-[11px] font-semibold text-slate-400">Secondary Perks</label>
-            <input id="editSecondaryPerks" type="text" placeholder="e.g., Auto-Loading / Vorpal Weapon" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Energy / Secondary Weapon</label>
+            <input id="editSecondary" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
           </div>
-
-          <div class="p-3 rounded-xl bg-d2-card/60 border border-d2-border space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-xs font-semibold text-slate-300">Power / Heavy Weapon</label>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-d2-exotic cursor-pointer select-none">
-                <input id="editHeavyExotic" type="checkbox" class="rounded accent-amber-400" />
-                <span>Exotic</span>
-              </label>
-            </div>
-            <input id="editHeavy" type="text" placeholder="Weapon name" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-[11px] font-semibold text-slate-400">Element</label>
-              <select id="editHeavyElement" class="bg-d2-panel border border-d2-border rounded-lg px-2 py-1 text-xs text-slate-200">
-                <option value="Solar">Solar</option>
-                <option value="Void">Void</option>
-                <option value="Arc">Arc</option>
-                <option value="Stasis">Stasis</option>
-                <option value="Strand">Strand</option>
-                <option value="Kinetic">Kinetic</option>
-              </select>
-            </div>
-            <label class="block text-[11px] font-semibold text-slate-400">Heavy Perks</label>
-            <input id="editHeavyPerks" type="text" placeholder="e.g., Tripod / Envious + BnS" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-amber-200" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Power / Heavy Weapon</label>
+            <input id="editHeavy" type="text" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
@@ -484,45 +471,35 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Artifact Name</label>
-            <input id="editArtifactName" type="text" placeholder="e.g., Seasonal Artifact Name" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-amber-200" />
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Artifact Perks</label>
+            <div id="artifactMultiSelectContainer" class="relative">
+              <div onclick="toggleArtifactDropdown(event)" class="min-h-[42px] w-full bg-d2-card border border-d2-border hover:border-amber-400/50 rounded-xl px-2.5 py-1.5 text-xs text-white cursor-pointer flex flex-wrap items-center justify-between gap-1.5 transition">
+                <div id="selectedArtifactChips" class="flex flex-wrap items-center gap-1.5 flex-1">
+                  <span class="text-slate-500">Select artifact perks...</span>
+                </div>
+                <svg id="artifactDropdownChevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+              <input type="hidden" id="editArtifact" />
+
+              <div id="artifactDropdownMenu" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 mt-1.5 bg-[#101622] border border-d2-border rounded-xl shadow-2xl z-[70] overflow-hidden">
+                <div class="p-2.5 border-b border-d2-border bg-d2-card/70 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                  </svg>
+                  <input id="artifactSearchInput" type="text" oninput="renderArtifactPerkOptions()" onkeydown="handleArtifactSearchKeydown(event)"
+                    placeholder="Search perks or type custom perk + Enter..."
+                    class="w-full bg-d2-bg border border-d2-border focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                </div>
+                <div id="artifactPerkOptionsList" class="max-h-52 overflow-y-auto custom-scrollbar p-1.5 space-y-1"></div>
+              </div>
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Artifact Perks</label>
-            <input id="editArtifact" type="text" placeholder="Void/Solar Surge, Limit Break..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-white" />
+            <label class="block text-xs font-semibold text-slate-400 mb-1">DIM URL</label>
+            <input id="editDimUrl" type="url" placeholder="https://dim.gg/..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-sky-300" />
           </div>
-        </div>
-
-        <!-- Armor Mods by Piece (Comma-Separated Per Armor Slot) -->
-        <div class="p-4 rounded-xl bg-d2-card/60 border border-d2-border space-y-3">
-          <label class="block text-xs font-bold uppercase tracking-wider text-sky-300">Armor Mods by Piece (Comma-Separated)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Helmet Mods</label>
-              <input id="editModHelmet" type="text" placeholder="e.g., Solar Siphon, Heavy Ammo Finder" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-200" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Arm Mods</label>
-              <input id="editModArms" type="text" placeholder="e.g., Heavy Handed, Focusing Strike" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-200" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Chest Mods</label>
-              <input id="editModChest" type="text" placeholder="e.g., Concussive Dampener, Reserves" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-200" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Leg Mods</label>
-              <input id="editModLegs" type="text" placeholder="e.g., 3x Solar Surge, Recuperation" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-200" />
-            </div>
-            <div class="sm:col-span-2 lg:col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Class Item Mods</label>
-              <input id="editModClassItem" type="text" placeholder="e.g., Time Dilation, Bomber, Reaper" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-sky-200" />
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">DIM URL</label>
-          <input id="editDimUrl" type="url" placeholder="https://dim.gg/..." class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-sky-300" />
         </div>
 
         <div class="flex justify-end gap-3 pt-3 border-t border-d2-border">
@@ -537,7 +514,209 @@
     // =========================================================================
     // 1. INITIAL STATE & SPREADSHEET SEED DATA (13 Ty Builds + 7 Karson Builds)
     // =========================================================================
-    const STORAGE_KEY = 'd2_vanguard_tracker_v4';
+    const STORAGE_KEY = 'd2_vanguard_tracker_v3';
+
+    const ARTIFACT_PERK_CATALOG = [
+      'Solar Fulmination',
+      'Flint Striker',
+      'Rays of Precision',
+      'Volatile Marksman',
+      'Unraveling Orbs',
+      'Maligned Harvest',
+      'Gold from Lead',
+      'Flashover',
+      'Particle Reconstruction',
+      'Void Flux',
+      'Queensfoil Censer',
+      'Argent Ordnance',
+      'Tablet of Ruin',
+      'Refresh Threads',
+      'Horde Shuttle',
+      'Elemental Coalescence',
+      'Cauterized Darkness',
+      'Threaded Blast',
+      'Shieldcrush',
+      'Tangled Web',
+      'Void Hegemony',
+      'Expanding Abyss',
+      'Hail the Storm',
+      'Galvanic Armor',
+      'Arc Compounding',
+      'Defibrillating Blast'
+    ];
+
+    let selectedArtifactPerks = [];
+    let isArtifactDropdownOpen = false;
+    let pendingDeleteBuildId = null;
+
+    function parseArtifactPerks(rawString) {
+      if (!rawString || typeof rawString !== 'string') return [];
+      return rawString
+        .split(',')
+        .map(p => p.trim())
+        .filter(Boolean);
+    }
+
+    function syncArtifactHiddenInput() {
+      const hidden = document.getElementById('editArtifact');
+      if (hidden) hidden.value = selectedArtifactPerks.join(', ');
+    }
+
+    function renderSelectedArtifactChips() {
+      syncArtifactHiddenInput();
+      const chipsContainer = document.getElementById('selectedArtifactChips');
+      if (!chipsContainer) return;
+
+      if (selectedArtifactPerks.length === 0) {
+        chipsContainer.innerHTML = `<span class="text-slate-500">Search & select artifact perks...</span>`;
+        return;
+      }
+
+      chipsContainer.innerHTML = selectedArtifactPerks.map((perk, idx) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">
+          <span>${perk}</span>
+          <button type="button" onclick="removeArtifactPerk(${idx}, event)" title="Remove perk" class="text-amber-300 hover:text-white font-bold leading-none px-0.5">
+            ×
+          </button>
+        </span>
+      `).join('');
+    }
+
+    function toggleArtifactPerk(perkName) {
+      const clean = (perkName || '').trim();
+      if (!clean) return;
+      const existingIdx = selectedArtifactPerks.findIndex(p => p.toLowerCase() === clean.toLowerCase());
+      if (existingIdx !== -1) {
+        selectedArtifactPerks.splice(existingIdx, 1);
+      } else {
+        selectedArtifactPerks.push(clean);
+      }
+      renderSelectedArtifactChips();
+      renderArtifactPerkOptions();
+    }
+
+    function removeArtifactPerk(index, event) {
+      if (event) event.stopPropagation();
+      selectedArtifactPerks.splice(index, 1);
+      renderSelectedArtifactChips();
+      renderArtifactPerkOptions();
+    }
+
+    function addCustomArtifactPerkFromSearch() {
+      const input = document.getElementById('artifactSearchInput');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      if (!selectedArtifactPerks.some(p => p.toLowerCase() === val.toLowerCase())) {
+        selectedArtifactPerks.push(val);
+      }
+      input.value = '';
+      renderSelectedArtifactChips();
+      renderArtifactPerkOptions();
+    }
+
+    function handleArtifactSearchKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addCustomArtifactPerkFromSearch();
+      }
+    }
+
+    function renderArtifactPerkOptions() {
+      const listEl = document.getElementById('artifactPerkOptionsList');
+      const searchEl = document.getElementById('artifactSearchInput');
+      if (!listEl) return;
+
+      const query = (searchEl ? searchEl.value : '').toLowerCase().trim();
+      const combinedPool = Array.from(new Set([
+        ...ARTIFACT_PERK_CATALOG,
+        ...selectedArtifactPerks
+      ]));
+
+      const filtered = query
+        ? combinedPool.filter(p => p.toLowerCase().includes(query))
+        : combinedPool;
+
+      const exactMatchExists = query && combinedPool.some(p => p.toLowerCase() === query);
+
+      let html = '';
+      if (query && !exactMatchExists) {
+        html += `
+          <button type="button" onclick="addCustomArtifactPerkFromSearch()" class="w-full text-left px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center justify-between transition">
+            <span>+ Add custom perk "${searchEl.value.trim()}"</span>
+            <span class="text-[10px] uppercase font-bold text-sky-300">Enter</span>
+          </button>
+        `;
+      }
+
+      if (filtered.length === 0 && !query) {
+        html += `<div class="px-3 py-4 text-center text-xs text-slate-400">No perks available.</div>`;
+      } else {
+        html += filtered.map(perk => {
+          const isSelected = selectedArtifactPerks.some(p => p.toLowerCase() === perk.toLowerCase());
+          return `
+            <button type="button" onclick="toggleArtifactPerk('${perk.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
+              isSelected
+                ? 'bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold'
+                : 'hover:bg-d2-card text-slate-200 border border-transparent'
+            }">
+              <span class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded flex items-center justify-center border ${
+                  isSelected ? 'bg-amber-400 border-amber-400 text-slate-950 font-extrabold' : 'border-slate-500 text-transparent'
+                }">✓</span>
+                <span>${perk}</span>
+              </span>
+              ${isSelected ? '<span class="text-[10px] uppercase font-bold text-amber-300">Selected</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    function toggleArtifactDropdown(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('artifactDropdownMenu');
+      const chevron = document.getElementById('artifactDropdownChevron');
+      if (!menu) return;
+
+      isArtifactDropdownOpen = !isArtifactDropdownOpen;
+      if (isArtifactDropdownOpen) {
+        menu.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+        renderArtifactPerkOptions();
+        setTimeout(() => {
+          const searchInput = document.getElementById('artifactSearchInput');
+          if (searchInput) searchInput.focus();
+        }, 20);
+      } else {
+        closeArtifactDropdown();
+      }
+    }
+
+    function closeArtifactDropdown() {
+      const menu = document.getElementById('artifactDropdownMenu');
+      const chevron = document.getElementById('artifactDropdownChevron');
+      isArtifactDropdownOpen = false;
+      if (menu) menu.classList.add('hidden');
+      if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    document.addEventListener('click', function (event) {
+      const container = document.getElementById('artifactMultiSelectContainer');
+      if (isArtifactDropdownOpen && container && !container.contains(event.target)) {
+        closeArtifactDropdown();
+      }
+    });
+
+    function setArtifactPerksState(rawString) {
+      selectedArtifactPerks = parseArtifactPerks(rawString);
+      const searchInput = document.getElementById('artifactSearchInput');
+      if (searchInput) searchInput.value = '';
+      renderSelectedArtifactChips();
+      renderArtifactPerkOptions();
+    }
 
     const DEFAULT_BUILDS = [
       // ---------------- TY'S 13 BUILDS ----------------
@@ -551,23 +730,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
         aspects: ['Touch of Flame', 'Hellion'],
         fragments: ['Ember of Torches', 'Ember of Singeing', 'Ember of Ashes', 'Ember of Solace'],
-        artifactName: '',
         artifact: 'Solar Fulmination, Flint Striker, Rays of Precision',
         weapons: {
-          primary: { name: 'Heritage (Recombination)', element: 'Kinetic', exotic: false, perks: 'Reconstruction / Recombination' },
-          secondary: { name: 'First In, Last Out (Slug)', element: 'Arc', exotic: false, perks: 'Auto-Loading / Vorpal Weapon' },
-          heavy: { name: 'Tractor Cannon', element: 'Void', exotic: true, perks: 'Repulsor Force / The Scientific Method' }
+          primary: { name: 'Heritage (Recombination)', exotic: false, perks: 'Reconstruction / Recombination' },
+          secondary: { name: 'First In, Last Out (Slug)', exotic: false, perks: 'Auto-Loading / Vorpal Weapon' },
+          heavy: { name: 'Tractor Cannon', exotic: true, perks: 'Repulsor Force / The Scientific Method' }
         },
         exoticArmor: 'Sunbracers / Necrotic Grips',
         armorSet: '4-Piece VoG / Raid Mod Setup',
         stats: { Weapons: 176, Health: 52, Class: 68, Grenade: 74, Super: 98, Melee: 100 },
-        pieceMods: {
-          helmet: ['Harmonic Siphon', 'Heavy Ammo Finder'],
-          arms: ['Heavy Handed', 'Focusing Strike'],
-          chest: ['Concussive Dampener', 'Solar Reserves'],
-          legs: ['3x Solar Surge'],
-          classItem: ['Time Dilation', 'Reaper']
-        },
         mods: ['3x Solar/Kinetic Weapon Surge', 'Time Dilation', 'Heavy Handed', 'Lucent Blade'],
         dimUrl: 'https://dim.gg/song-of-flame-slug',
         dpsTests: [
@@ -585,23 +756,15 @@
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
         aspects: ['Touch of Flame', 'Icarus Dash'],
         fragments: ['Ember of Benevolence', 'Ember of Torches', 'Ember of Empyrean', 'Ember of Ashes'],
-        artifactName: '',
         artifact: 'Argent Ordnance, Void Hegemony',
         weapons: {
-          primary: { name: 'Supremacy (Kinetic Sniper)', element: 'Kinetic', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
-          secondary: { name: 'Cartesian Coordinate', element: 'Solar', exotic: false, perks: 'Lead from Gold / Vorpal Weapon' },
-          heavy: { name: 'Truth (Catalyst)', element: 'Void', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+          primary: { name: 'Supremacy (Kinetic Sniper)', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
+          secondary: { name: 'Cartesian Coordinate', exotic: false, perks: 'Lead from Gold / Vorpal Weapon' },
+          heavy: { name: 'Truth (Catalyst)', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
         },
         exoticArmor: 'Lunafaction Boots',
         armorSet: '2-Piece Crystocrene + 2-Piece VoG',
         stats: { Weapons: 162, Health: 60, Class: 72, Grenade: 84, Super: 100, Melee: 45 },
-        pieceMods: {
-          helmet: ['Void Siphon', 'Heavy Ammo Finder'],
-          arms: ['Fastball', 'Bolstering Detonation'],
-          chest: ['2x Void Reserves'],
-          legs: ['3x Void Weapon Surge'],
-          classItem: ['Void Holster', 'Time Dilation']
-        },
         mods: ['3x Void Weapon Surge', 'Void Holster', 'Time Dilation', '2x Void Reserves'],
         dimUrl: 'https://dim.gg/well-truth',
         dpsTests: [
@@ -619,23 +782,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
         aspects: ['Touch of Flame', 'Hellion'],
         fragments: ['Ember of Ashes', 'Ember of Char', 'Ember of Eruption', 'Ember of Singeing'],
-        artifactName: '',
         artifact: 'Rays of Precision, Solar Fulmination, Heart of the Flame',
         weapons: {
-          primary: { name: 'Mountaintop', element: 'Kinetic', exotic: false, perks: 'Auto-Loading Holster / Recombination' },
-          secondary: { name: 'Zaouli’s Bane', element: 'Solar', exotic: false, perks: 'Explosive Payload / Incandescent' },
-          heavy: { name: 'One Thousand Voices', element: 'Solar', exotic: true, perks: 'Ahamkara’s Eye / Unforeseen Repercussions' }
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading Holster / Recombination' },
+          secondary: { name: 'Zaouli’s Bane', exotic: false, perks: 'Explosive Payload / Incandescent' },
+          heavy: { name: 'One Thousand Voices', exotic: true, perks: 'Ahamkara’s Eye / Unforeseen Repercussions' }
         },
         exoticArmor: 'Rain of Fire',
         armorSet: '4-Piece Descending Echo',
         stats: { Weapons: 158, Health: 65, Class: 70, Grenade: 78, Super: 100, Melee: 50 },
-        pieceMods: {
-          helmet: ['Ashes to Assets', 'Solar Siphon'],
-          arms: ['Firepower', 'Momentum Transfer'],
-          chest: ['Solar Reserves'],
-          legs: ['3x Solar Weapon Surge', 'Solar Scavenger'],
-          classItem: ['Time Dilation', 'Bomber']
-        },
         mods: ['3x Solar Weapon Surge', 'Time Dilation', 'Solar Scavenger', 'Ashes to Assets'],
         dimUrl: 'https://dim.gg/well-1k',
         dpsTests: [
@@ -653,23 +808,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
         aspects: ['Feed the Void', 'Hellion'],
         fragments: ['Facet of Dominance', 'Facet of Purpose', 'Facet of Courage', 'Facet of Dawn', 'Facet of Ruin'],
-        artifactName: '',
         artifact: 'Transcendence Extender, Shieldcrush, Expanding Abyss',
         weapons: {
-          primary: { name: 'The Call (Rocket Sidearm)', element: 'Strand', exotic: false, perks: 'Lead from Gold / One for All' },
-          secondary: { name: 'Still Hunt', element: 'Solar', exotic: true, perks: 'Cayde’s Retribution / Golden Munitions' },
-          heavy: { name: 'Edge Transit (Envious/BnS)', element: 'Void', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+          primary: { name: 'The Call (Rocket Sidearm)', exotic: false, perks: 'Lead from Gold / One for All' },
+          secondary: { name: 'Still Hunt', exotic: true, perks: 'Cayde’s Retribution / Golden Munitions' },
+          heavy: { name: 'Edge Transit (Envious/BnS)', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Solipsism (Apotheosis / Star-Eater)',
         armorSet: '4-Piece CODA',
         stats: { Weapons: 170, Health: 55, Class: 64, Grenade: 92, Super: 100, Melee: 60 },
-        pieceMods: {
-          helmet: ['Harmonic Siphon', 'Font of Wisdom'],
-          arms: ['Firepower', 'Momentum Transfer'],
-          chest: ['Void Reserves'],
-          legs: ['3x Void Weapon Surge'],
-          classItem: ['Time Dilation', 'Reaper']
-        },
         mods: ['3x Void Weapon Surge', 'Time Dilation', 'Font of Wisdom', 'Siphon'],
         dimUrl: 'https://dim.gg/prismatic-warlock-dps',
         dpsTests: [
@@ -687,23 +834,15 @@
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Healing Grenade' },
         aspects: ['Touch of Flame', 'Icarus Dash'],
         fragments: ['Ember of Benevolence', 'Ember of Torches', 'Ember of Solace', 'Ember of Singeing'],
-        artifactName: '',
         artifact: 'From Whence You Came, Precision Instrument',
         weapons: {
-          primary: { name: 'Succession', element: 'Kinetic', exotic: false, perks: 'Reconstruction / Vorpal Weapon' },
-          secondary: { name: 'Null Composure', element: 'Arc', exotic: false, perks: 'Feeding Frenzy / High-Impact Reserves' },
-          heavy: { name: 'Sleeper Simulant', element: 'Solar', exotic: true, perks: 'Dornröschen / Moving Target' }
+          primary: { name: 'Succession', exotic: false, perks: 'Reconstruction / Vorpal Weapon' },
+          secondary: { name: 'Null Composure', exotic: false, perks: 'Feeding Frenzy / High-Impact Reserves' },
+          heavy: { name: 'Sleeper Simulant', exotic: true, perks: 'Dornröschen / Moving Target' }
         },
         exoticArmor: 'Lunafaction Boots',
         armorSet: '4-Piece Seventh Seraph',
         stats: { Weapons: 165, Health: 60, Class: 68, Grenade: 72, Super: 100, Melee: 48 },
-        pieceMods: {
-          helmet: ['Solar Siphon'],
-          arms: ['Fastball'],
-          chest: ['Solar Reserves'],
-          legs: ['3x Solar Weapon Surge'],
-          classItem: ['Solar Holster', 'Time Dilation']
-        },
         mods: ['3x Solar Weapon Surge', 'Solar Holster', 'Time Dilation'],
         dimUrl: 'https://dim.gg/well-sleeper',
         dpsTests: [
@@ -721,23 +860,15 @@
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
         aspects: ['Touch of Flame', 'Hellion'],
         fragments: ['Ember of Benevolence', 'Ember of Ashes', 'Ember of Torches', 'Ember of Empyrean'],
-        artifactName: '',
         artifact: 'Sniper’s Meditation, Solar Fulmination',
         weapons: {
-          primary: { name: 'Midnight Coup', element: 'Kinetic', exotic: false, perks: 'Firefly / One for All' },
-          secondary: { name: 'Ikelos_SR_v1.0.3', element: 'Solar', exotic: false, perks: 'Fourth Time’s the Charm / Focused Fury' },
-          heavy: { name: 'Whisper of the Worm', element: 'Solar', exotic: true, perks: 'White Nail / Whispered Breathing' }
+          primary: { name: 'Midnight Coup', exotic: false, perks: 'Firefly / One for All' },
+          secondary: { name: 'Ikelos_SR_v1.0.3', exotic: false, perks: 'Fourth Time’s the Charm / Focused Fury' },
+          heavy: { name: 'Whisper of the Worm', exotic: true, perks: 'White Nail / Whispered Breathing' }
         },
         exoticArmor: 'Speaker’s Sight',
         armorSet: '4-Piece Exodus Down',
         stats: { Weapons: 160, Health: 62, Class: 75, Grenade: 80, Super: 96, Melee: 44 },
-        pieceMods: {
-          helmet: ['Solar Targeting'],
-          arms: ['Sniper Dexterity'],
-          chest: ['Solar Reserves'],
-          legs: ['3x Solar Weapon Surge'],
-          classItem: ['Time Dilation', 'Bomber']
-        },
         mods: ['3x Solar Weapon Surge', 'Solar Targeting', 'Time Dilation'],
         dimUrl: 'https://dim.gg/well-whisper',
         dpsTests: [
@@ -755,23 +886,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
         aspects: ['Feed the Void', 'Bleak Watcher'],
         fragments: ['Facet of Dominance', 'Facet of Protection', 'Facet of Purpose', 'Facet of Hope', 'Facet of Balance'],
-        artifactName: '',
         artifact: 'Galvanic Armor, Elemental Siphon',
         weapons: {
-          primary: { name: 'The Call', element: 'Strand', exotic: false, perks: 'Demo / Desperate Measures' },
-          secondary: { name: 'Graviton Lance', element: 'Void', exotic: true, perks: 'Black Hole / Vorpal Weapon' },
-          heavy: { name: 'Hammerhead', element: 'Void', exotic: false, perks: 'Rewind Rounds / Killing Tally' }
+          primary: { name: 'The Call', exotic: false, perks: 'Demo / Desperate Measures' },
+          secondary: { name: 'Graviton Lance', exotic: true, perks: 'Black Hole / Vorpal Weapon' },
+          heavy: { name: 'Hammerhead', exotic: false, perks: 'Rewind Rounds / Killing Tally' }
         },
         exoticArmor: 'Getaway Artist',
         armorSet: '4-Piece VoG',
         stats: { Weapons: 120, Health: 75, Class: 82, Grenade: 100, Super: 88, Melee: 65 },
-        pieceMods: {
-          helmet: ['Void Siphon'],
-          arms: ['Firepower'],
-          chest: ['Concussive Dampener'],
-          legs: ['2x Void Surge', 'Innervation'],
-          classItem: ['Absolution', 'Reaper']
-        },
         mods: ['Firepower', 'Innervation', 'Absolution', '2x Void Surge'],
         dimUrl: 'https://dim.gg/prismatic-getaway',
         dpsTests: [
@@ -788,23 +911,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
         aspects: ['Touch of Flame', 'Icarus Dash'],
         fragments: ['Ember of Benevolence', 'Ember of Singeing', 'Ember of Torches', 'Ember of Empyrean'],
-        artifactName: '',
         artifact: 'Authorized Mods: Trace Rifles',
         weapons: {
-          primary: { name: 'Riptide', element: 'Stasis', exotic: false, perks: 'Auto-Loading / Chill Clip' },
-          secondary: { name: 'Divinity', element: 'Arc', exotic: true, perks: 'Judgment / Penance' },
-          heavy: { name: 'Apex Predator', element: 'Solar', exotic: false, perks: 'Reconstruction / Bait and Switch' }
+          primary: { name: 'Riptide', exotic: false, perks: 'Auto-Loading / Chill Clip' },
+          secondary: { name: 'Divinity', exotic: true, perks: 'Judgment / Penance' },
+          heavy: { name: 'Apex Predator', exotic: false, perks: 'Reconstruction / Bait and Switch' }
         },
         exoticArmor: 'Cenotaph Mask',
         armorSet: '4-Piece VoG',
         stats: { Weapons: 115, Health: 70, Class: 85, Grenade: 78, Super: 100, Melee: 55 },
-        pieceMods: {
-          helmet: ['Heavy Ammo Finder'],
-          arms: ['Focusing Strike'],
-          chest: ['Solar Reserves'],
-          legs: ['3x Solar Surge'],
-          classItem: ['Special Finisher', 'Time Dilation']
-        },
         mods: ['3x Solar Surge', 'Special Finisher', 'Heavy Ammo Finder'],
         dimUrl: 'https://dim.gg/cenotaph-div',
         dpsTests: [
@@ -821,23 +936,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Solar Grenade' },
         aspects: ['Touch of Flame', 'Heat Rises'],
         fragments: ['Ember of Empyrean', 'Ember of Ashes', 'Ember of Singeing', 'Ember of Resolve'],
-        artifactName: '',
         artifact: 'Solar Fulmination, Flint Striker',
         weapons: {
-          primary: { name: 'Mountaintop', element: 'Kinetic', exotic: false, perks: 'Auto-Loading / Recombination' },
-          secondary: { name: 'Sunshot', element: 'Solar', exotic: true, perks: 'Sunburn / Highlights' },
-          heavy: { name: 'Apex Predator', element: 'Solar', exotic: false, perks: 'Reconstruction / Bait and Switch' }
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Sunshot', exotic: true, perks: 'Sunburn / Highlights' },
+          heavy: { name: 'Apex Predator', exotic: false, perks: 'Reconstruction / Bait and Switch' }
         },
         exoticArmor: 'Sunbracers',
         armorSet: '2-Piece Crystocrene + 2-Piece Seventh Seraph',
         stats: { Weapons: 110, Health: 68, Class: 74, Grenade: 96, Super: 90, Melee: 100 },
-        pieceMods: {
-          helmet: ['Ashes to Assets', 'Solar Siphon'],
-          arms: ['Heavy Handed', 'Momentum Transfer'],
-          chest: ['Solar Reserves'],
-          legs: ['Solar Surge'],
-          classItem: ['Bomber', 'Reaper']
-        },
         mods: ['Momentum Transfer', 'Heavy Handed', 'Ashes to Assets'],
         dimUrl: 'https://dim.gg/sunbracers-swap',
         dpsTests: [
@@ -854,23 +961,15 @@
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Pocket Singularity', grenade: 'Vortex Grenade' },
         aspects: ['Feed the Void', 'Child of the Old Gods'],
         fragments: ['Echo of Undermining', 'Echo of Remnants', 'Echo of Instability', 'Echo of Harvest'],
-        artifactName: '',
         artifact: 'Expanding Abyss, Void Hegemony',
         weapons: {
-          primary: { name: 'Witherhoard', element: 'Kinetic', exotic: true, perks: 'Primeval’s Torment' },
-          secondary: { name: 'Recluse', element: 'Void', exotic: false, perks: 'Repulsor Brace / Desperate Measures' },
-          heavy: { name: 'Falling Guillotine', element: 'Void', exotic: false, perks: 'Frenzy / Whirlwind Blade' }
+          primary: { name: 'Witherhoard', exotic: true, perks: 'Primeval’s Torment' },
+          secondary: { name: 'Recluse', exotic: false, perks: 'Repulsor Brace / Desperate Measures' },
+          heavy: { name: 'Falling Guillotine', exotic: false, perks: 'Frenzy / Whirlwind Blade' }
         },
         exoticArmor: 'Briarbinds',
         armorSet: '4-Piece Descending Echo',
         stats: { Weapons: 118, Health: 72, Class: 95, Grenade: 100, Super: 85, Melee: 45 },
-        pieceMods: {
-          helmet: ['Void Siphon'],
-          arms: ['Bolstering Detonation', 'Firepower'],
-          chest: ['Void Reserves'],
-          legs: ['2x Void Surge'],
-          classItem: ['Reaper', 'Utility Kickstart']
-        },
         mods: ['2x Void Surge', 'Bolstering Detonation', 'Reaper'],
         dimUrl: 'https://dim.gg/void-briarbinds',
         dpsTests: [
@@ -887,23 +986,15 @@
         abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Chain Lightning', grenade: 'Pulse Grenade' },
         aspects: ['Electrostatic Mind', 'Arc Soul'],
         fragments: ['Spark of Ions', 'Spark of Shock', 'Spark of Magnitude', 'Spark of Discharge'],
-        artifactName: '',
         artifact: 'Galvanic Armor, Arc Compounding',
         weapons: {
-          primary: { name: 'Riptide', element: 'Stasis', exotic: false, perks: 'Auto-Loading / Chill Clip' },
-          secondary: { name: 'Coldheart', element: 'Arc', exotic: true, perks: 'Cold Fusion / Longest Winter' },
-          heavy: { name: 'Wendigo GL3', element: 'Arc', exotic: false, perks: 'Auto-Loading / Explosive Light' }
+          primary: { name: 'Riptide', exotic: false, perks: 'Auto-Loading / Chill Clip' },
+          secondary: { name: 'Coldheart', exotic: true, perks: 'Cold Fusion / Longest Winter' },
+          heavy: { name: 'Wendigo GL3', exotic: false, perks: 'Auto-Loading / Explosive Light' }
         },
         exoticArmor: 'Geomag Stabilizers',
         armorSet: '4-Piece CODA',
         stats: { Weapons: 124, Health: 65, Class: 80, Grenade: 88, Super: 100, Melee: 55 },
-        pieceMods: {
-          helmet: ['Harmonic Siphon', 'Dynamo'],
-          arms: ['Firepower'],
-          chest: ['Arc Reserves'],
-          legs: ['2x Arc Surge'],
-          classItem: ['Distribution', 'Reaper']
-        },
         mods: ['2x Arc Surge', 'Ionic Trace Font', 'Dynamo'],
         dimUrl: 'https://dim.gg/arc-geomag',
         dpsTests: [
@@ -920,23 +1011,15 @@
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Threadling Grenade' },
         aspects: ['Mindspun Invocation', 'Weavewalk'],
         fragments: ['Thread of Evolution', 'Thread of Generation', 'Thread of Rebirth', 'Thread of Continuity'],
-        artifactName: '',
         artifact: 'Horde Shuttle, Unraveling Orbs',
         weapons: {
-          primary: { name: 'Quicksilver Storm', element: 'Strand', exotic: true, perks: 'Rocket Tracers / Grenade Chaser' },
-          secondary: { name: 'Forbearance', element: 'Arc', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
-          heavy: { name: 'Cataphract GL3', element: 'Strand', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+          primary: { name: 'Quicksilver Storm', exotic: true, perks: 'Rocket Tracers / Grenade Chaser' },
+          secondary: { name: 'Forbearance', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
+          heavy: { name: 'Cataphract GL3', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Swarmers',
         armorSet: '4-Piece Exodus Down',
         stats: { Weapons: 132, Health: 64, Class: 76, Grenade: 96, Super: 92, Melee: 58 },
-        pieceMods: {
-          helmet: ['Harmonic Siphon'],
-          arms: ['Firepower'],
-          chest: ['Strand Reserves'],
-          legs: ['2x Strand Surge'],
-          classItem: ['Bomber', 'Reaper']
-        },
         mods: ['2x Strand Surge', 'Firepower', 'Harmonic Siphon'],
         dimUrl: 'https://dim.gg/strand-swarmers',
         dpsTests: [
@@ -953,23 +1036,15 @@
         abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Penumbral Blast', grenade: 'Coldsnap Grenade' },
         aspects: ['Bleak Watcher', 'Iceflare Bolts'],
         fragments: ['Whisper of Durance', 'Whisper of Torment', 'Whisper of Chains', 'Whisper of Fissures'],
-        artifactName: '',
         artifact: 'Hail the Storm, Pillar of Ice',
         weapons: {
-          primary: { name: 'Verglas Curve', element: 'Stasis', exotic: true, perks: 'Hail Barrage' },
-          secondary: { name: 'Indebted Kindness', element: 'Arc', exotic: false, perks: 'Lead from Gold / Voltshot' },
-          heavy: { name: 'Cold Comfort', element: 'Stasis', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+          primary: { name: 'Verglas Curve', exotic: true, perks: 'Hail Barrage' },
+          secondary: { name: 'Indebted Kindness', exotic: false, perks: 'Lead from Gold / Voltshot' },
+          heavy: { name: 'Cold Comfort', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Osmiomancy Gloves',
         armorSet: '2-Piece Crystocrene + 2-Piece VoG',
         stats: { Weapons: 108, Health: 78, Class: 82, Grenade: 100, Super: 80, Melee: 50 },
-        pieceMods: {
-          helmet: ['Stasis Siphon'],
-          arms: ['2x Grenade Kickstart'],
-          chest: ['Stasis Reserves'],
-          legs: ['Innervation', 'Stasis Surge'],
-          classItem: ['Bomber', 'Distribution']
-        },
         mods: ['2x Grenade Kickstart', 'Innervation', 'Bomber'],
         dimUrl: 'https://dim.gg/stasis-osmiomancy',
         dpsTests: [
@@ -988,23 +1063,15 @@
         abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shiver Strike', grenade: 'Glacier Grenade' },
         aspects: ['Howl of the Storm', 'Tectonic Harvest'],
         fragments: ['Whisper of Fissures', 'Whisper of Rending', 'Whisper of Shards', 'Whisper of Impetus'],
-        artifactName: '',
         artifact: 'Hail the Storm, Argent Ordnance',
         weapons: {
-          primary: { name: 'Mountaintop', element: 'Kinetic', exotic: false, perks: 'Auto-Loading / Recombination' },
-          secondary: { name: 'The Call', element: 'Strand', exotic: false, perks: 'Lead from Gold / Vorpal' },
-          heavy: { name: 'Truth (Catalyst)', element: 'Void', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'The Call', exotic: false, perks: 'Lead from Gold / Vorpal' },
+          heavy: { name: 'Truth (Catalyst)', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
         },
         exoticArmor: 'Synthoceps',
         armorSet: '2-Piece Crystocrene + 2-Piece VoG',
         stats: { Weapons: 184, Health: 54, Class: 62, Grenade: 76, Super: 100, Melee: 92 },
-        pieceMods: {
-          helmet: ['Stasis Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Void Reserves'],
-          legs: ['3x Void Weapon Surge'],
-          classItem: ['Void Holster', 'Time Dilation']
-        },
         mods: ['3x Void Weapon Surge', 'Time Dilation', 'Void Holster', 'Stasis Siphon'],
         dimUrl: 'https://dim.gg/karson-glacial-truth',
         dpsTests: [
@@ -1022,23 +1089,15 @@
         abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shiver Strike', grenade: 'Glacier Grenade' },
         aspects: ['Howl of the Storm', 'Diamond Lance'],
         fragments: ['Whisper of Fissures', 'Whisper of Conduction', 'Whisper of Shards', 'Whisper of Torment'],
-        artifactName: '',
         artifact: 'Hail the Storm, Arc Compounding',
         weapons: {
-          primary: { name: 'Succession', element: 'Kinetic', exotic: false, perks: 'Reconstruction / Firing Line' },
-          secondary: { name: 'Forbearance', element: 'Arc', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
-          heavy: { name: 'The Queenbreaker', element: 'Arc', exotic: true, perks: 'Wire Rifle / Marksman Sights' }
+          primary: { name: 'Succession', exotic: false, perks: 'Reconstruction / Firing Line' },
+          secondary: { name: 'Forbearance', exotic: false, perks: 'Ambitious Assassin / Chain Reaction' },
+          heavy: { name: 'The Queenbreaker', exotic: true, perks: 'Wire Rifle / Marksman Sights' }
         },
         exoticArmor: 'Synthoceps',
         armorSet: '4-Piece VoG',
         stats: { Weapons: 174, Health: 58, Class: 60, Grenade: 74, Super: 100, Melee: 88 },
-        pieceMods: {
-          helmet: ['Arc Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Arc Reserves'],
-          legs: ['3x Arc Weapon Surge'],
-          classItem: ['Arc Holster', 'Time Dilation']
-        },
         mods: ['3x Arc Weapon Surge', 'Time Dilation', 'Arc Holster'],
         dimUrl: 'https://dim.gg/karson-glacial-queensbreaker',
         dpsTests: [
@@ -1056,23 +1115,15 @@
         abilities: { classAbility: 'Thruster', movement: 'Strafe Lift', melee: 'Ballistic Slam', grenade: 'Pulse Grenade' },
         aspects: ['Touch of Thunder', 'Knockout'],
         fragments: ['Spark of Magnitude', 'Spark of Shock', 'Spark of Resistance', 'Spark of Feedback'],
-        artifactName: '',
         artifact: 'Argent Ordnance, Galvanic Armor',
         weapons: {
-          primary: { name: 'Supremacy', element: 'Kinetic', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
-          secondary: { name: 'Indebted Kindness', element: 'Arc', exotic: false, perks: 'Impulse Amplifier / Voltshot' },
-          heavy: { name: 'Truth', element: 'Void', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
+          primary: { name: 'Supremacy', exotic: false, perks: 'Rewind Rounds / Kinetic Tremors' },
+          secondary: { name: 'Indebted Kindness', exotic: false, perks: 'Impulse Amplifier / Voltshot' },
+          heavy: { name: 'Truth', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
         },
         exoticArmor: 'Cuirass of the Falling Star',
         armorSet: '4-Piece Seventh Seraph',
         stats: { Weapons: 168, Health: 60, Class: 64, Grenade: 72, Super: 98, Melee: 82 },
-        pieceMods: {
-          helmet: ['Arc Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Void Reserves'],
-          legs: ['3x Void Weapon Surge'],
-          classItem: ['Void Holster', 'Time Dilation']
-        },
         mods: ['3x Void Weapon Surge', 'Void Holster', 'Time Dilation'],
         dimUrl: 'https://dim.gg/karson-tcrash-truth',
         dpsTests: [
@@ -1090,23 +1141,15 @@
         abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Thunderclap', grenade: 'Pulse Grenade' },
         aspects: ['Storm’s Keep', 'Touch of Thunder'],
         fragments: ['Spark of Ions', 'Spark of Frequency', 'Spark of Shock', 'Spark of Discharge'],
-        artifactName: '',
         artifact: 'Flashover, Defibrillating Blast',
         weapons: {
-          primary: { name: 'Praedyth’s Revenge', element: 'Kinetic', exotic: false, perks: 'Rewind Rounds / Frenzy' },
-          secondary: { name: 'Le Monarque / Psychopomp', element: 'Void', exotic: true, perks: 'Poison Arrows / Rolling Storm' },
-          heavy: { name: 'Thunderlord', element: 'Arc', exotic: true, perks: 'Reign Havoc / Feeding Frenzy' }
+          primary: { name: 'Praedyth’s Revenge', exotic: false, perks: 'Rewind Rounds / Frenzy' },
+          secondary: { name: 'Le Monarque / Psychopomp', exotic: true, perks: 'Poison Arrows / Rolling Storm' },
+          heavy: { name: 'Thunderlord', exotic: true, perks: 'Reign Havoc / Feeding Frenzy' }
         },
         exoticArmor: 'Cuirass of the Falling Star / Hazardous Propulsion',
         armorSet: '4-Piece CODA',
         stats: { Weapons: 160, Health: 64, Class: 88, Grenade: 74, Super: 96, Melee: 70 },
-        pieceMods: {
-          helmet: ['Arc Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Arc Reserves'],
-          legs: ['3x Arc Weapon Surge'],
-          classItem: ['Utility Kickstart', 'Time Dilation']
-        },
         mods: ['3x Arc Weapon Surge', 'Utility Kickstart', 'Time Dilation'],
         dimUrl: 'https://dim.gg/karson-tcrash-boltcharge',
         dpsTests: [
@@ -1124,23 +1167,15 @@
         abilities: { classAbility: 'Thruster', movement: 'Strafe Lift', melee: 'Frenzied Blade', grenade: 'Glacier Grenade' },
         aspects: ['Consecration', 'Knockout'],
         fragments: ['Facet of Ruin', 'Facet of Purpose', 'Facet of Protection', 'Facet of Dawn', 'Facet of Balance'],
-        artifactName: '',
         artifact: 'Shieldcrush, Solar Fulmination',
         weapons: {
-          primary: { name: 'Lost Signal', element: 'Stasis', exotic: false, perks: 'Auto-Loading / Vorpal' },
-          secondary: { name: 'Buried Bloodline', element: 'Void', exotic: true, perks: 'Hungering Quarrel / Devour' },
-          heavy: { name: 'Edge Transit', element: 'Void', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
+          primary: { name: 'Lost Signal', exotic: false, perks: 'Auto-Loading / Vorpal' },
+          secondary: { name: 'Buried Bloodline', exotic: true, perks: 'Hungering Quarrel / Devour' },
+          heavy: { name: 'Edge Transit', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Stoicism (Inmost Light / Synthoceps)',
         armorSet: '4-Piece Descending Echo',
         stats: { Weapons: 135, Health: 72, Class: 78, Grenade: 80, Super: 90, Melee: 100 },
-        pieceMods: {
-          helmet: ['Hands-On', 'Void Siphon'],
-          arms: ['3x Heavy Handed'],
-          chest: ['Void Reserves'],
-          legs: ['Invigoration', 'Void Surge'],
-          classItem: ['Reaper', 'Time Dilation']
-        },
         mods: ['3x Heavy Handed', 'Hands-On', 'Invigoration'],
         dimUrl: 'https://dim.gg/karson-prismatic-consecration',
         dpsTests: [
@@ -1157,23 +1192,15 @@
         abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Frenzied Blade', grenade: 'Grapple' },
         aspects: ['Banner of War', 'Into the Fray'],
         fragments: ['Thread of Fury', 'Thread of Generation', 'Thread of Warding', 'Thread of Transmutation'],
-        artifactName: '',
         artifact: 'Unraveling Orbs, Horde Shuttle',
         weapons: {
-          primary: { name: 'Swordbreaker (1-2 Punch)', element: 'Strand', exotic: false, perks: 'Pugilist / One-Two Punch' },
-          secondary: { name: 'Navigator', element: 'Strand', exotic: true, perks: 'Weavewalker / Sever' },
-          heavy: { name: 'Bequest', element: 'Arc', exotic: false, perks: 'Relentless Strikes / Surrounded' }
+          primary: { name: 'Swordbreaker (1-2 Punch)', exotic: false, perks: 'Pugilist / One-Two Punch' },
+          secondary: { name: 'Navigator', exotic: true, perks: 'Weavewalker / Sever' },
+          heavy: { name: 'Bequest', exotic: false, perks: 'Relentless Strikes / Surrounded' }
         },
         exoticArmor: 'Synthoceps',
         armorSet: '4-Piece VoG',
         stats: { Weapons: 140, Health: 70, Class: 65, Grenade: 76, Super: 85, Melee: 100 },
-        pieceMods: {
-          helmet: ['Harmonic Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Arc Reserves'],
-          legs: ['3x Arc/Strand Surge', 'Lucent Blade'],
-          classItem: ['Reaper', 'Time Dilation']
-        },
         mods: ['3x Arc/Strand Surge', 'Lucent Blade', 'Heavy Handed'],
         dimUrl: 'https://dim.gg/karson-banner-of-war',
         dpsTests: [
@@ -1190,23 +1217,15 @@
         abilities: { classAbility: 'Rally Barricade', movement: 'Strafe Lift', melee: 'Shield Bash', grenade: 'Suppressor Grenade' },
         aspects: ['Controlled Demolition', 'Bastion'],
         fragments: ['Echo of Undermining', 'Echo of Starvation', 'Echo of Persistence', 'Echo of Vigilance'],
-        artifactName: '',
         artifact: 'Expanding Abyss, Void Hegemony',
         weapons: {
-          primary: { name: 'Mountaintop', element: 'Kinetic', exotic: false, perks: 'Auto-Loading / Recombination' },
-          secondary: { name: 'Choir of One', element: 'Void', exotic: true, perks: 'Command Frame / Destabilizing' },
-          heavy: { name: 'Doomed Petitioner', element: 'Void', exotic: false, perks: 'Reconstruction / Precision Instrument' }
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Choir of One', exotic: true, perks: 'Command Frame / Destabilizing' },
+          heavy: { name: 'Doomed Petitioner', exotic: false, perks: 'Reconstruction / Precision Instrument' }
         },
         exoticArmor: 'Peregrine Greaves / Ursa Furiosa',
         armorSet: '2-Piece Descending Echo + 2-Piece Seventh Seraph',
         stats: { Weapons: 138, Health: 76, Class: 84, Grenade: 80, Super: 92, Melee: 96 },
-        pieceMods: {
-          helmet: ['Void Siphon'],
-          arms: ['Heavy Handed'],
-          chest: ['Void Reserves'],
-          legs: ['2x Void Surge'],
-          classItem: ['Reaper', 'Time Dilation']
-        },
         mods: ['2x Void Surge', 'Heavy Handed', 'Reaper'],
         dimUrl: 'https://dim.gg/karson-void-twilight',
         dpsTests: [
@@ -1306,45 +1325,6 @@
       { title: 'Off-Meta Roulette Clear', desc: 'Spin the Loadout Roulette for all 3 players and clear a Dungeon boss without changing exotics.', reward: 'Fireteam Chaos Trophy', status: 'Active' }
     ];
 
-    function normalizePieceMods(rawMods, fallbackList = []) {
-      const toArr = (v) => Array.isArray(v)
-        ? v.map(x => String(x).trim()).filter(Boolean)
-        : parseCommaList(v);
-
-      if (rawMods && typeof rawMods === 'object' && !Array.isArray(rawMods)) {
-        return {
-          helmet: toArr(rawMods.helmet),
-          arms: toArr(rawMods.arms),
-          chest: toArr(rawMods.chest),
-          legs: toArr(rawMods.legs),
-          classItem: toArr(rawMods.classItem)
-        };
-      }
-
-      const sourceList = Array.isArray(rawMods) ? toArr(rawMods) : toArr(fallbackList);
-      const bucket = { helmet: [], arms: [], chest: [], legs: [], classItem: [] };
-      sourceList.forEach(mod => {
-        if (/siphon|finder|targeting|hands-on|ashes to assets/i.test(mod)) bucket.helmet.push(mod);
-        else if (/heavy handed|firepower|kickstart|dexterity|fastball|focusing strike|momentum transfer|bolstering/i.test(mod)) bucket.arms.push(mod);
-        else if (/reserves|dampener/i.test(mod)) bucket.chest.push(mod);
-        else if (/surge|scavenger|innervation|invigoration|lucent blade/i.test(mod)) bucket.legs.push(mod);
-        else if (/time dilation|holster|bomber|reaper|distribution|finisher|utility/i.test(mod)) bucket.classItem.push(mod);
-        else bucket.legs.push(mod);
-      });
-      return bucket;
-    }
-
-    function flattenPieceMods(pieceMods) {
-      return ['helmet', 'arms', 'chest', 'legs', 'classItem']
-        .flatMap(k => pieceMods?.[k] || []);
-    }
-
-    function isWeaponExotic(weaponObj, slotName = '') {
-      if (!weaponObj) return slotName === 'heavy';
-      if (typeof weaponObj.exotic === 'boolean') return weaponObj.exotic;
-      return /\(exotic\)/i.test(weaponObj.name || '') || slotName === 'heavy';
-    }
-
     // Load or initialize app state
     function loadState() {
       try {
@@ -1352,10 +1332,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            builds: (parsed.builds || DEFAULT_BUILDS).map(b => ({
-              ...b,
-              pieceMods: normalizePieceMods(b.pieceMods, b.mods)
-            })),
+            builds: parsed.builds || DEFAULT_BUILDS,
             motorcycles: parsed.motorcycles || DEFAULT_MOTORCYCLES,
             todos: parsed.todos || DEFAULT_TODOS
           };
@@ -1375,7 +1352,7 @@
     let selectedPlayerTab = 'All';
     let buildSearchQuery = '';
     let selectedRankingTimer = 'Well Timer (30s)';
-    let todoFilterMode = 'All';
+    let todoFilterMode = 'All'; // 'All', 'Ty', 'Karson', 'Konner'
     let inspectBuildId = null;
     let inspectActiveTab = 'overview';
     let fireteamSlots = { Ty: 'ty-1', Karson: 'karson-1', Konner: '' };
@@ -1429,13 +1406,6 @@
       return Number(num || 0).toLocaleString('en-US');
     }
 
-    function parseCommaList(rawText) {
-      return (rawText || '')
-        .split(',')
-        .map(item => item.trim())
-        .filter(Boolean);
-    }
-
     function getSubclassStyle(subclass) {
       const map = {
         Solar: { color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/40', icon: '☀️' },
@@ -1446,18 +1416,6 @@
         Prismatic: { color: 'text-pink-400', bg: 'bg-gradient-to-r from-pink-500/20 to-sky-500/20', border: 'border-pink-400/40', icon: '💎' }
       };
       return map[subclass] || map.Solar;
-    }
-
-    function getElementBadgeStyle(element) {
-      const map = {
-        Kinetic: 'bg-slate-700/60 text-slate-200 border-slate-500/40',
-        Solar: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
-        Arc: 'bg-sky-500/15 text-sky-300 border-sky-400/35',
-        Void: 'bg-purple-500/15 text-purple-300 border-purple-400/35',
-        Stasis: 'bg-blue-500/15 text-blue-300 border-blue-400/35',
-        Strand: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
-      };
-      return map[element] || map.Kinetic;
     }
 
     function getPlayerBadgeStyle(player) {
@@ -1610,45 +1568,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               ${filteredBuilds.map(build => {
                 const sub = getSubclassStyle(build.subclass);
-                const heavyExotic = isWeaponExotic(build.weapons.heavy, 'heavy');
-                const heavyElem = build.weapons.heavy.element || 'Solar';
-                const lab1 = build.dpsTests?.[0];
-                const lab2 = build.dpsTests?.[1];
-                const lab1HasDmg = lab1 && Number(lab1.totalDamage) > 0;
-                const lab2HasDmg = lab2 && Number(lab2.totalDamage) > 0;
-
-                let dpsFooterHtml = `<div class="text-xs text-slate-500">No DPS Logged</div>`;
-                if (lab1HasDmg && lab2HasDmg) {
-                  const dps1 = lab1.seconds > 0 ? Math.round(lab1.totalDamage / lab1.seconds) : 0;
-                  const dps2 = lab2.seconds > 0 ? Math.round(lab2.totalDamage / lab2.seconds) : 0;
-                  dpsFooterHtml = `
-                    <div class="flex flex-wrap items-center gap-3">
-                      <div>
-                        <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Lab 1 (${lab1.seconds}s)</div>
-                        <div class="font-d2 text-base font-extrabold text-emerald-400 leading-tight">${formatNumber(lab1.totalDamage)}</div>
-                        <div class="text-[10px] text-slate-400">${formatNumber(dps1)} DPS</div>
-                      </div>
-                      <div class="h-7 w-px bg-d2-border"></div>
-                      <div>
-                        <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Lab 2 (${lab2.seconds}s)</div>
-                        <div class="font-d2 text-base font-extrabold text-emerald-400 leading-tight">${formatNumber(lab2.totalDamage)}</div>
-                        <div class="text-[10px] text-slate-400">${formatNumber(dps2)} DPS</div>
-                      </div>
-                    </div>
-                  `;
-                } else if (lab1HasDmg || lab2HasDmg) {
-                  const single = lab1HasDmg ? lab1 : lab2;
-                  const singleDps = single.seconds > 0 ? Math.round(single.totalDamage / single.seconds) : 0;
-                  dpsFooterHtml = `
-                    <div>
-                      <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">${single.preset}</div>
-                      <div class="flex items-baseline gap-2">
-                        <span class="font-d2 text-lg font-bold text-emerald-400">${formatNumber(single.totalDamage)}</span>
-                        ${singleDps ? `<span class="text-[11px] text-slate-400">(${formatNumber(singleDps)} DPS)</span>` : ''}
-                      </div>
-                    </div>
-                  `;
-                }
+                const bestTest = [...(build.dpsTests || [])].sort((a, b) => b.totalDamage - a.totalDamage)[0];
+                const bestDps = bestTest && bestTest.seconds > 0 ? Math.round(bestTest.totalDamage / bestTest.seconds) : 0;
 
                 return `
                   <div class="bg-d2-panel hover:bg-[#161d2b] border border-d2-border hover:border-amber-400/50 rounded-2xl p-5 transition-all flex flex-col justify-between group shadow-lg">
@@ -1676,10 +1597,7 @@
                         </div>
                         <div class="bg-d2-card border border-d2-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Heavy</span>
-                          <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getElementBadgeStyle(heavyElem)} shrink-0">${heavyElem}</span>
-                            <span class="text-xs font-semibold ${heavyExotic ? 'text-d2-exotic' : 'text-slate-200'} truncate">${build.weapons.heavy.name}</span>
-                          </div>
+                          <span class="text-xs font-semibold ${build.weapons.heavy.exotic ? 'text-d2-exotic' : 'text-slate-200'} truncate">${build.weapons.heavy.name}</span>
                         </div>
                       </div>
 
@@ -1691,8 +1609,14 @@
 
                     <!-- Bottom DPS Summary + Inspect Button -->
                     <div class="pt-3 border-t border-d2-border flex items-center justify-between gap-2">
-                      ${dpsFooterHtml}
-                      <button onclick="openInspectModal('${build.id}')" class="px-3.5 py-2 rounded-xl bg-d2-card hover:bg-amber-500 text-slate-200 hover:text-slate-950 border border-d2-border hover:border-amber-400 text-xs font-bold uppercase tracking-wider transition shrink-0">
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">${bestTest ? bestTest.preset : 'No DPS Logged'}</div>
+                        <div class="flex items-baseline gap-2">
+                          <span class="font-d2 text-lg font-bold text-emerald-400">${bestTest ? formatNumber(bestTest.totalDamage) : '—'}</span>
+                          ${bestDps ? `<span class="text-[11px] text-slate-400">(${formatNumber(bestDps)} DPS)</span>` : ''}
+                        </div>
+                      </div>
+                      <button onclick="openInspectModal('${build.id}')" class="px-3.5 py-2 rounded-xl bg-d2-card hover:bg-amber-500 text-slate-200 hover:text-slate-950 border border-d2-border hover:border-amber-400 text-xs font-bold uppercase tracking-wider transition">
                         Inspect
                       </button>
                     </div>
@@ -1718,6 +1642,7 @@
         appState.builds
           .filter(b => b.player === player)
           .forEach(build => {
+            // Evaluate BOTH DPS Test Lab 1 and DPS Test Lab 2 on every build
             (build.dpsTests || []).forEach((test, testIdx) => {
               if (test.preset === timerPreset && Number(test.totalDamage) > 0) {
                 const seconds = Number(test.seconds) || 30;
@@ -1730,17 +1655,11 @@
                   purpose: build.purpose,
                   subclass: build.subclass,
                   super: build.super,
-                  artifactName: build.artifactName || '',
                   artifact: build.artifact || 'Standard Seasonal Artifact',
                   primary: build.weapons?.primary?.name || '—',
-                  primaryElement: build.weapons?.primary?.element || 'Kinetic',
-                  primaryExotic: isWeaponExotic(build.weapons?.primary, 'primary'),
                   secondary: build.weapons?.secondary?.name || '—',
-                  secondaryElement: build.weapons?.secondary?.element || 'Solar',
-                  secondaryExotic: isWeaponExotic(build.weapons?.secondary, 'secondary'),
                   heavy: build.weapons?.heavy?.name || '—',
-                  heavyElement: build.weapons?.heavy?.element || 'Solar',
-                  heavyExotic: isWeaponExotic(build.weapons?.heavy, 'heavy'),
+                  heavyExotic: build.weapons?.heavy?.exotic || false,
                   exoticArmor: build.exoticArmor || '—',
                   top3Stats: getTop3StatsString(build.stats),
                   timerPreset: test.preset,
@@ -1754,11 +1673,13 @@
             });
           });
 
+        // Sort this player's runs descending by Total Damage and take ONLY their Top 5
         playerRuns.sort((a, b) => b.totalDamage - a.totalDamage);
         const top5ForPlayer = playerRuns.slice(0, 5);
         combinedTopEntries = combinedTopEntries.concat(top5ForPlayer);
       });
 
+      // Combine all 3 players' Top 5 entries into ONE unified leaderboard sorted descending by Total Damage
       combinedTopEntries.sort((a, b) => b.totalDamage - a.totalDamage);
       return combinedTopEntries;
     }
@@ -1773,6 +1694,7 @@
 
       return `
         <div class="space-y-6 animate-fade-slide">
+          <!-- Header & Timer Selector Banner -->
           <div class="bg-d2-panel border border-d2-border rounded-2xl p-5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
               <div>
@@ -1785,6 +1707,7 @@
                 </p>
               </div>
 
+              <!-- Timer Preset Tabs -->
               <div class="flex flex-wrap gap-2">
                 ${timerPresets.map(preset => {
                   const active = selectedRankingTimer === preset;
@@ -1802,6 +1725,7 @@
               </div>
             </div>
 
+            <!-- Qualification Summary Strip -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-d2-border text-xs">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-slate-400 font-semibold">Qualified Top-5 Pool (${unifiedRows.length} / 15 Max):</span>
@@ -1813,6 +1737,7 @@
             </div>
           </div>
 
+          <!-- Unified Leaderboard Table -->
           <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-hidden shadow-xl">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left border-collapse min-w-[1380px]">
@@ -1886,17 +1811,14 @@
                           <span class="text-amber-300 font-semibold">${row.exoticArmor}</span>
                         </td>
                         <td class="py-3 px-3">
-                          <div class="text-[11px] ${row.primaryExotic ? 'text-d2-exotic font-semibold' : 'text-slate-300'}"><span class="text-slate-500">K:</span> ${row.primary} <span class="text-[10px] text-slate-400">[${row.primaryElement}]</span></div>
-                          <div class="text-[11px] ${row.secondaryExotic ? 'text-d2-exotic font-semibold' : 'text-slate-300'}"><span class="text-slate-500">E:</span> ${row.secondary} <span class="text-[10px] text-slate-400">[${row.secondaryElement}]</span></div>
-                          <div class="text-[11px] font-semibold ${row.heavyExotic ? 'text-d2-exotic' : 'text-slate-200'}"><span class="text-slate-500">H:</span> ${row.heavy} <span class="text-[10px] text-slate-400">[${row.heavyElement}]</span></div>
+                          <div class="text-[11px] text-slate-300"><span class="text-slate-500">K:</span> ${row.primary}</div>
+                          <div class="text-[11px] text-slate-300"><span class="text-slate-500">E:</span> ${row.secondary}</div>
+                          <div class="text-[11px] font-semibold ${row.heavyExotic ? 'text-d2-exotic' : 'text-slate-200'}"><span class="text-slate-500">H:</span> ${row.heavy}</div>
                         </td>
                         <td class="py-3 px-3 whitespace-nowrap">
                           <span class="px-2 py-1 rounded-lg bg-d2-bg border border-d2-border text-[11px] text-slate-200 font-medium">${row.top3Stats}</span>
                         </td>
-                        <td class="py-3 px-3 max-w-[180px] text-[11px] text-slate-300">
-                          ${row.artifactName ? `<div class="font-bold text-amber-200">${row.artifactName}</div>` : ''}
-                          <div>${row.artifact}</div>
-                        </td>
+                        <td class="py-3 px-3 max-w-[180px] text-[11px] text-slate-300">${row.artifact}</td>
                         <td class="py-3 px-3 text-[11px] text-slate-400">${row.purpose}</td>
                         <td class="py-3 px-3 max-w-[230px] text-[11px] text-slate-300">${row.buffs}</td>
                       </tr>
@@ -1992,6 +1914,7 @@
         konner: konnerRun
       });
 
+      // Reset Encounters 1-6 back to 0
       appState.motorcycles.encounters = [1, 2, 3, 4, 5, 6].map(num => ({
         encounter: num,
         ty: 0,
@@ -2054,7 +1977,9 @@
 
       return `
         <div class="space-y-6 animate-fade-slide">
+          <!-- TOP LIFETIME LEADERBOARD & FIRETEAM TOTAL BANNER -->
           <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <!-- Fireteam Lifetime Total Banner -->
             <div class="bg-gradient-to-br from-rose-950/60 via-d2-panel to-d2-card border border-rose-500/40 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300">Fireteam Lifetime Total</span>
@@ -2066,6 +1991,7 @@
               </div>
             </div>
 
+            <!-- 1st, 2nd, 3rd Lifetime Podium Cards -->
             ${lifetimeSorted.map((p, idx) => `
               <div class="bg-d2-panel border ${idx === 0 ? 'border-amber-400/50' : 'border-d2-border'} rounded-2xl p-5 flex flex-col justify-between shadow-lg">
                 <div class="flex items-center justify-between">
@@ -2080,6 +2006,7 @@
             `).join('')}
           </div>
 
+          <!-- CURRENT RUN ENCOUNTER TRACKER (ENCOUNTERS 1-6) & VISUAL GARAGE -->
           <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-hidden shadow-xl">
             <div class="p-5 border-b border-d2-border flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#151c2a]">
               <div>
@@ -2139,6 +2066,7 @@
                   }).join('')}
                 </tbody>
                 <tfoot>
+                  <!-- CURRENT RUN TOTAL ROW -->
                   <tr class="bg-[#182133] border-t-2 border-amber-400/40 font-bold">
                     <td class="py-3.5 px-4 font-d2 text-base uppercase tracking-wider text-amber-300">CURRENT RUN TOTAL</td>
                     <td class="py-3.5 px-4 text-center font-d2 text-xl text-amber-300">${curTy} 🏍️</td>
@@ -2146,6 +2074,7 @@
                     <td class="py-3.5 px-4 text-center font-d2 text-xl text-emerald-300">${curKonner} 🏍️</td>
                     <td class="py-3.5 px-4 text-center font-d2 text-xl text-white">${curTotal} 🏍️</td>
                   </tr>
+                  <!-- VISUAL GARAGE ROW -->
                   <tr class="bg-[#111724] border-t border-d2-border">
                     <td class="py-3.5 px-4 font-d2 text-sm uppercase tracking-wider text-slate-300">Visual Garage 🏍️</td>
                     <td class="py-3.5 px-4 text-center">${renderVisualGarageCell(curTy)}</td>
@@ -2158,7 +2087,9 @@
             </div>
           </div>
 
+          <!-- BOTTOM SECTION: SINGLE-RUN RECORD PODIUM + RUN HISTORY LOG -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Single-Run Record Podium -->
             <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
               <div>
                 <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
@@ -2181,6 +2112,7 @@
               </div>
             </div>
 
+            <!-- Run History Log -->
             <div class="lg:col-span-2 bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -2189,6 +2121,7 @@
                 </div>
               </div>
 
+              <!-- Quick Manual Run Entry -->
               <form onsubmit="addQuickHistoryRun(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-d2-card p-3 rounded-xl border border-d2-border">
                 <input id="quickHistoryActivity" type="text" placeholder="Activity (e.g. Crota)" required class="col-span-2 sm:col-span-1 bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
                 <input id="quickHistoryTy" type="number" min="0" placeholder="Ty 🏍️" required class="bg-d2-bg border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-amber-300" />
@@ -2320,6 +2253,7 @@
 
       return `
         <div class="space-y-6 animate-fade-slide">
+          <!-- Top Filter Bar -->
           <div class="bg-d2-panel border border-d2-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="font-d2 text-2xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
@@ -2346,6 +2280,7 @@
             </div>
           </div>
 
+          <!-- Separated Player Columns -->
           <div class="grid ${gridColsClass} gap-6">
             ${visiblePlayers.map(p => {
               const tasks = appState.todos[p.name] || [];
@@ -2355,6 +2290,7 @@
 
               return `
                 <section class="bg-d2-panel border-2 ${p.accentBorder} rounded-2xl overflow-hidden flex flex-col shadow-xl">
+                  <!-- Player-Specific Header -->
                   <div class="${p.headerBg} p-5 border-b border-d2-border">
                     <div class="flex items-center justify-between gap-2 mb-2">
                       <div class="flex items-center gap-2.5">
@@ -2367,11 +2303,13 @@
                     </div>
                     <p class="text-xs text-slate-400 mb-3">${p.subtitle}</p>
 
+                    <!-- Individual Progress Bar -->
                     <div class="w-full h-2.5 bg-d2-bg rounded-full overflow-hidden border border-d2-border">
                       <div class="${p.barColor} h-full transition-all duration-300" style="width: ${pct}%"></div>
                     </div>
                   </div>
 
+                  <!-- Add Task Scoped Directly to This Player -->
                   <form onsubmit="addPlayerTodo(event, '${p.name}')" class="p-3.5 bg-d2-card/70 border-b border-d2-border flex flex-col sm:flex-row gap-2">
                     <input id="todoInput-${p.name}" type="text" required placeholder="Add task for ${p.name}..."
                       class="flex-1 bg-d2-bg border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
@@ -2387,6 +2325,7 @@
                     </div>
                   </form>
 
+                  <!-- Task Checklist -->
                   <div class="p-4 space-y-2 flex-1 max-h-[560px] overflow-y-auto custom-scrollbar">
                     ${tasks.length === 0 ? `
                       <div class="py-10 text-center border border-dashed border-d2-border rounded-xl">
@@ -2452,6 +2391,48 @@
       openEditBuildModal(id);
     }
 
+    function openDeleteBuildWarning() {
+      const build = appState.builds.find(b => b.id === inspectBuildId);
+      if (!build) return;
+
+      pendingDeleteBuildId = build.id;
+      document.getElementById('deleteTargetBuildName').textContent = build.name;
+
+      const playerBadge = document.getElementById('deleteTargetPlayerBadge');
+      playerBadge.textContent = build.player;
+      playerBadge.className = `px-2 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0 ${getPlayerBadgeStyle(build.player)}`;
+
+      document.getElementById('deleteBuildModal').classList.remove('hidden');
+    }
+
+    function closeDeleteBuildModal() {
+      pendingDeleteBuildId = null;
+      document.getElementById('deleteBuildModal').classList.add('hidden');
+    }
+
+    function confirmDeleteBuild() {
+      if (!pendingDeleteBuildId) return;
+
+      const targetBuild = appState.builds.find(b => b.id === pendingDeleteBuildId);
+      const deletedName = targetBuild ? targetBuild.name : 'Build';
+      const deletedPlayer = targetBuild ? targetBuild.player : '';
+
+      appState.builds = appState.builds.filter(b => b.id !== pendingDeleteBuildId);
+
+      Object.keys(fireteamSlots).forEach(slotPlayer => {
+        if (fireteamSlots[slotPlayer] === pendingDeleteBuildId) {
+          const fallback = appState.builds.find(b => b.player === slotPlayer);
+          fireteamSlots[slotPlayer] = fallback ? fallback.id : '';
+        }
+      });
+
+      saveState();
+      closeDeleteBuildModal();
+      closeInspectModal();
+      renderCurrentView();
+      showToast(`Deleted "${deletedName}"${deletedPlayer ? ` (${deletedPlayer})` : ''} and updated rankings.`, 'warn');
+    }
+
     function addQuickDpsRunFromInspect(event) {
       event.preventDefault();
       const build = appState.builds.find(b => b.id === inspectBuildId);
@@ -2493,36 +2474,29 @@
 
       const body = document.getElementById('inspectModalBody');
       const sub = getSubclassStyle(build.subclass);
-      const pMods = normalizePieceMods(build.pieceMods, build.mods);
 
       if (inspectActiveTab === 'overview') {
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 animate-fade-slide">
+            <!-- Left Column: Subclass & Weapons -->
             <div class="space-y-3">
               <div class="p-4 rounded-xl border ${sub.bg} ${sub.border}">
                 <div class="text-[10px] font-bold uppercase tracking-widest ${sub.color}">Subclass & Super</div>
                 <div class="font-d2 text-xl font-bold text-white mt-0.5">${sub.icon} ${build.subclass} — ${build.super}</div>
-                <div class="text-xs text-slate-300 mt-1">
-                  Artifact: <span class="text-amber-200 font-semibold">${build.artifactName ? build.artifactName + ' — ' : ''}</span>${build.artifact || 'Standard'}
-                </div>
+                <div class="text-xs text-slate-300 mt-1">Artifact: ${build.artifact || 'Standard'}</div>
               </div>
 
               <div class="space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Equipped Weapons</div>
                 ${['primary', 'secondary', 'heavy'].map(slot => {
                   const w = build.weapons[slot];
-                  const exo = isWeaponExotic(w, slot);
-                  const elem = w.element || 'Kinetic';
                   return `
-                    <div class="p-3 rounded-xl ${exo ? 'exotic-card' : 'legendary-card'}">
-                      <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                          <span class="text-[10px] font-bold uppercase ${exo ? 'text-d2-exotic' : 'text-purple-300'}">${slot}</span>
-                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getElementBadgeStyle(elem)}">${elem}</span>
-                        </div>
-                        ${exo ? '<span class="text-[10px] font-extrabold text-d2-exotic">EXOTIC</span>' : ''}
+                    <div class="p-3 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot}</span>
+                        ${w.exotic ? '<span class="text-[10px] font-extrabold text-d2-exotic">EXOTIC</span>' : ''}
                       </div>
-                      <div class="text-sm font-bold text-white mt-1">${w.name}</div>
+                      <div class="text-sm font-bold text-white mt-0.5">${w.name}</div>
                       <div class="text-[11px] text-slate-300 mt-0.5">${w.perks || ''}</div>
                     </div>
                   `;
@@ -2530,6 +2504,7 @@
               </div>
             </div>
 
+            <!-- Middle Column: Character Emblem & Stats -->
             <div class="bg-d2-panel border border-d2-border rounded-xl p-4 flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Guardian Armor Stats</div>
@@ -2555,11 +2530,12 @@
               </div>
             </div>
 
+            <!-- Right Column: Exotic Armor & DPS Test Labs -->
             <div class="space-y-3">
               <div class="exotic-card rounded-xl p-4">
                 <div class="text-[10px] font-bold uppercase tracking-widest text-d2-exotic">Equipped Exotic Armor</div>
                 <div class="font-d2 text-xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
-                <div class="text-xs text-slate-300 mt-2">Key Mods: ${flattenPieceMods(pMods).join(', ')}</div>
+                <div class="text-xs text-slate-300 mt-2">Key Mods: ${(build.mods || []).join(', ')}</div>
               </div>
 
               <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-2.5">
@@ -2611,14 +2587,9 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-slide">
             ${['primary', 'secondary', 'heavy'].map(slot => {
               const w = build.weapons[slot];
-              const exo = isWeaponExotic(w, slot);
-              const elem = w.element || 'Kinetic';
               return `
-                <div class="p-5 rounded-xl ${exo ? 'exotic-card' : 'legendary-card'} space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider ${exo ? 'text-d2-exotic' : 'text-purple-300'}">${slot} Slot</span>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getElementBadgeStyle(elem)}">${elem}</span>
-                  </div>
+                <div class="p-5 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'} space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot} Slot</div>
                   <div class="font-d2 text-2xl font-bold text-white">${w.name}</div>
                   <div class="text-xs text-slate-300 bg-black/30 p-2.5 rounded-lg border border-white/10">Perks: ${w.perks || 'Godroll Setup'}</div>
                 </div>
@@ -2627,37 +2598,18 @@
           </div>
         `;
       } else if (inspectActiveTab === 'armor') {
-        const pieceLabels = [
-          { key: 'helmet', title: 'Helmet Mods' },
-          { key: 'arms', title: 'Arm Mods' },
-          { key: 'chest', title: 'Chest Mods' },
-          { key: 'legs', title: 'Leg Mods' },
-          { key: 'classItem', title: 'Class Item Mods' }
-        ];
         body.innerHTML = `
-          <div class="space-y-5 animate-fade-slide">
-            <div class="exotic-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold uppercase text-d2-exotic">Exotic Armor Piece</div>
-                <div class="font-d2 text-2xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
-              </div>
-              <div class="text-xs text-slate-300">Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-slide">
+            <div class="exotic-card rounded-xl p-5">
+              <div class="text-xs font-bold uppercase text-d2-exotic">Exotic Armor Piece</div>
+              <div class="font-d2 text-2xl font-bold text-white mt-1">${build.exoticArmor}</div>
+              <div class="text-xs text-slate-300 mt-2">Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span></div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              ${pieceLabels.map(pl => {
-                const list = pMods[pl.key] || [];
-                return `
-                  <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-2">
-                    <div class="text-xs font-bold uppercase text-sky-300">${pl.title}</div>
-                    ${list.length === 0 ? `<div class="text-xs text-slate-500">None specified</div>` : `
-                      <div class="flex flex-wrap gap-1.5">
-                        ${list.map(m => `<span class="px-2.5 py-1 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-sky-200">${m}</span>`).join('')}
-                      </div>
-                    `}
-                  </div>
-                `;
-              }).join('')}
+            <div class="bg-d2-panel border border-d2-border rounded-xl p-5">
+              <div class="text-xs font-bold uppercase text-slate-400 mb-2">Equipped Armor Mods</div>
+              <div class="flex flex-wrap gap-2">
+                ${(build.mods || []).map(m => `<span class="px-3 py-1.5 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-sky-200">${m}</span>`).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -2681,6 +2633,7 @@
               }).join('')}
             </div>
 
+            <!-- Live Quick Updater -->
             <form onsubmit="addQuickDpsRunFromInspect(event)" class="p-4 rounded-xl bg-d2-card border border-d2-border space-y-3">
               <div class="text-xs font-bold uppercase tracking-wider text-white">Log / Update DPS Test Run (Auto-Updates Unified Rankings)</div>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -2720,74 +2673,37 @@
     function processDimImport() {
       const player = document.getElementById('dimImportPlayer').value;
       const customName = document.getElementById('dimImportName').value.trim();
-      const rawInput = document.getElementById('dimImportUrl').value.trim();
+      const url = document.getElementById('dimImportUrl').value.trim();
 
-      let parsedJson = null;
-      if (rawInput.startsWith('{')) {
-        try {
-          parsedJson = JSON.parse(rawInput);
-        } catch (e) {
-          parsedJson = null;
-        }
-      }
-
-      let detectedSubclass = parsedJson?.subclass || 'Prismatic';
-      if (!parsedJson?.subclass) {
-        if (/solar|well|song/i.test(rawInput + customName)) detectedSubclass = 'Solar';
-        else if (/arc|thunder|chaos/i.test(rawInput + customName)) detectedSubclass = 'Arc';
-        else if (/void|nova|twilight/i.test(rawInput + customName)) detectedSubclass = 'Void';
-        else if (/stasis|glacial|bleak/i.test(rawInput + customName)) detectedSubclass = 'Stasis';
-        else if (/strand|banner|needle/i.test(rawInput + customName)) detectedSubclass = 'Strand';
-      }
-
-      const importedPieceMods = normalizePieceMods(
-        parsedJson?.pieceMods || parsedJson?.armorMods,
-        parsedJson?.mods || ['3x Weapon Surge', 'Time Dilation', 'Heavy Ammo Finder']
-      );
-
-      const primaryObj = parsedJson?.weapons?.primary || {};
-      const secondaryObj = parsedJson?.weapons?.secondary || {};
-      const heavyObj = parsedJson?.weapons?.heavy || {};
+      let detectedSubclass = 'Prismatic';
+      if (/solar|well|song/i.test(url + customName)) detectedSubclass = 'Solar';
+      else if (/arc|thunder|chaos/i.test(url + customName)) detectedSubclass = 'Arc';
+      else if (/void|nova|twilight/i.test(url + customName)) detectedSubclass = 'Void';
+      else if (/stasis|glacial|bleak/i.test(url + customName)) detectedSubclass = 'Stasis';
+      else if (/strand|banner|needle/i.test(url + customName)) detectedSubclass = 'Strand';
 
       const newBuild = {
         id: `${player.toLowerCase()}-${Date.now()}`,
         player,
-        name: customName || parsedJson?.name || `DIM Imported ${detectedSubclass} Loadout`,
-        purpose: parsedJson?.purpose || 'Imported DIM Loadout',
+        name: customName || `DIM Imported ${detectedSubclass} Loadout`,
+        purpose: 'Imported DIM Loadout',
         subclass: detectedSubclass,
-        super: parsedJson?.super || (detectedSubclass === 'Solar' ? 'Well of Radiance' : detectedSubclass === 'Stasis' ? 'Glacial Quake' : 'Prismatic Super'),
-        abilities: parsedJson?.abilities || { classAbility: 'Class Ability', movement: 'Glide / Lift', melee: 'Powered Melee', grenade: 'Grenade' },
-        aspects: parsedJson?.aspects || ['Aspect Slot 1', 'Aspect Slot 2'],
-        fragments: parsedJson?.fragments || ['Fragment 1', 'Fragment 2', 'Fragment 3', 'Fragment 4'],
-        artifactName: parsedJson?.artifactName || '',
-        artifact: parsedJson?.artifact || 'Current Episode Artifact',
+        super: detectedSubclass === 'Solar' ? 'Well of Radiance' : detectedSubclass === 'Stasis' ? 'Glacial Quake' : 'Prismatic Super',
+        abilities: { classAbility: 'Class Ability', movement: 'Glide / Lift', melee: 'Powered Melee', grenade: 'Grenade' },
+        aspects: ['Aspect Slot 1', 'Aspect Slot 2'],
+        fragments: ['Fragment 1', 'Fragment 2', 'Fragment 3', 'Fragment 4'],
+        artifact: 'Current Episode Artifact',
         weapons: {
-          primary: {
-            name: primaryObj.name || 'Mountaintop',
-            element: primaryObj.element || 'Kinetic',
-            exotic: typeof primaryObj.exotic === 'boolean' ? primaryObj.exotic : /\(exotic\)/i.test(primaryObj.name || ''),
-            perks: primaryObj.perks || 'Auto-Loading / Recombination'
-          },
-          secondary: {
-            name: secondaryObj.name || 'Still Hunt',
-            element: secondaryObj.element || 'Solar',
-            exotic: typeof secondaryObj.exotic === 'boolean' ? secondaryObj.exotic : /\(exotic\)/i.test(secondaryObj.name || ''),
-            perks: secondaryObj.perks || 'Cayde’s Retribution'
-          },
-          heavy: {
-            name: heavyObj.name || 'Edge Transit',
-            element: heavyObj.element || 'Void',
-            exotic: typeof heavyObj.exotic === 'boolean' ? heavyObj.exotic : true,
-            perks: heavyObj.perks || 'Envious Assassin / Bait and Switch'
-          }
+          primary: { name: 'Mountaintop', exotic: false, perks: 'Auto-Loading / Recombination' },
+          secondary: { name: 'Still Hunt', exotic: true, perks: 'Cayde’s Retribution' },
+          heavy: { name: 'Edge Transit', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
-        exoticArmor: parsedJson?.exoticArmor || (player === 'Ty' ? 'Solipsism / Speaker’s Sight' : player === 'Karson' ? 'Synthoceps / Cuirass' : 'Celestial Nighthawk'),
-        armorSet: parsedJson?.armorSet || 'Artifice / Raid Mix',
-        stats: parsedJson?.stats || { Weapons: 165, Health: 60, Class: 70, Grenade: 85, Super: 100, Melee: 65 },
-        pieceMods: importedPieceMods,
-        mods: flattenPieceMods(importedPieceMods),
-        dimUrl: /^https?:\/\//i.test(rawInput) ? rawInput : (parsedJson?.dimUrl || 'https://app.destinyitemmanager.com/'),
-        dpsTests: parsedJson?.dpsTests || [
+        exoticArmor: player === 'Ty' ? 'Solipsism / Speaker’s Sight' : player === 'Karson' ? 'Synthoceps / Cuirass' : 'Celestial Nighthawk',
+        armorSet: 'Artifice / Raid Mix',
+        stats: { Weapons: 165, Health: 60, Class: 70, Grenade: 85, Super: 100, Melee: 65 },
+        mods: ['3x Weapon Surge', 'Time Dilation', 'Heavy Ammo Finder'],
+        dimUrl: url || 'https://app.destinyitemmanager.com/',
+        dpsTests: [
           { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 115000, buffs: 'Well of Radiance, 3x Surge' }
         ]
       };
@@ -2801,6 +2717,7 @@
     }
 
     function openNewBuildModal(defaultPlayer = 'Ty') {
+      closeArtifactDropdown();
       document.getElementById('buildEditorTitle').textContent = 'Create New Guardian Build';
       document.getElementById('editBuildId').value = '';
       document.getElementById('editPlayer').value = defaultPlayer;
@@ -2809,40 +2726,19 @@
       document.getElementById('editSubclass').value = 'Solar';
       document.getElementById('editSuper').value = '';
       document.getElementById('editExoticArmor').value = '';
-
       document.getElementById('editPrimary').value = '';
-      document.getElementById('editPrimaryElement').value = 'Kinetic';
-      document.getElementById('editPrimaryExotic').checked = false;
-      document.getElementById('editPrimaryPerks').value = '';
-
       document.getElementById('editSecondary').value = '';
-      document.getElementById('editSecondaryElement').value = 'Solar';
-      document.getElementById('editSecondaryExotic').checked = false;
-      document.getElementById('editSecondaryPerks').value = '';
-
       document.getElementById('editHeavy').value = '';
-      document.getElementById('editHeavyElement').value = 'Solar';
-      document.getElementById('editHeavyExotic').checked = true;
-      document.getElementById('editHeavyPerks').value = '';
-
       document.getElementById('dps1Damage').value = 0;
       document.getElementById('dps2Damage').value = 0;
-      document.getElementById('editArtifactName').value = '';
-      document.getElementById('editArtifact').value = '';
-
-      document.getElementById('editModHelmet').value = '';
-      document.getElementById('editModArms').value = '';
-      document.getElementById('editModChest').value = '';
-      document.getElementById('editModLegs').value = '';
-      document.getElementById('editModClassItem').value = '';
-
-      document.getElementById('editDimUrl').value = '';
+      setArtifactPerksState('');
       document.getElementById('buildEditorModal').classList.remove('hidden');
     }
 
     function openEditBuildModal(buildId) {
       const b = appState.builds.find(item => item.id === buildId);
       if (!b) return;
+      closeArtifactDropdown();
       document.getElementById('buildEditorTitle').textContent = `Edit Build: ${b.name}`;
       document.getElementById('editBuildId').value = b.id;
       document.getElementById('editPlayer').value = b.player;
@@ -2851,22 +2747,9 @@
       document.getElementById('editSubclass').value = b.subclass;
       document.getElementById('editSuper').value = b.super;
       document.getElementById('editExoticArmor').value = b.exoticArmor;
-
       document.getElementById('editPrimary').value = b.weapons?.primary?.name || '';
-      document.getElementById('editPrimaryElement').value = b.weapons?.primary?.element || 'Kinetic';
-      document.getElementById('editPrimaryExotic').checked = isWeaponExotic(b.weapons?.primary, 'primary');
-      document.getElementById('editPrimaryPerks').value = b.weapons?.primary?.perks || '';
-
       document.getElementById('editSecondary').value = b.weapons?.secondary?.name || '';
-      document.getElementById('editSecondaryElement').value = b.weapons?.secondary?.element || 'Solar';
-      document.getElementById('editSecondaryExotic').checked = isWeaponExotic(b.weapons?.secondary, 'secondary');
-      document.getElementById('editSecondaryPerks').value = b.weapons?.secondary?.perks || '';
-
       document.getElementById('editHeavy').value = b.weapons?.heavy?.name || '';
-      document.getElementById('editHeavyElement').value = b.weapons?.heavy?.element || 'Solar';
-      document.getElementById('editHeavyExotic').checked = isWeaponExotic(b.weapons?.heavy, 'heavy');
-      document.getElementById('editHeavyPerks').value = b.weapons?.heavy?.perks || '';
-
       document.getElementById('statWeapons').value = b.stats?.Weapons ?? 100;
       document.getElementById('statHealth').value = b.stats?.Health ?? 60;
       document.getElementById('statClass').value = b.stats?.Class ?? 70;
@@ -2887,38 +2770,21 @@
       document.getElementById('dps2Damage').value = t2.totalDamage;
       document.getElementById('dps2Buffs').value = t2.buffs;
 
-      document.getElementById('editArtifactName').value = b.artifactName || '';
-      document.getElementById('editArtifact').value = b.artifact || '';
-
-      const pMods = normalizePieceMods(b.pieceMods, b.mods);
-      document.getElementById('editModHelmet').value = pMods.helmet.join(', ');
-      document.getElementById('editModArms').value = pMods.arms.join(', ');
-      document.getElementById('editModChest').value = pMods.chest.join(', ');
-      document.getElementById('editModLegs').value = pMods.legs.join(', ');
-      document.getElementById('editModClassItem').value = pMods.classItem.join(', ');
-
+      setArtifactPerksState(b.artifact || '');
       document.getElementById('editDimUrl').value = b.dimUrl || '';
       document.getElementById('buildEditorModal').classList.remove('hidden');
     }
 
     function closeBuildEditorModal() {
+      closeArtifactDropdown();
       document.getElementById('buildEditorModal').classList.add('hidden');
     }
 
     function saveBuildForm(event) {
       event.preventDefault();
+      syncArtifactHiddenInput();
       const id = document.getElementById('editBuildId').value;
       const player = document.getElementById('editPlayer').value;
-      const existingBuild = id ? appState.builds.find(b => b.id === id) : null;
-
-      const pieceMods = {
-        helmet: parseCommaList(document.getElementById('editModHelmet').value),
-        arms: parseCommaList(document.getElementById('editModArms').value),
-        chest: parseCommaList(document.getElementById('editModChest').value),
-        legs: parseCommaList(document.getElementById('editModLegs').value),
-        classItem: parseCommaList(document.getElementById('editModClassItem').value)
-      };
-
       const buildObj = {
         id: id || `${player.toLowerCase()}-${Date.now()}`,
         player,
@@ -2928,24 +2794,9 @@
         super: document.getElementById('editSuper').value.trim() || 'Super',
         exoticArmor: document.getElementById('editExoticArmor').value.trim() || 'Exotic Armor',
         weapons: {
-          primary: {
-            name: document.getElementById('editPrimary').value.trim() || 'Kinetic Weapon',
-            element: document.getElementById('editPrimaryElement').value,
-            exotic: document.getElementById('editPrimaryExotic').checked,
-            perks: document.getElementById('editPrimaryPerks').value.trim()
-          },
-          secondary: {
-            name: document.getElementById('editSecondary').value.trim() || 'Energy Weapon',
-            element: document.getElementById('editSecondaryElement').value,
-            exotic: document.getElementById('editSecondaryExotic').checked,
-            perks: document.getElementById('editSecondaryPerks').value.trim()
-          },
-          heavy: {
-            name: document.getElementById('editHeavy').value.trim() || 'Heavy Weapon',
-            element: document.getElementById('editHeavyElement').value,
-            exotic: document.getElementById('editHeavyExotic').checked,
-            perks: document.getElementById('editHeavyPerks').value.trim()
-          }
+          primary: { name: document.getElementById('editPrimary').value.trim() || 'Kinetic Weapon', exotic: false, perks: '' },
+          secondary: { name: document.getElementById('editSecondary').value.trim() || 'Energy Weapon', exotic: false, perks: '' },
+          heavy: { name: document.getElementById('editHeavy').value.trim() || 'Heavy Weapon', exotic: true, perks: '' }
         },
         stats: {
           Weapons: parseInt(document.getElementById('statWeapons').value, 10) || 0,
@@ -2955,9 +2806,6 @@
           Super: parseInt(document.getElementById('statSuper').value, 10) || 0,
           Melee: parseInt(document.getElementById('statMelee').value, 10) || 0
         },
-        pieceMods,
-        mods: flattenPieceMods(pieceMods),
-        artifactName: document.getElementById('editArtifactName').value.trim(),
         artifact: document.getElementById('editArtifact').value.trim(),
         dimUrl: document.getElementById('editDimUrl').value.trim(),
         dpsTests: [
