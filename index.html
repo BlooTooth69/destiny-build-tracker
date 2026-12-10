@@ -3402,7 +3402,7 @@ const D2_MANIFEST_CACHE_KEY = 'd2_bungie_manifest_items_v1';
       return map[code] || 'Kinetic';
     }
 
-const GOOGLE_DIM_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzgUGjpZ6UzPd2DQa-kFlNj4RKNA4Mwj-AuYRAVjvi5aay5vYSW7XFcU_ZO62rpbI50/exec';
+const GOOGLE_DIM_PROXY_URL = '/api/dim';
 
     async function tryFetchDimSharePayload(dimUrl) {
       if (!GOOGLE_DIM_PROXY_URL || GOOGLE_DIM_PROXY_URL.includes('YOUR_DEPLOYED_ID')) {
