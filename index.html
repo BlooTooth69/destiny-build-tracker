@@ -3407,32 +3407,24 @@ async function tryFetchDimSharePayload(dimUrl) {
       if (!match) return null;
       const shareId = match[1];
 
-      // DIM's public share API endpoints
-      const dimTargets = [
-        `https://api.destinyitemmanager.com/loadouts/${encodeURIComponent(shareId)}`,
-        `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`
+      // Official DIM share endpoint: https://api.destinyitemmanager.com/loadout_share?shareId=XXXXX
+      const targetUrl = `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`;
+      const candidates = [
+        targetUrl,
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
       ];
 
-      // Browser CORS relays (mirrors server-side UrlFetchApp from Google Sheets)
-      const proxyWrappers = [
-        url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-        url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-        url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-        url => url
-      ];
-
-      for (const target of dimTargets) {
-        for (const wrap of proxyWrappers) {
-          try {
-            const res = await fetch(wrap(target));
-            if (!res.ok) continue;
-            const json = await res.json();
-            const candidate = json?.loadout || json?.share?.loadout || json;
-            if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
-              return candidate;
-            }
-          } catch (_) {}
-        }
+      for (const ep of candidates) {
+        try {
+          const res = await fetch(ep, { headers: { Accept: 'application/json' } });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const candidate = json?.loadout || json?.share?.loadout || json;
+          if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
+            return candidate;
+          }
+        } catch (_) {}
       }
       return null;
     }
@@ -3468,7 +3460,7 @@ async function tryFetchDimSharePayload(dimUrl) {
           }
         }
 
-        // Decode Bungie hashes if a DIM loadout object with items is available
+        // 1. Full Bungie Manifest hash decoding when DIM loadout JSON is available
         if (loadoutObj && Array.isArray(loadoutObj.items)) {
           const manifest = await loadD2ManifestItems();
           const classToPlayer = { 0: 'Karson', 1: 'Konner', 2: 'Ty' };
@@ -3494,14 +3486,7 @@ async function tryFetchDimSharePayload(dimUrl) {
 
           let exoticArmor = '';
           const setCounts = {};
-          const mods = {
-            helmet: [],
-            arms: [],
-            chest: [],
-            legs: [],
-            classItem: []
-          };
-
+          const mods = { helmet: [], arms: [], chest: [], legs: [], classItem: [] };
           const bucketToModKey = {
             3448274439: 'helmet',
             3551918588: 'arms',
@@ -3577,16 +3562,10 @@ async function tryFetchDimSharePayload(dimUrl) {
             armorSetPieces = 'Complete 4 Piece';
           }
 
-          const slugFallback = rawPayload
-            .replace(/^https?:\/\/(app\.)?dim\.gg\//i, '')
-            .split(/[?#]/)[0]
-            .replace(/[-_]+/g, ' ')
-            .trim();
-
           const newBuild = normalizeBuildRecord({
             id: `${effectivePlayer.toLowerCase()}-${Date.now()}`,
             player: effectivePlayer,
-            name: overrideName || loadoutObj.name || slugFallback || `${subclass} DIM Loadout`,
+            name: overrideName || loadoutObj.name || `${subclass} DIM Loadout`,
             purpose: normalizePurposeOption(loadoutObj.notes || loadoutObj.name || 'Boss DPS - Close'),
             subclass,
             super: superAbility,
@@ -3615,11 +3594,11 @@ async function tryFetchDimSharePayload(dimUrl) {
           saveState();
           closeDimImportModal();
           navigateTo('builds');
-          showToast(`Imported "${newBuild.name}" for ${newBuild.player}!`, 'gold');
+          showToast(`Imported full DIM loadout "${newBuild.name}" for ${newBuild.player}!`, 'gold');
           return;
         }
 
-        // Tab- or pipe-delimited row fallback (such as pasting a row from your spreadsheet)
+        // 2. Spreadsheet row paste (tab- or pipe-delimited)
         const cols = rawPayload.includes('\t')
           ? rawPayload.split('\t').map(s => s.trim())
           : rawPayload.includes('|')
@@ -3648,7 +3627,7 @@ async function tryFetchDimSharePayload(dimUrl) {
           return;
         }
 
-        // Direct dim.gg URL fallback when DIM's share API blocks cross-origin requests in the browser
+        // 3. Direct dim.gg URL fallback: extract title/subclass/super cues from URL slug & open Edit Modal to finish
         if (/^https?:\/\/(app\.)?dim\.gg\//i.test(rawPayload)) {
           const slugTitle = rawPayload
             .replace(/^https?:\/\/(app\.)?dim\.gg\/[a-z0-9]+\/?/i, '')
@@ -3656,19 +3635,26 @@ async function tryFetchDimSharePayload(dimUrl) {
             .replace(/[-_]+/g, ' ')
             .trim();
 
+          const hintText = `${overrideName} ${slugTitle}`;
           let fallbackSubclass = 'Solar';
-          if (/prismatic/i.test(rawPayload)) fallbackSubclass = 'Prismatic';
-          else if (/stasis/i.test(rawPayload)) fallbackSubclass = 'Stasis';
-          else if (/strand/i.test(rawPayload)) fallbackSubclass = 'Strand';
-          else if (/void/i.test(rawPayload)) fallbackSubclass = 'Void';
-          else if (/arc/i.test(rawPayload)) fallbackSubclass = 'Arc';
+          if (/prismatic/i.test(hintText)) fallbackSubclass = 'Prismatic';
+          else if (/stasis|bleak|glacial|silence/i.test(hintText)) fallbackSubclass = 'Stasis';
+          else if (/strand|weave|banner|silk/i.test(hintText)) fallbackSubclass = 'Strand';
+          else if (/void|nova|tether|ward|twilight/i.test(hintText)) fallbackSubclass = 'Void';
+          else if (/arc|chaos|thundercrash|gathering/i.test(hintText)) fallbackSubclass = 'Arc';
+
+          const pool = getSubclassPool(chosenPlayer, fallbackSubclass);
+          const matchedSuper = (pool.supers || []).find(s =>
+            new RegExp(s.split(':')[0].replace(/[’']/g, "['’]"), 'i').test(hintText)
+          ) || (pool.supers && pool.supers[0]) || '';
 
           const urlBuild = normalizeBuildRecord({
             id: `${chosenPlayer.toLowerCase()}-${Date.now()}`,
             player: chosenPlayer,
             name: overrideName || slugTitle || `${fallbackSubclass} DIM Loadout`,
-            purpose: normalizePurposeOption(rawPayload),
+            purpose: normalizePurposeOption(hintText),
             subclass: fallbackSubclass,
+            super: matchedSuper,
             dimUrl: rawPayload,
             dpsTests: [
               { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
@@ -3680,17 +3666,18 @@ async function tryFetchDimSharePayload(dimUrl) {
           saveState();
           closeDimImportModal();
           navigateTo('builds');
+          openEditBuildModal(urlBuild.id);
           showToast(
-            `Saved "${urlBuild.name}" with DIM link (DIM blocked direct item fetch in browser—paste DIM Loadout JSON for full item/mod auto-fill).`,
+            'DIM blocked direct browser fetch—pre-filled from link slug & opened editor so you can finish or paste DIM JSON.',
             'info'
           );
           return;
         }
 
-        showToast('Paste a DIM URL, DIM Loadout JSON, or tab/pipe-separated sheet row.', 'warn');
+        showToast('Paste a DIM URL, DIM Loadout JSON, or copied spreadsheet row.', 'warn');
       } catch (err) {
         console.error('DIM import error:', err);
-        showToast('Could not parse DIM payload. Paste DIM Loadout JSON or a sheet row.', 'warn');
+        showToast('Could not parse DIM payload. Try pasting DIM Loadout JSON or a sheet row.', 'warn');
       } finally {
         if (btn) {
           btn.disabled = false;
