@@ -3352,164 +3352,338 @@ function populateBuildForm(data, isBlankNew = false) {
       if (modalEl) modalEl.classList.add('hidden');
     }
 
-    function processDimImport() {
+const D2_MANIFEST_CACHE_KEY = 'd2_bungie_manifest_items_v1';
+
+    async function loadD2ManifestItems() {
+      if (window.__d2ManifestMemory && Object.keys(window.__d2ManifestMemory).length > 500) {
+        return window.__d2ManifestMemory;
+      }
+      try {
+        const cachedRaw = localStorage.getItem(D2_MANIFEST_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.items && Object.keys(cached.items).length > 500) {
+            window.__d2ManifestMemory = cached.items;
+            return cached.items;
+          }
+        }
+      } catch (_) {}
+
+      const manifestRes = await fetch('https://www.bungie.net/Platform/Destiny2/Manifest/');
+      const manifestJson = await manifestRes.json();
+      const defPath = manifestJson?.Response?.jsonWorldComponentContentPaths?.en?.DestinyInventoryItemDefinition;
+      if (!defPath) throw new Error('Manifest DestinyInventoryItemDefinition path missing.');
+
+      const itemsRes = await fetch(`https://www.bungie.net${defPath}`);
+      const rawDefs = await itemsRes.json();
+
+      const compact = {};
+      for (const [hash, def] of Object.entries(rawDefs)) {
+        if (!def?.displayProperties?.name) continue;
+        compact[hash] = {
+          name: def.displayProperties.name,
+          tier: def.inventory?.tierTypeName || '',
+          bucket: def.inventory?.bucketTypeHash || 0,
+          damageType: def.defaultDamageType || 0,
+          plugCat: def.plug?.plugCategoryIdentifier || '',
+          typeDisplay: def.itemTypeDisplayName || ''
+        };
+      }
+
+      window.__d2ManifestMemory = compact;
+      try {
+        localStorage.setItem(D2_MANIFEST_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: compact }));
+      } catch (_) {}
+      return compact;
+    }
+
+    function mapDimDamageType(code) {
+      const map = { 1: 'Kinetic', 2: 'Arc', 3: 'Solar', 4: 'Void', 6: 'Stasis', 7: 'Strand' };
+      return map[code] || 'Kinetic';
+    }
+
+    async function tryFetchDimSharePayload(dimUrl) {
+      const match = dimUrl.match(/dim\.gg\/([a-z0-9]+)/i);
+      if (!match) return null;
+      const shareId = match[1];
+      const endpoints = [
+        `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`,
+        `https://api.destinyitemmanager.com/loadouts/${encodeURIComponent(shareId)}`
+      ];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep, { headers: { Accept: 'application/json' } });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const candidate = json?.loadout || json?.share?.loadout || json;
+          if (candidate && (Array.isArray(candidate.items) || candidate.name)) {
+            return candidate;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function processDimImport() {
       const overrideName = (safeEl('dimImportName')?.value || '').trim();
       const chosenPlayer = normalizePlayerOption(safeEl('dimImportPlayer')?.value || 'Ty');
       const rawPayload = (safeEl('dimImportPayload')?.value || '').trim();
+
       if (!rawPayload && !overrideName) {
-        showToast('Paste a DIM URL, JSON, or spreadsheet row first.', 'warn');
+        showToast('Paste a DIM URL, DIM Loadout JSON, or spreadsheet row first.', 'warn');
         return;
       }
 
-      let parsed = null;
-      if (rawPayload.startsWith('{')) {
-        try {
-          parsed = JSON.parse(rawPayload);
-        } catch (_) {
-          parsed = null;
-        }
+      const btn = document.querySelector('#dimImportModal button[onclick="processDimImport()"]');
+      const prevLabel = btn ? btn.textContent : 'Parse & Add Build';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Decoding DIM Loadout...';
       }
 
-      const delimParts = rawPayload.includes('\t')
-        ? rawPayload.split('\t').map(s => s.trim())
-        : rawPayload.includes('|')
-          ? rawPayload.split('|').map(s => s.trim())
-          : [];
+      try {
+        let loadoutObj = null;
 
-      const effectivePlayer = normalizePlayerOption(parsed?.player || chosenPlayer);
-      const textBlob = `${overrideName} ${rawPayload}`;
-      let detectedSubclass = 'Solar';
-      if (/prismatic/i.test(textBlob)) detectedSubclass = 'Prismatic';
-      else if (/stasis|glacial|bleak|silence/i.test(textBlob)) detectedSubclass = 'Stasis';
-      else if (/strand|swarmers|needlestorm|banner|silkstrike|weavewalk/i.test(textBlob)) detectedSubclass = 'Strand';
-      else if (/void|nova|briarbinds|gyrfalcon|deadfall|twilight/i.test(textBlob)) detectedSubclass = 'Void';
-      else if (/arc|geomag|chaos|liar|thundercrash|gathering/i.test(textBlob)) detectedSubclass = 'Arc';
-
-      const pool = getSubclassPool(effectivePlayer, detectedSubclass);
-      const matchedSuper = (pool.supers || []).find(s => new RegExp(s.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
-        || (pool.supers && pool.supers[0])
-        || 'Well of Radiance';
-      const matchedClassAbility = (pool.classAbilities || []).find(a => new RegExp(a.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
-        || (pool.classAbilities && pool.classAbilities[0])
-        || 'Phoenix Dive';
-      const matchedMovement = (pool.movements || []).find(m => new RegExp(m.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
-        || (pool.movements && pool.movements[0])
-        || 'Burst Glide';
-      const matchedMelee = (pool.melees || []).find(m => new RegExp(m.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
-        || (pool.melees && pool.melees[0])
-        || 'Incinerator Snap';
-      const matchedGrenade = (pool.grenades || []).find(g => new RegExp(g.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
-        || (pool.grenades && pool.grenades[0])
-        || 'Healing Grenade';
-
-      const matchedAspects = (pool.aspects || []).filter(asp =>
-        new RegExp(asp.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)
-      );
-      const detectedAspects = Array.isArray(parsed?.aspects) && parsed.aspects.length
-        ? parsed.aspects
-        : (matchedAspects.length ? matchedAspects : (pool.aspects || []).slice(0, 2));
-
-      const matchedFragments = (pool.fragments || []).filter(frag =>
-        new RegExp(frag.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)
-      );
-      const detectedFragments = Array.isArray(parsed?.fragments) && parsed.fragments.length
-        ? parsed.fragments.slice(0, MAX_FRAGMENTS_ALLOWED)
-        : (matchedFragments.length ? matchedFragments.slice(0, MAX_FRAGMENTS_ALLOWED) : (pool.fragments || []).slice(0, 4));
-
-      const exoticsKnown = [
-        'Lunafaction Boots', 'Sunbracers', 'Rain of Fire', 'Speaker\u2019s Sight',
-        'Getaway Artist', 'Cenotaph Mask', 'Briarbinds', 'Geomag Stabilizers',
-        'Swarmers', 'Osmiomancy Gloves', 'Solipsism', 'Celestial Nighthawk',
-        'Liar\u2019s Handshake', 'Gyrfalcon\u2019s Hauberk', 'Synthoceps', 'Pyrogale Gauntlets',
-        'Cuirass of the Falling Star'
-      ];
-      const matchedExotic = exoticsKnown.find(ex => new RegExp(ex.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)) || 'Lunafaction Boots';
-
-      const setsKnown = ['VoG Raid Set', 'Descending Echo', 'CODA Armor', 'Seventh Seraph Armor', 'Crystocrene'];
-      const matchedSetName = setsKnown.find(s => new RegExp(s, 'i').test(textBlob)) || 'VoG Raid Set';
-      const detectedSetPieces = /split|2\s*piece|2pc|2-piece/i.test(textBlob) ? 'Split 2 Piece' : 'Complete 4 Piece';
-
-      const heavyMatches = [
-        { name: 'Truth', element: 'Void', exotic: true },
-        { name: 'One Thousand Voices', element: 'Solar', exotic: true },
-        { name: 'Sleeper Simulant', element: 'Solar', exotic: true },
-        { name: 'Whisper of the Worm', element: 'Solar', exotic: true },
-        { name: 'Tractor Cannon', element: 'Void', exotic: true },
-        { name: 'The Lament', element: 'Solar', exotic: true },
-        { name: 'Edge Transit', element: 'Void', exotic: false },
-        { name: 'Apex Predator', element: 'Solar', exotic: false }
-      ];
-      const matchedHeavy = heavyMatches.find(h => new RegExp(h.name, 'i').test(textBlob)) || { name: 'Truth', element: 'Void', exotic: true };
-
-      const dmgMatch = rawPayload.match(/\b(\d{5,7})\b/);
-      const parsedDamage = dmgMatch ? parseInt(dmgMatch[1], 10) : 142000;
-
-      const slugName = rawPayload
-        .replace(/^https?:\/\/(app\.)?dim\.gg\//i, '')
-        .split(/[?#]/)[0]
-        .replace(/[-_]+/g, ' ')
-        .trim();
-
-      const newBuild = normalizeBuildRecord({
-        ...(parsed || {}),
-        id: `${effectivePlayer.toLowerCase()}-${Date.now()}`,
-        player: effectivePlayer,
-        name: overrideName || parsed?.name || (delimParts[0] && !delimParts[0].startsWith('http') ? delimParts[0] : (slugName || `${detectedSubclass} DIM Loadout`)),
-        purpose: normalizePurposeOption(delimParts[1] || parsed?.purpose || textBlob),
-        subclass: parsed?.subclass || detectedSubclass,
-        super: parsed?.super || matchedSuper,
-        abilities: {
-          classAbility: parsed?.abilities?.classAbility || matchedClassAbility,
-          movement: parsed?.abilities?.movement || matchedMovement,
-          melee: parsed?.abilities?.melee || matchedMelee,
-          grenade: parsed?.abilities?.grenade || matchedGrenade
-        },
-        aspects: detectedAspects,
-        fragments: detectedFragments,
-        exoticArmor: parsed?.exoticArmor || matchedExotic,
-        armorSetName: parsed?.armorSetName || matchedSetName,
-        armorSetPieces: parsed?.armorSetPieces || detectedSetPieces,
-        weapons: {
-          primary: {
-            name: parsed?.weapons?.primary?.name || 'Mountaintop',
-            element: parsed?.weapons?.primary?.element || 'Kinetic',
-            exotic: Boolean(parsed?.weapons?.primary?.exotic),
-            perks: parsed?.weapons?.primary?.perks || 'Auto-Loading Holster / Recombination'
-          },
-          secondary: {
-            name: parsed?.weapons?.secondary?.name || 'Still Hunt',
-            element: parsed?.weapons?.secondary?.element || 'Solar',
-            exotic: parsed?.weapons?.secondary?.exotic !== undefined ? Boolean(parsed.weapons.secondary.exotic) : /still hunt/i.test(textBlob),
-            perks: parsed?.weapons?.secondary?.perks || 'Vorpal Weapon'
-          },
-          heavy: {
-            name: parsed?.weapons?.heavy?.name || matchedHeavy.name,
-            element: parsed?.weapons?.heavy?.element || matchedHeavy.element,
-            exotic: parsed?.weapons?.heavy?.exotic !== undefined ? Boolean(parsed.weapons.heavy.exotic) : matchedHeavy.exotic,
-            perks: parsed?.weapons?.heavy?.perks || 'Tripod / Bait and Switch'
+        if (/^https?:\/\/(app\.)?dim\.gg\//i.test(rawPayload)) {
+          loadoutObj = await tryFetchDimSharePayload(rawPayload);
+        } else if (rawPayload.startsWith('{')) {
+          try {
+            const parsedJson = JSON.parse(rawPayload);
+            loadoutObj = parsedJson?.loadout || parsedJson?.share?.loadout || parsedJson;
+          } catch (_) {
+            loadoutObj = null;
           }
-        },
-        armorMods: parsed?.armorMods || {
-          helmet: 'Harmonic Siphon, Ashes to Assets',
-          arms: 'Firepower, Momentum Transfer',
-          chest: `${matchedHeavy.element} Reserves, Concussive Dampener`,
-          legs: `3x ${matchedHeavy.element} Weapon Surge`,
-          classItem: 'Time Dilation, Bomber'
-        },
-        stats: parsed?.stats || { Weapons: 166, Health: 60, Class: 72, Grenade: 82, Super: 100, Melee: 68 },
-        artifact: parsed?.artifact || 'Solar Fulmination, Flint Striker, Expanding Abyss',
-        dimUrl: /^https?:\/\//i.test(rawPayload) ? rawPayload : (parsed?.dimUrl || 'https://app.destinyitemmanager.com/'),
-        dpsTests: [
-          { preset: 'Well Timer', seconds: 30, totalDamage: parsed?.dpsTests?.[0]?.totalDamage || parsedDamage, buffs: parsed?.dpsTests?.[0]?.buffs || 'Auto-parsed from DIM / Sheet input' },
-          { preset: 'Short Phase', seconds: 20, totalDamage: parsed?.dpsTests?.[1]?.totalDamage || Math.round(parsedDamage * 0.67), buffs: parsed?.dpsTests?.[1]?.buffs || 'Short phase estimate' }
-        ]
-      });
+        }
 
-      appState.builds.unshift(newBuild);
-      saveState();
-      closeDimImportModal();
-      navigateTo('builds');
-      showToast(`Imported "${newBuild.name}" for ${newBuild.player} (${newBuild.guardianClass})!`, 'gold');
+        // Decode Bungie hashes if a DIM loadout object with items is available
+        if (loadoutObj && Array.isArray(loadoutObj.items)) {
+          const manifest = await loadD2ManifestItems();
+          const classToPlayer = { 0: 'Karson', 1: 'Konner', 2: 'Ty' };
+          const effectivePlayer =
+            loadoutObj.classType !== undefined && classToPlayer[loadoutObj.classType]
+              ? classToPlayer[loadoutObj.classType]
+              : chosenPlayer;
+
+          let subclass = 'Solar';
+          let superAbility = '';
+          let classAbility = '';
+          let movement = '';
+          let melee = '';
+          let grenade = '';
+          const aspects = [];
+          const fragments = [];
+
+          const weapons = {
+            primary: { name: '', element: 'Kinetic', exotic: false, perks: '' },
+            secondary: { name: '', element: 'Solar', exotic: false, perks: '' },
+            heavy: { name: '', element: 'Void', exotic: false, perks: '' }
+          };
+
+          let exoticArmor = '';
+          const setCounts = {};
+          const mods = {
+            helmet: [],
+            arms: [],
+            chest: [],
+            legs: [],
+            classItem: []
+          };
+
+          const bucketToModKey = {
+            3448274439: 'helmet',
+            3551918588: 'arms',
+            14239492: 'chest',
+            20886954: 'legs',
+            1585787867: 'classItem'
+          };
+
+          for (const item of loadoutObj.items) {
+            const def = manifest[String(item.hash)];
+            if (!def) continue;
+
+            if (def.bucket === 1498876634 || def.bucket === 2465295065 || def.bucket === 953998645) {
+              const slot = def.bucket === 1498876634 ? 'primary' : def.bucket === 2465295065 ? 'secondary' : 'heavy';
+              const perks = Object.values(item.socketOverrides || {})
+                .map(h => manifest[String(h)]?.name)
+                .filter(Boolean);
+              weapons[slot] = {
+                name: def.name,
+                element: mapDimDamageType(def.damageType),
+                exotic: def.tier === 'Exotic',
+                perks: perks.join(' / ')
+              };
+            }
+
+            const modKey = bucketToModKey[def.bucket];
+            if (modKey) {
+              if (def.tier === 'Exotic') {
+                exoticArmor = def.name;
+              } else if (def.typeDisplay) {
+                setCounts[def.typeDisplay] = (setCounts[def.typeDisplay] || 0) + 1;
+              }
+
+              for (const plugHash of Object.values(item.socketOverrides || {})) {
+                const plugDef = manifest[String(plugHash)];
+                if (plugDef && plugDef.name && !/default|empty|shader|ornament|upgrade|tier/i.test(plugDef.name)) {
+                  mods[modKey].push(plugDef.name);
+                }
+              }
+            }
+
+            if (def.bucket === 3284755031) {
+              if (/prismatic/i.test(def.name)) subclass = 'Prismatic';
+              else if (/solar|dawnblade|sunbreaker|gunslinger/i.test(def.name)) subclass = 'Solar';
+              else if (/arc|stormcaller|striker|arcstrider/i.test(def.name)) subclass = 'Arc';
+              else if (/void|voidwalker|sentinel|nightstalker/i.test(def.name)) subclass = 'Void';
+              else if (/stasis|shadebinder|behemoth|revenant/i.test(def.name)) subclass = 'Stasis';
+              else if (/strand|broodweaver|berserker|threadrunner/i.test(def.name)) subclass = 'Strand';
+
+              for (const plugHash of Object.values(item.socketOverrides || {})) {
+                const plug = manifest[String(plugHash)];
+                if (!plug || !plug.name) continue;
+                const cat = plug.plugCat.toLowerCase();
+                if (cat.includes('super')) superAbility = plug.name;
+                else if (cat.includes('class_abilities')) classAbility = plug.name;
+                else if (cat.includes('movement')) movement = plug.name;
+                else if (cat.includes('melee')) melee = plug.name;
+                else if (cat.includes('grenade')) grenade = plug.name;
+                else if (cat.includes('aspect')) aspects.push(plug.name);
+                else if (cat.includes('fragment') || cat.includes('trinket')) fragments.push(plug.name);
+              }
+            }
+          }
+
+          const rankedSets = Object.entries(setCounts).sort((a, b) => b[1] - a[1]);
+          let armorSetName = '';
+          let armorSetPieces = 'Complete 4 Piece';
+          if (rankedSets.length >= 2 && rankedSets[0][1] >= 2 && rankedSets[1][1] >= 2) {
+            armorSetName = `${rankedSets[0][0]} / ${rankedSets[1][0]}`;
+            armorSetPieces = 'Split 2 Piece';
+          } else if (rankedSets.length >= 1) {
+            armorSetName = rankedSets[0][0];
+            armorSetPieces = 'Complete 4 Piece';
+          }
+
+          const slugFallback = rawPayload
+            .replace(/^https?:\/\/(app\.)?dim\.gg\//i, '')
+            .split(/[?#]/)[0]
+            .replace(/[-_]+/g, ' ')
+            .trim();
+
+          const newBuild = normalizeBuildRecord({
+            id: `${effectivePlayer.toLowerCase()}-${Date.now()}`,
+            player: effectivePlayer,
+            name: overrideName || loadoutObj.name || slugFallback || `${subclass} DIM Loadout`,
+            purpose: normalizePurposeOption(loadoutObj.notes || loadoutObj.name || 'Boss DPS - Close'),
+            subclass,
+            super: superAbility,
+            abilities: { classAbility, movement, melee, grenade },
+            aspects,
+            fragments: fragments.slice(0, MAX_FRAGMENTS_ALLOWED),
+            exoticArmor,
+            armorSetName,
+            armorSetPieces,
+            weapons,
+            armorMods: {
+              helmet: mods.helmet.join(', '),
+              arms: mods.arms.join(', '),
+              chest: mods.chest.join(', '),
+              legs: mods.legs.join(', '),
+              classItem: mods.classItem.join(', ')
+            },
+            dimUrl: /^https?:\/\//i.test(rawPayload) ? rawPayload : 'https://app.destinyitemmanager.com/',
+            dpsTests: [
+              { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
+              { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' }
+            ]
+          });
+
+          appState.builds.unshift(newBuild);
+          saveState();
+          closeDimImportModal();
+          navigateTo('builds');
+          showToast(`Imported "${newBuild.name}" for ${newBuild.player}!`, 'gold');
+          return;
+        }
+
+        // Tab- or pipe-delimited row fallback (such as pasting a row from your spreadsheet)
+        const cols = rawPayload.includes('\t')
+          ? rawPayload.split('\t').map(s => s.trim())
+          : rawPayload.includes('|')
+            ? rawPayload.split('|').map(s => s.trim())
+            : [];
+
+        if (cols.length >= 4) {
+          const delimBuild = normalizeBuildRecord({
+            id: `${chosenPlayer.toLowerCase()}-${Date.now()}`,
+            player: chosenPlayer,
+            dimUrl: /^https?:\/\//i.test(cols[0]) ? cols[0] : 'https://app.destinyitemmanager.com/',
+            name: overrideName || (cols[0].startsWith('http') ? cols[1] : cols[0]) || 'Imported Build',
+            purpose: normalizePurposeOption(cols[2] || rawPayload),
+            subclass: cols[3] || 'Solar',
+            super: cols[4] || '',
+            exoticArmor: cols[5] || '',
+            armorSetName: cols[6] || '',
+            armorSetPieces: normalizeArmorSetPieces(cols[7] || rawPayload)
+          });
+
+          appState.builds.unshift(delimBuild);
+          saveState();
+          closeDimImportModal();
+          navigateTo('builds');
+          showToast(`Imported "${delimBuild.name}" for ${delimBuild.player}!`, 'gold');
+          return;
+        }
+
+        // Direct dim.gg URL fallback when DIM's share API blocks cross-origin requests in the browser
+        if (/^https?:\/\/(app\.)?dim\.gg\//i.test(rawPayload)) {
+          const slugTitle = rawPayload
+            .replace(/^https?:\/\/(app\.)?dim\.gg\/[a-z0-9]+\/?/i, '')
+            .split(/[?#]/)[0]
+            .replace(/[-_]+/g, ' ')
+            .trim();
+
+          let fallbackSubclass = 'Solar';
+          if (/prismatic/i.test(rawPayload)) fallbackSubclass = 'Prismatic';
+          else if (/stasis/i.test(rawPayload)) fallbackSubclass = 'Stasis';
+          else if (/strand/i.test(rawPayload)) fallbackSubclass = 'Strand';
+          else if (/void/i.test(rawPayload)) fallbackSubclass = 'Void';
+          else if (/arc/i.test(rawPayload)) fallbackSubclass = 'Arc';
+
+          const urlBuild = normalizeBuildRecord({
+            id: `${chosenPlayer.toLowerCase()}-${Date.now()}`,
+            player: chosenPlayer,
+            name: overrideName || slugTitle || `${fallbackSubclass} DIM Loadout`,
+            purpose: normalizePurposeOption(rawPayload),
+            subclass: fallbackSubclass,
+            dimUrl: rawPayload,
+            dpsTests: [
+              { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
+              { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' }
+            ]
+          });
+
+          appState.builds.unshift(urlBuild);
+          saveState();
+          closeDimImportModal();
+          navigateTo('builds');
+          showToast(
+            `Saved "${urlBuild.name}" with DIM link (DIM blocked direct item fetch in browser—paste DIM Loadout JSON for full item/mod auto-fill).`,
+            'info'
+          );
+          return;
+        }
+
+        showToast('Paste a DIM URL, DIM Loadout JSON, or tab/pipe-separated sheet row.', 'warn');
+      } catch (err) {
+        console.error('DIM import error:', err);
+        showToast('Could not parse DIM payload. Paste DIM Loadout JSON or a sheet row.', 'warn');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevLabel;
+        }
+      }
     }
 
     // =========================================================================
