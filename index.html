@@ -1298,27 +1298,27 @@
           ? src.fragments.map(f => String(f).trim()).filter(Boolean).slice(0, MAX_FRAGMENTS_ALLOWED)
           : (pool.fragments || []).slice(0, 4),
         artifact: String(src.artifact || '').trim(),
-        weapons: {
+weapons: {
           primary: {
-            name: String(src.weapons?.primary?.name || 'Mountaintop').trim(),
+            name: String(src.weapons?.primary?.name || '').trim(),
             element: src.weapons?.primary?.element || 'Kinetic',
             exotic: Boolean(src.weapons?.primary?.exotic),
-            perks: String(src.weapons?.primary?.perks || 'Auto-Loading Holster / Recombination').trim()
+            perks: String(src.weapons?.primary?.perks || '').trim()
           },
           secondary: {
-            name: String(src.weapons?.secondary?.name || 'First In, Last Out').trim(),
+            name: String(src.weapons?.secondary?.name || '').trim(),
             element: src.weapons?.secondary?.element || 'Arc',
             exotic: Boolean(src.weapons?.secondary?.exotic),
-            perks: String(src.weapons?.secondary?.perks || 'Vorpal Weapon').trim()
+            perks: String(src.weapons?.secondary?.perks || '').trim()
           },
           heavy: {
-            name: String(src.weapons?.heavy?.name || 'Truth').trim(),
+            name: String(src.weapons?.heavy?.name || '').trim(),
             element: src.weapons?.heavy?.element || 'Void',
-            exotic: src.weapons?.heavy?.exotic !== undefined ? Boolean(src.weapons.heavy.exotic) : true,
-            perks: String(src.weapons?.heavy?.perks || 'Prototype Trueseeker / Tripod').trim()
+            exotic: Boolean(src.weapons?.heavy?.exotic),
+            perks: String(src.weapons?.heavy?.perks || '').trim()
           }
         },
-        exoticArmor: String(src.exoticArmor || 'Lunafaction Boots').trim(),
+        exoticArmor: String(src.exoticArmor || '').trim(),
         armorSetName,
         armorSetPieces,
         stats: {
@@ -3402,24 +3402,37 @@ const D2_MANIFEST_CACHE_KEY = 'd2_bungie_manifest_items_v1';
       return map[code] || 'Kinetic';
     }
 
-    async function tryFetchDimSharePayload(dimUrl) {
+async function tryFetchDimSharePayload(dimUrl) {
       const match = dimUrl.match(/dim\.gg\/([a-z0-9]+)/i);
       if (!match) return null;
       const shareId = match[1];
-      const endpoints = [
-        `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`,
-        `https://api.destinyitemmanager.com/loadouts/${encodeURIComponent(shareId)}`
+
+      // DIM's public share API endpoints
+      const dimTargets = [
+        `https://api.destinyitemmanager.com/loadouts/${encodeURIComponent(shareId)}`,
+        `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`
       ];
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep, { headers: { Accept: 'application/json' } });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const candidate = json?.loadout || json?.share?.loadout || json;
-          if (candidate && (Array.isArray(candidate.items) || candidate.name)) {
-            return candidate;
-          }
-        } catch (_) {}
+
+      // Browser CORS relays (mirrors server-side UrlFetchApp from Google Sheets)
+      const proxyWrappers = [
+        url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+        url => url
+      ];
+
+      for (const target of dimTargets) {
+        for (const wrap of proxyWrappers) {
+          try {
+            const res = await fetch(wrap(target));
+            if (!res.ok) continue;
+            const json = await res.json();
+            const candidate = json?.loadout || json?.share?.loadout || json;
+            if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
+              return candidate;
+            }
+          } catch (_) {}
+        }
       }
       return null;
     }
