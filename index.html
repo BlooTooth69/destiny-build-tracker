@@ -368,8 +368,17 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Purpose / Role</label>
-            <input id="editPurpose" type="text" placeholder="Close-Range Boss DPS / Well Support"
-              class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white" />
+            <select id="editPurpose"
+              class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Boss DPS - Close">Boss DPS - Close</option>
+              <option value="Boss DPS - Far">Boss DPS - Far</option>
+              <option value="Boss DPS - Damage Swap">Boss DPS - Damage Swap</option>
+              <option value="Add Clear">Add Clear</option>
+              <option value="Solo - Add Clear">Solo - Add Clear</option>
+              <option value="Solo - Boss DPS">Solo - Boss DPS</option>
+              <option value="Grandmaster/Ultimate">Grandmaster/Ultimate</option>
+              <option value="PvP/Crucible">PvP/Crucible</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Exotic Armor</label>
@@ -481,33 +490,39 @@
         </div>
 
         <!-- Piece-Specific Armor Mods (Helmet, Arms, Chest, Legs, Class Item) -->
-        <div class="space-y-3 bg-d2-card/50 border border-d2-border rounded-xl p-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Piece-Specific Armor Mods</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="space-y-4 bg-d2-card/50 border border-d2-border rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Helmet</label>
-              <input id="modHelmet" type="text" placeholder="Harmonic Siphon, Ashes to Assets"
-                class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Piece-Specific Armor Mods</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Spacious editor per piece — list multiple mods on separate lines or separated by commas.</p>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Arms</label>
-              <input id="modArms" type="text" placeholder="Heavy Handed, Firepower"
-                class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-d2-panel border border-d2-border text-slate-300">5 Armor Slots</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-3.5 space-y-2">
+              <label for="modHelmet" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🪖 Helmet</label>
+              <textarea id="modHelmet" rows="2" placeholder="Harmonic Siphon&#10;Ashes to Assets"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[62px] outline-none"></textarea>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Chest</label>
-              <input id="modChest" type="text" placeholder="Solar Reserves, Concussive Dampener"
-                class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-3.5 space-y-2">
+              <label for="modArms" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🥊 Arms</label>
+              <textarea id="modArms" rows="2" placeholder="Heavy Handed&#10;Bolstering Detonation"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[62px] outline-none"></textarea>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Legs</label>
-              <input id="modLegs" type="text" placeholder="3x Surge, Innervation"
-                class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-3.5 space-y-2">
+              <label for="modChest" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🦺 Chest</label>
+              <textarea id="modChest" rows="2" placeholder="Void Reserves&#10;Concussive Dampener"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[62px] outline-none"></textarea>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Class Item</label>
-              <input id="modClassItem" type="text" placeholder="Time Dilation, Bomber"
-                class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-3.5 space-y-2">
+              <label for="modLegs" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🦵 Legs</label>
+              <textarea id="modLegs" rows="2" placeholder="3x Void Weapon Surge&#10;Innervation"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[62px] outline-none"></textarea>
+            </div>
+            <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-3.5 space-y-2 md:col-span-2 lg:col-span-2">
+              <label for="modClassItem" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🎗️ Class Item</label>
+              <textarea id="modClassItem" rows="2" placeholder="Time Dilation&#10;Reaper / Bomber"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[62px] outline-none"></textarea>
             </div>
           </div>
         </div>
@@ -634,41 +649,41 @@
     // =========================================================================
     const STORAGE_KEY = 'd2_ty_vanguard_tracker_v4';
 
-    const ARTIFACT_PERK_CATALOG = [
-      'Solar Fulmination',
-      'Flint Striker',
-      'Rays of Precision',
-      'Volatile Marksman',
-      'Unraveling Orbs',
-      'Maligned Harvest',
-      'Gold from Lead',
-      'Flashover',
-      'Particle Reconstruction',
-      'Void Flux',
-      'Queensfoil Censer',
-      'Argent Ordnance',
-      'Tablet of Ruin',
-      'Refresh Threads',
-      'Horde Shuttle',
-      'Elemental Coalescence',
-      'Cauterized Darkness',
-      'Threaded Blast',
-      'Shieldcrush',
-      'Tangled Web',
-      'Void Hegemony',
-      'Expanding Abyss',
-      'Hail the Storm',
-      'Galvanic Armor',
-      'Arc Compounding',
-      'Defibrillating Blast'
+    const PURPOSE_OPTIONS = [
+      'Boss DPS - Close',
+      'Boss DPS - Far',
+      'Boss DPS - Damage Swap',
+      'Add Clear',
+      'Solo - Add Clear',
+      'Solo - Boss DPS',
+      'Grandmaster/Ultimate',
+      'PvP/Crucible'
     ];
+
+    function normalizePurposeOption(rawPurpose) {
+      const cleaned = (rawPurpose || '').trim();
+      if (!cleaned) return 'Boss DPS - Close';
+      const exactMatch = PURPOSE_OPTIONS.find(opt => opt.toLowerCase() === cleaned.toLowerCase());
+      if (exactMatch) return exactMatch;
+
+      // Map legacy/imported phrases cleanly to the exact spreadsheet Purpose dropdown options
+      if (/pvp|crucible|trials|iron banner/i.test(cleaned)) return 'PvP/Crucible';
+      if (/grandmaster|\bgm\b|ultimate/i.test(cleaned)) return 'Grandmaster/Ultimate';
+      if (/solo.*boss|boss.*solo/i.test(cleaned)) return 'Solo - Boss DPS';
+      if (/solo.*add|solo.*clear|add.*solo/i.test(cleaned)) return 'Solo - Add Clear';
+      if (/swap/i.test(cleaned)) return 'Boss DPS - Damage Swap';
+      if (/far|long.?range|crit|sniper|whisper|sleeper/i.test(cleaned)) return 'Boss DPS - Far';
+      if (/add\s*clear|ad\s*clear|crowd|survivability|support|well/i.test(cleaned)) return 'Add Clear';
+      if (/boss|dps|close/i.test(cleaned)) return 'Boss DPS - Close';
+      return 'Boss DPS - Close';
+    }
 
     const DEFAULT_BUILDS = [
       {
         id: 'ty-1',
         player: 'Ty',
         name: 'Song of Flame Melee with Slug',
-        purpose: 'Close-Range Boss DPS',
+        purpose: 'Boss DPS - Close',
         subclass: 'Solar',
         super: 'Song of Flame',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
@@ -700,7 +715,7 @@
         id: 'ty-2',
         player: 'Ty',
         name: 'Well - Truth',
-        purpose: 'Rocket Burst / Well Support',
+        purpose: 'Boss DPS - Far',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
@@ -732,7 +747,7 @@
         id: 'ty-3',
         player: 'Ty',
         name: 'Well - 1k',
-        purpose: 'Solar Heavy Fusion DPS',
+        purpose: 'Boss DPS - Close',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
@@ -764,7 +779,7 @@
         id: 'ty-4',
         player: 'Ty',
         name: 'Prismatic DPS',
-        purpose: 'All-Around Raid Boss DPS',
+        purpose: 'Boss DPS - Damage Swap',
         subclass: 'Prismatic',
         super: 'Needlestorm',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
@@ -796,7 +811,7 @@
         id: 'ty-5',
         player: 'Ty',
         name: 'Well - Sleeper',
-        purpose: 'Precision Crit Boss DPS',
+        purpose: 'Boss DPS - Far',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Healing Grenade' },
@@ -828,7 +843,7 @@
         id: 'ty-6',
         player: 'Ty',
         name: 'Well - Whisper',
-        purpose: 'Long-Range Sustained Crit',
+        purpose: 'Boss DPS - Far',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Celestial Fire', grenade: 'Solar Grenade' },
@@ -860,7 +875,7 @@
         id: 'ty-7',
         player: 'Ty',
         name: 'Prismatic Getaway Buddy',
-        purpose: 'Add Clear / GM Survivability',
+        purpose: 'Grandmaster/Ultimate',
         subclass: 'Prismatic',
         super: 'Nova Bomb: Cataclysm',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Storm Grenade' },
@@ -892,7 +907,7 @@
         id: 'ty-8',
         player: 'Ty',
         name: 'Cenotaph Div Well',
-        purpose: 'Team Support & Heavy Ammo Gen',
+        purpose: 'Add Clear',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
@@ -924,7 +939,7 @@
         id: 'ty-9',
         player: 'Ty',
         name: 'Sunbracers Add Clear Swap',
-        purpose: 'Encounter Add Clear / Solar',
+        purpose: 'Add Clear',
         subclass: 'Solar',
         super: 'Well of Radiance',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Solar Grenade' },
@@ -956,7 +971,7 @@
         id: 'ty-10',
         player: 'Ty',
         name: 'Void Briarbinds Contraverse',
-        purpose: 'Void Weaken & Add Control',
+        purpose: 'Solo - Add Clear',
         subclass: 'Void',
         super: 'Nova Bomb: Vortex',
         abilities: { classAbility: 'Empowering Rift', movement: 'Burst Glide', melee: 'Pocket Singularity', grenade: 'Vortex Grenade' },
@@ -988,7 +1003,7 @@
         id: 'ty-11',
         player: 'Ty',
         name: 'Arc Geomag Chaos Reach',
-        purpose: 'Arc Add Clear & Mid-Boss Melt',
+        purpose: 'Solo - Boss DPS',
         subclass: 'Arc',
         super: 'Chaos Reach',
         abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Chain Lightning', grenade: 'Pulse Grenade' },
@@ -1020,7 +1035,7 @@
         id: 'ty-12',
         player: 'Ty',
         name: 'Strand Swarmers Threadling',
-        purpose: 'Strand Unravel & Ad Clear',
+        purpose: 'Add Clear',
         subclass: 'Strand',
         super: 'Needlestorm',
         abilities: { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Arcane Needle', grenade: 'Threadling Grenade' },
@@ -1052,7 +1067,7 @@
         id: 'ty-13',
         player: 'Ty',
         name: 'Stasis Osmiomancy Bleak Watcher',
-        purpose: 'GM Crowd Control & Freeze',
+        purpose: 'Grandmaster/Ultimate',
         subclass: 'Stasis',
         super: 'Winter’s Wrath',
         abilities: { classAbility: 'Healing Rift', movement: 'Burst Glide', melee: 'Penumbral Blast', grenade: 'Coldsnap Grenade' },
@@ -1132,7 +1147,7 @@
         id: raw.id || `ty-${Date.now()}`,
         player: 'Ty',
         name: raw.name || 'Untitled Build',
-        purpose: raw.purpose || 'Raid DPS',
+        purpose: normalizePurposeOption(raw.purpose),
         subclass: raw.subclass || 'Solar',
         super: raw.super || 'Well of Radiance',
         abilities: raw.abilities || { classAbility: 'Phoenix Dive', movement: 'Burst Glide', melee: 'Incinerator Snap', grenade: 'Healing Grenade' },
@@ -1299,13 +1314,71 @@
     function getArmorModsSummary(armorMods) {
       if (!armorMods) return [];
       const pieces = [
-        ['Helmet', armorMods.helmet],
-        ['Arms', armorMods.arms],
-        ['Chest', armorMods.chest],
-        ['Legs', armorMods.legs],
-        ['Class Item', armorMods.classItem]
+        ['Helmet', '🪖', armorMods.helmet],
+        ['Arms', '🥊', armorMods.arms],
+        ['Chest', '🦺', armorMods.chest],
+        ['Legs', '🦵', armorMods.legs],
+        ['Class Item', '🎗️', armorMods.classItem]
       ];
-      return pieces.filter(([, val]) => val && val.trim());
+      return pieces
+        .filter(([, , val]) => val && val.trim())
+        .map(([piece, icon, val]) => {
+          const items = val
+            .split(/\n|,/)
+            .map(m => m.trim())
+            .filter(Boolean);
+          return { piece, icon, raw: val.trim(), items };
+        });
+    }
+
+    function splitArmorModItems(rawValue) {
+      if (!rawValue || !rawValue.trim()) return [];
+      return rawValue
+        .split(/\n|,/)
+        .map(m => m.trim())
+        .filter(Boolean);
+    }
+
+    function syncPurposeSelectWithValue(purposeValue) {
+      const selectEl = document.getElementById('editPurpose');
+      const customEl = document.getElementById('editPurposeCustom');
+      if (!selectEl || !customEl) return;
+
+      const clean = (purposeValue || '').trim() || 'Close-Range Boss DPS';
+      const hasOption = Array.from(selectEl.options).some(opt => opt.value === clean && opt.value !== '__custom__');
+
+      if (hasOption) {
+        selectEl.value = clean;
+        customEl.value = '';
+        customEl.classList.add('hidden');
+      } else {
+        selectEl.value = '__custom__';
+        customEl.value = clean;
+        customEl.classList.remove('hidden');
+      }
+    }
+
+    function handlePurposeSelectChange() {
+      const selectEl = document.getElementById('editPurpose');
+      const customEl = document.getElementById('editPurposeCustom');
+      if (!selectEl || !customEl) return;
+
+      if (selectEl.value === '__custom__') {
+        customEl.classList.remove('hidden');
+        customEl.focus();
+      } else {
+        customEl.classList.add('hidden');
+      }
+    }
+
+    function getResolvedPurposeValue() {
+      const selectEl = document.getElementById('editPurpose');
+      const customEl = document.getElementById('editPurposeCustom');
+      if (!selectEl) return 'Close-Range Boss DPS';
+      if (selectEl.value === '__custom__') {
+        return (customEl && customEl.value.trim()) || 'Custom Purpose';
+      }
+      return selectEl.value;
     }
 
     function updateDrawerCounters() {
@@ -1810,13 +1883,26 @@
 
             <!-- Exotic Armor, Piece Mods & Dual DPS -->
             <div class="space-y-3">
-              <div class="exotic-card rounded-xl p-4">
-                <div class="text-[10px] font-bold uppercase tracking-widest text-d2-exotic">Equipped Exotic Armor</div>
-                <div class="font-d2 text-xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
-                <div class="mt-2.5 space-y-1 text-[11px] text-slate-300">
-                  ${modRows.length ? modRows.map(([piece, modText]) => `
-                    <div><span class="text-amber-300/90 font-semibold">${piece}:</span> ${modText}</div>
-                  `).join('') : '<div class="text-slate-400">No piece-specific mods entered yet.</div>'}
+              <div class="exotic-card rounded-xl p-4 space-y-3">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-d2-exotic">Equipped Exotic Armor</div>
+                  <div class="font-d2 text-xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
+                </div>
+                <div class="pt-2 border-t border-amber-400/20 space-y-2">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">Equipped Armor Mods</div>
+                  ${modRows.length ? modRows.map(row => `
+                    <div class="p-2.5 rounded-lg bg-black/35 border border-amber-400/15 space-y-1.5">
+                      <div class="text-[11px] font-bold text-amber-200 flex items-center gap-1.5">
+                        <span>${row.icon}</span>
+                        <span>${row.piece}</span>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${row.items.map(modName => `
+                          <span class="px-2 py-0.5 rounded-md bg-d2-panel/90 border border-d2-border text-[11px] text-slate-100">${modName}</span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `).join('') : '<div class="text-xs text-slate-400">No piece-specific mods entered yet.</div>'}
                 </div>
               </div>
 
@@ -1883,27 +1969,55 @@
           </div>
         `;
       } else if (inspectActiveTab === 'armor') {
+        const armorSlotList = [
+          ['Helmet', '🪖', build.armorMods?.helmet],
+          ['Arms', '🥊', build.armorMods?.arms],
+          ['Chest', '🦺', build.armorMods?.chest],
+          ['Legs', '🦵', build.armorMods?.legs],
+          ['Class Item', '🎗️', build.armorMods?.classItem]
+        ];
         body.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-slide">
-            <div class="exotic-card rounded-xl p-5 space-y-2">
-              <div class="text-xs font-bold uppercase text-d2-exotic">Exotic Armor Piece</div>
-              <div class="font-d2 text-2xl font-bold text-white">${build.exoticArmor}</div>
-              <div class="text-xs text-slate-300">Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span></div>
+          <div class="space-y-5 animate-fade-slide">
+            <div class="exotic-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-d2-exotic">Exotic Armor Piece</div>
+                <div class="font-d2 text-2xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
+              </div>
+              <div class="text-xs text-slate-300 bg-black/30 px-3.5 py-2 rounded-xl border border-amber-400/25">
+                Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span>
+              </div>
             </div>
-            <div class="bg-d2-panel border border-d2-border rounded-xl p-5 space-y-2.5">
-              <div class="text-xs font-bold uppercase text-sky-300">Piece-Specific Armor Mods</div>
-              ${[
-                ['Helmet', build.armorMods?.helmet],
-                ['Arms', build.armorMods?.arms],
-                ['Chest', build.armorMods?.chest],
-                ['Legs', build.armorMods?.legs],
-                ['Class Item', build.armorMods?.classItem]
-              ].map(([piece, val]) => `
-                <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-d2-card border border-d2-border text-xs">
-                  <span class="font-bold text-slate-300 shrink-0">${piece}</span>
-                  <span class="text-slate-200 text-right">${val || '—'}</span>
-                </div>
-              `).join('')}
+
+            <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Piece-Specific Armor Mods Breakdown</div>
+                <span class="text-[11px] text-slate-400">Helmet • Arms • Chest • Legs • Class Item</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${armorSlotList.map(([piece, icon, val]) => {
+                  const mods = splitArmorModItems(val);
+                  return `
+                    <div class="p-4 rounded-xl bg-d2-card border border-d2-border flex flex-col justify-between gap-3 ${piece === 'Class Item' ? 'md:col-span-2 lg:col-span-2' : ''}">
+                      <div class="flex items-center justify-between gap-2 pb-2 border-b border-d2-border/70">
+                        <span class="font-d2 text-lg font-bold text-white uppercase tracking-wide flex items-center gap-2">
+                          <span>${icon}</span>
+                          <span>${piece}</span>
+                        </span>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-d2-panel text-slate-400 border border-d2-border">${mods.length} ${mods.length === 1 ? 'Mod' : 'Mods'}</span>
+                      </div>
+                      ${mods.length ? `
+                        <div class="flex flex-wrap gap-2">
+                          ${mods.map(mod => `
+                            <span class="px-2.5 py-1.5 rounded-lg bg-d2-panel border border-sky-400/25 text-xs font-medium text-slate-100 leading-snug">${mod}</span>
+                          `).join('')}
+                        </div>
+                      ` : `
+                        <div class="text-xs text-slate-500 italic py-1">No mods logged for ${piece}.</div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -2112,9 +2226,18 @@
 
     function populateBuildForm(data) {
       const b = normalizeBuildRecord(data);
+      const purposeSelect = document.getElementById('editPurpose');
+      const normalizedPurpose = normalizePurposeOption(b.purpose);
+      // Remove any stale dynamic option if previously appended
+      Array.from(purposeSelect.options).forEach(opt => {
+        if (!PURPOSE_OPTIONS.includes(opt.value)) {
+          opt.remove();
+        }
+      });
+      purposeSelect.value = normalizedPurpose;
+
       document.getElementById('editBuildId').value = data.id || '';
       document.getElementById('editName').value = b.name;
-      document.getElementById('editPurpose').value = b.purpose;
       document.getElementById('editExoticArmor').value = b.exoticArmor;
       document.getElementById('editSubclass').value = b.subclass;
       document.getElementById('editSuper').value = b.super;
@@ -2167,7 +2290,7 @@
       populateBuildForm({
         id: '',
         name: '',
-        purpose: 'Raid Boss DPS',
+        purpose: 'Boss DPS - Close',
         subclass: 'Solar',
         super: 'Well of Radiance',
         exoticArmor: '',
@@ -2217,7 +2340,7 @@
         id: id || `ty-${Date.now()}`,
         player: 'Ty',
         name: document.getElementById('editName').value.trim(),
-        purpose: document.getElementById('editPurpose').value.trim() || 'Raid DPS',
+        purpose: normalizePurposeOption(document.getElementById('editPurpose').value),
         exoticArmor: document.getElementById('editExoticArmor').value.trim() || 'Exotic Armor',
         subclass: document.getElementById('editSubclass').value,
         super: document.getElementById('editSuper').value.trim() || 'Super',
@@ -2371,7 +2494,7 @@
         id: `ty-${Date.now()}`,
         player: 'Ty',
         name: overrideName || (delimParts[0] && !delimParts[0].startsWith('http') ? delimParts[0] : (slugName || `${detectedSubclass} DIM Loadout`)),
-        purpose: delimParts[1] || 'Raid DPS',
+        purpose: normalizePurposeOption(delimParts[1] || parsed?.purpose || textBlob),
         subclass: parsed?.subclass || detectedSubclass,
         super: parsed?.super || detectedSuper,
         exoticArmor: parsed?.exoticArmor || matchedExotic,
