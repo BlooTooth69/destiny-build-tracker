@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vanguard DPS & Builds Lab — Destiny 2 Roster Tracker</title>
+  <title>Vanguard DPS &amp; Builds Lab — Destiny 2 Roster Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
-    // Configure Tailwind theme tokens for Destiny 2 HUD & damage lab aesthetics
+    // Configure Tailwind theme tokens for Destiny 2 HUD and damage lab aesthetics
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            display: ['Rajdhani', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif']
           },
           colors: {
             d2: {
@@ -52,33 +52,41 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
+
     .font-d2 {
       font-family: 'Rajdhani', sans-serif;
       letter-spacing: 0.04em;
     }
+
     .exotic-card {
       background: linear-gradient(135deg, rgba(206, 174, 51, 0.16) 0%, rgba(24, 31, 46, 0.95) 100%);
       border: 1px solid rgba(206, 174, 51, 0.65);
       box-shadow: 0 0 18px rgba(206, 174, 51, 0.12);
     }
+
     .legendary-card {
       background: linear-gradient(135deg, rgba(82, 47, 101, 0.28) 0%, rgba(24, 31, 46, 0.95) 100%);
       border: 1px solid rgba(124, 72, 153, 0.45);
     }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     .custom-scrollbar::-webkit-scrollbar-track {
       background: #0b0e14;
     }
+
     .custom-scrollbar::-webkit-scrollbar-thumb {
       background: #28334a;
       border-radius: 9999px;
     }
+
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
       background: #3b4b6b;
     }
+
     @keyframes fadeSlide {
       from {
         opacity: 0;
@@ -89,13 +97,13 @@
         transform: translateY(0);
       }
     }
+
     .animate-fade-slide {
       animation: fadeSlide 0.22s ease-out forwards;
     }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
-
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-[#0b0e14]/90 backdrop-blur-md border-b border-d2-border">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
@@ -112,16 +120,16 @@
         <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="navigateTo('builds')">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/20 to-sky-500/20 border border-amber-400/40 flex items-center justify-center shadow-inner shrink-0">
             <svg class="w-5 h-5 text-d2-exotic" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L9.2 8.5L2 9.2L7.5 14L5.8 21L12 17.3L18.2 21L16.5 14L22 9.2L14.8 8.5L12 2Z" opacity="0.25"/>
-              <path d="M12 3L14.5 9.5L21 10L16 14.5L17.5 21L12 17.5L6.5 21L8 14.5L3 10L9.5 9.5L12 3ZM12 7.2L10.6 10.8L6.8 11.1L9.7 13.6L8.8 17.3L12 15.3L15.2 17.3L14.3 13.6L17.2 11.1L13.4 10.8L12 7.2Z"/>
+              <path d="M12 2L9.2 8.5L2 9.2L7.5 14L5.8 21L12 17.3L18.2 21L16.5 14L22 9.2L14.8 8.5L12 2Z" opacity="0.25" />
+              <path d="M12 3L14.5 9.5L21 10L16 14.5L17.5 21L12 17.5L6.5 21L8 14.5L3 10L9.5 9.5L12 3ZM12 7.2L10.6 10.8L6.8 11.1L9.7 13.6L8.8 17.3L12 15.3L15.2 17.3L14.3 13.6L17.2 11.1L13.4 10.8L12 7.2Z" />
             </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="font-d2 font-bold text-lg sm:text-xl tracking-wider uppercase text-white leading-none truncate">Vanguard DPS & Builds Lab</h1>
-              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-d2-exotic border border-amber-500/30 shrink-0">Warlock • Titan • Hunter</span>
+              <h1 class="font-d2 font-bold text-lg sm:text-xl tracking-wider uppercase text-white leading-none truncate">Vanguard DPS &amp; Builds Lab</h1>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-d2-exotic border border-amber-500/30 shrink-0">Warlock &bull; Titan &bull; Hunter</span>
             </div>
-            <p id="currentViewSubtitle" class="text-xs text-slate-400 mt-0.5 truncate">Fireteam Loadouts & Dual DPS Timers</p>
+            <p id="currentViewSubtitle" class="text-xs text-slate-400 mt-0.5 truncate">Fireteam Loadouts &amp; Dual DPS Timers</p>
           </div>
         </div>
       </div>
@@ -137,24 +145,24 @@
       <!-- Quick Top Pill Navigation (Desktop) -->
       <nav class="hidden xl:flex items-center gap-1.5 bg-d2-panel p-1 rounded-xl border border-d2-border">
         <button type="button" onclick="navigateTo('builds')" data-nav="builds" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">Builds</button>
-        <button type="button" onclick="navigateTo('rankings')" data-nav="rankings" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">🏆 Top 5 Rankings</button>
-        <button type="button" onclick="navigateTo('fireteam')" data-nav="fireteam" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">🔥 Fireteam DPS</button>
-        <button type="button" onclick="navigateTo('todos')" data-nav="todos" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">✅ To-Do List</button>
-        <button type="button" onclick="navigateTo('roulette')" data-nav="roulette" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">🎲 Roulette</button>
+        <button type="button" onclick="navigateTo('rankings')" data-nav="rankings" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">&#127942; Top 5 Rankings</button>
+        <button type="button" onclick="navigateTo('fireteam')" data-nav="fireteam" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">&#128293; Fireteam DPS</button>
+        <button type="button" onclick="navigateTo('todos')" data-nav="todos" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">&#9989; To-Do List</button>
+        <button type="button" onclick="navigateTo('roulette')" data-nav="roulette" class="top-nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition">&#127922; Roulette</button>
       </nav>
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openDimImportModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
           </svg>
           <span class="hidden sm:inline">Import DIM / Sheet</span>
           <span class="sm:hidden">DIM</span>
         </button>
         <button type="button" onclick="openNewBuildModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-amber-500/20">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span class="hidden sm:inline">New Build</span>
         </button>
@@ -172,47 +180,47 @@
       </div>
       <button type="button" onclick="closeDrawer()" aria-label="Close Menu" class="p-2 rounded-lg hover:bg-d2-card text-slate-400 hover:text-white transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
 
     <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-5">
       <div>
-        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Loadouts & DPS</div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Loadouts &amp; DPS</div>
         <div class="space-y-1">
           <button type="button" onclick="navigateTo('builds'); closeDrawer();" data-drawer="builds" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span class="flex items-center gap-2.5"><span>🛡️</span> Guardian Builds</span>
+            <span class="flex items-center gap-2.5"><span>&#128737;</span> Guardian Builds</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" id="drawerBuildCount">0</span>
           </button>
           <button type="button" onclick="navigateTo('rankings'); closeDrawer();" data-drawer="rankings" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span class="flex items-center gap-2.5"><span>🏆</span> Top 5 DPS Rankings</span>
+            <span class="flex items-center gap-2.5"><span>&#127942;</span> Top 5 DPS Rankings</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">LIVE</span>
           </button>
           <button type="button" onclick="navigateTo('fireteam'); closeDrawer();" data-drawer="fireteam" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span class="flex items-center gap-2.5"><span>🔥</span> Fireteam DPS Planner</span>
+            <span class="flex items-center gap-2.5"><span>&#128293;</span> Fireteam DPS Planner</span>
           </button>
         </div>
       </div>
 
       <div>
-        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Progress & Reference</div>
+        <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Progress &amp; Reference</div>
         <div class="space-y-1">
           <button type="button" onclick="navigateTo('todos'); closeDrawer();" data-drawer="todos" class="drawer-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span class="flex items-center gap-2.5"><span>✅</span> Fireteam To-Do List</span>
+            <span class="flex items-center gap-2.5"><span>&#9989;</span> Fireteam To-Do List</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold" id="drawerTodoCount">0</span>
           </button>
           <button type="button" onclick="navigateTo('armor'); closeDrawer();" data-drawer="armor" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span>🪖</span> Armor Set Bonuses
+            <span>&#129714;</span> Armor Set Bonuses
           </button>
           <button type="button" onclick="navigateTo('godrolls'); closeDrawer();" data-drawer="godrolls" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span>🔫</span> Weapon Godrolls
+            <span>&#128299;</span> Weapon Godrolls
           </button>
           <button type="button" onclick="navigateTo('catalysts'); closeDrawer();" data-drawer="catalysts" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span>✨</span> Exotic Catalysts
+            <span>&#10024;</span> Exotic Catalysts
           </button>
           <button type="button" onclick="navigateTo('roulette'); closeDrawer();" data-drawer="roulette" class="drawer-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-            <span>🎲</span> Loadout Roulette
+            <span>&#127922;</span> Loadout Roulette
           </button>
         </div>
       </div>
@@ -228,7 +236,7 @@
   <!-- Main Workspace Container -->
   <main id="appContainer" class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6"></main>
 
-  <!-- Toast Notification Box (Replaces alert) -->
+  <!-- Toast Notification Box -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- CHARACTER INSPECT MODAL (Edit Build & DPS lives exclusively here in the header) -->
@@ -237,21 +245,21 @@
       <!-- Modal Header -->
       <div class="bg-gradient-to-r from-[#182032] via-[#131926] to-[#1a1f2c] px-5 py-4 border-b border-d2-border flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <span id="inspectPlayerBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">TY • WARLOCK</span>
+          <span id="inspectPlayerBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 shrink-0">TY &bull; WARLOCK</span>
           <div class="min-w-0">
             <h2 id="inspectBuildName" class="font-d2 text-2xl font-bold text-white uppercase tracking-wide truncate">Build Name</h2>
-            <p id="inspectMetaSubtitle" class="text-xs text-slate-400 truncate">Class • Subclass • Super • Purpose</p>
+            <p id="inspectMetaSubtitle" class="text-xs text-slate-400 truncate">Class &bull; Subclass &bull; Super &bull; Purpose</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
           <a id="inspectDimLink" href="#" target="_blank" rel="noopener noreferrer"
             class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">
-            Open in DIM ↗
+            Open in DIM &#8599;
           </a>
           <button type="button" onclick="openEditBuildFromInspect()"
             class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold transition">
-            Edit Build & DPS
+            Edit Build &amp; DPS
           </button>
           <button type="button" onclick="openDeleteBuildWarning()" title="Delete Build" aria-label="Delete Build"
             class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 hover:text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
@@ -263,7 +271,7 @@
           <button type="button" onclick="closeInspectModal()" aria-label="Close Inspect Modal"
             class="p-2 rounded-xl bg-d2-card hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-d2-border transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
@@ -272,9 +280,9 @@
       <!-- Inspect Sub-Navigation Tabs -->
       <div class="flex border-b border-d2-border bg-d2-panel px-4 overflow-x-auto">
         <button type="button" onclick="switchInspectTab('overview')" data-inspect-tab="overview" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Character Overview</button>
-        <button type="button" onclick="switchInspectTab('subclass')" data-inspect-tab="subclass" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Subclass & Aspects</button>
-        <button type="button" onclick="switchInspectTab('weapons')" data-inspect-tab="weapons" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Weapons & Perks</button>
-        <button type="button" onclick="switchInspectTab('armor')" data-inspect-tab="armor" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Armor, Stats & Mods</button>
+        <button type="button" onclick="switchInspectTab('subclass')" data-inspect-tab="subclass" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Subclass &amp; Aspects</button>
+        <button type="button" onclick="switchInspectTab('weapons')" data-inspect-tab="weapons" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Weapons &amp; Perks</button>
+        <button type="button" onclick="switchInspectTab('armor')" data-inspect-tab="armor" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Armor, Stats &amp; Mods</button>
         <button type="button" onclick="switchInspectTab('dps')" data-inspect-tab="dps" class="inspect-tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap">Dual DPS Test Labs</button>
       </div>
 
@@ -329,12 +337,12 @@
     <div class="bg-d2-panel border border-d2-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl animate-fade-slide">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-d2 text-xl font-bold text-white uppercase tracking-wider flex items-center gap-2">
-          <span class="text-sky-400">🔗</span> DIM URL & Sheet Auto-Fill Parser
+          <span class="text-sky-400">&#128279;</span> DIM URL &amp; Sheet Auto-Fill Parser
         </h3>
-        <button type="button" onclick="closeDimImportModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button type="button" onclick="closeDimImportModal()" class="text-slate-400 hover:text-white text-lg">&#10005;</button>
       </div>
       <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-        Paste a <span class="text-sky-300 font-semibold">DIM loadout URL</span>, JSON payload, or tab/pipe-separated spreadsheet row. The parser auto-detects Guardian, Class, Element, Super, Abilities, Aspects, Fragments (up to 5), Exotic Armor, Weapons, Elements, Exotic Flags, Mods, Stats, Artifact Perks, and DPS numbers.
+        Paste a <span class="text-sky-300 font-semibold">DIM loadout URL</span>, JSON payload, or tab/pipe-separated spreadsheet row. The parser auto-detects Guardian, Class, Element, Super, Abilities, Aspects, Fragments (up to 5), Exotic Armor, Armor Set Name &amp; Piece Mode (Complete 4 Piece / Split 2 Piece), Weapons, Elements, Exotic Flags, Mods, Stats, Artifact Perks, and DPS numbers.
       </p>
       <div class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -355,12 +363,12 @@
         <div>
           <label for="dimImportPayload" class="block text-xs font-semibold text-slate-300 mb-1">DIM URL, JSON, or Spreadsheet Row</label>
           <textarea id="dimImportPayload" rows="4"
-            placeholder="https://dim.gg/solar-well-truth-lunafaction  OR  Karson | Boss DPS - Far | Solar | Hammer of Sol | Pyrogale Gauntlets | Truth | 145000"
+            placeholder="https://dim.gg/solar-well-truth-lunafaction  OR  Karson | Boss DPS - Far | Solar | Hammer of Sol | Pyrogale Gauntlets | VoG Raid Set | Complete 4 Piece | Truth | 145000"
             class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-sky-200 font-mono"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeDimImportModal()" class="px-4 py-2 rounded-xl bg-d2-card text-slate-300 text-xs font-semibold">Cancel</button>
-          <button type="button" onclick="processDimImport()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Parse & Add Build</button>
+          <button type="button" onclick="processDimImport()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Parse &amp; Add Build</button>
         </div>
       </div>
     </div>
@@ -374,7 +382,7 @@
           <h3 id="buildEditorTitle" class="font-d2 text-2xl font-bold text-white uppercase tracking-wider">Create / Edit Build</h3>
           <p id="buildEditorClassSubtitle" class="text-xs text-slate-400 mt-0.5">Class locked to Guardian</p>
         </div>
-        <button type="button" onclick="closeBuildEditorModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button type="button" onclick="closeBuildEditorModal()" class="text-slate-400 hover:text-white text-lg">&#10005;</button>
       </div>
 
       <form id="buildEditorForm" onsubmit="saveBuildForm(event)" class="space-y-5">
@@ -414,9 +422,9 @@
         <div class="bg-d2-card/60 border border-d2-border rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-d2-border/70 pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Subclass, Super, Abilities, Aspects & Fragments</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Subclass, Super, Abilities, Aspects &amp; Fragments</div>
               <p class="text-xs text-slate-400 mt-0.5">
-                Options automatically filter to <span id="activeGuardianClassBadge" class="text-sky-300 font-bold">Warlock</span> for the selected Element. Supports <span class="text-amber-300 font-bold">4–5 Fragments</span> depending on Aspects.
+                Options automatically filter to <span id="activeGuardianClassBadge" class="text-sky-300 font-bold">Warlock</span> for the selected Element. Supports <span class="text-amber-300 font-bold">up to 5 Fragments</span>.
               </p>
             </div>
             <span id="fragmentSlotCapacityText" class="text-xs font-bold px-3 py-1 rounded-lg bg-d2-panel border border-d2-border text-sky-300">
@@ -495,14 +503,14 @@
             <!-- Fragments Multi-Select (Up to 5 Slots) -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold text-slate-400">Fragments (Searchable Multi-Select • Up to 5 Slots)</label>
+                <label class="block text-xs font-semibold text-slate-400">Fragments (Searchable Multi-Select &bull; Up to 5 Slots)</label>
                 <span id="fragmentCountBadge" class="text-[11px] font-bold text-amber-300">0 / 5 selected</span>
               </div>
               <div id="fragmentMultiSelectContainer" class="relative">
                 <div onclick="toggleFragmentDropdown(event)"
                   class="min-h-[44px] w-full bg-d2-card border border-d2-border hover:border-sky-400/50 rounded-xl px-2.5 py-1.5 text-xs text-white cursor-pointer flex flex-wrap items-center justify-between gap-1.5 transition">
                   <div id="selectedFragmentChips" class="flex flex-wrap items-center gap-1.5 flex-1">
-                    <span class="text-slate-500">Search & select up to 5 fragments...</span>
+                    <span class="text-slate-500">Search &amp; select up to 5 fragments...</span>
                   </div>
                   <svg id="fragmentDropdownChevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -599,45 +607,61 @@
           </div>
         </div>
 
-        <!-- Armor Section: Exotic Armor + Roomy Piece-Specific Armor Mods (Helmet, Arms, Chest, Legs, Class Item) -->
+        <!-- Armor Section: Exotic Armor + Armor Set Bonus Name + Piece Mode + Roomy Piece-Specific Armor Mods -->
         <div class="space-y-4 bg-d2-card/50 border border-d2-border rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-d2-border/70 pb-3">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Exotic Armor & Piece-Specific Armor Mods</div>
-              <p class="text-xs text-slate-400 mt-0.5">Set your Exotic Armor piece and enter per-piece mods on separate lines or separated by commas.</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Exotic Armor, Set Bonus &amp; Piece-Specific Armor Mods</div>
+              <p class="text-xs text-slate-400 mt-0.5">Configure Exotic Armor, Armor Set Bonus Name, Piece Configuration (Complete 4 Piece or Split 2 Piece), and per-piece mods.</p>
             </div>
-            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-d2-panel border border-d2-border text-slate-300">Exotic + 5 Armor Pieces</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-d2-panel border border-d2-border text-slate-300">Exotic + Set + 5 Pieces</span>
           </div>
 
-          <div class="exotic-card rounded-xl p-4">
-            <label for="editExoticArmor" class="block text-xs font-bold uppercase tracking-wider text-d2-exotic mb-1.5">✨ Exotic Armor</label>
-            <input id="editExoticArmor" type="text" placeholder="e.g., Lunafaction Boots"
-              class="w-full bg-d2-panel/95 border border-amber-400/50 focus:border-amber-300 rounded-xl px-3.5 py-2 text-sm text-amber-100 font-semibold outline-none" />
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 exotic-card rounded-xl p-4">
+              <label for="editExoticArmor" class="block text-xs font-bold uppercase tracking-wider text-d2-exotic mb-1.5">&#10024; Exotic Armor</label>
+              <input id="editExoticArmor" type="text" placeholder="e.g., Lunafaction Boots"
+                class="w-full bg-d2-panel/95 border border-amber-400/50 focus:border-amber-300 rounded-xl px-3.5 py-2 text-sm text-amber-100 font-semibold outline-none" />
+            </div>
+
+            <div class="lg:col-span-4 bg-d2-panel/90 border border-d2-border rounded-xl p-4">
+              <label for="editArmorSetName" class="block text-xs font-bold uppercase tracking-wider text-sky-300 mb-1.5">Armor Set Bonus Name</label>
+              <input id="editArmorSetName" type="text" placeholder="e.g., VoG Raid Set"
+                class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-white font-medium outline-none" />
+            </div>
+
+            <div class="lg:col-span-3 bg-d2-panel/90 border border-d2-border rounded-xl p-4">
+              <label for="editArmorSetPieces" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Set Piece Config</label>
+              <select id="editArmorSetPieces" class="w-full bg-d2-card border border-d2-border focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-white font-semibold outline-none">
+                <option value="Complete 4 Piece">Complete 4 Piece</option>
+                <option value="Split 2 Piece">Split 2 Piece</option>
+              </select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-4 space-y-2">
-              <label for="modHelmet" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🪖 Helmet Mods</label>
+              <label for="modHelmet" class="block text-xs font-bold uppercase tracking-wider text-amber-300">&#129714; Helmet Mods</label>
               <textarea id="modHelmet" rows="2" placeholder="Harmonic Siphon&#10;Ashes to Assets"
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[68px] outline-none"></textarea>
             </div>
             <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-4 space-y-2">
-              <label for="modArms" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🥊 Arms Mods</label>
+              <label for="modArms" class="block text-xs font-bold uppercase tracking-wider text-amber-300">&#129354; Arms Mods</label>
               <textarea id="modArms" rows="2" placeholder="Heavy Handed&#10;Bolstering Detonation"
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[68px] outline-none"></textarea>
             </div>
             <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-4 space-y-2">
-              <label for="modChest" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🦺 Chest Mods</label>
+              <label for="modChest" class="block text-xs font-bold uppercase tracking-wider text-amber-300">&#129466; Chest Mods</label>
               <textarea id="modChest" rows="2" placeholder="Void Reserves&#10;Concussive Dampener"
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[68px] outline-none"></textarea>
             </div>
             <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-4 space-y-2">
-              <label for="modLegs" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🦵 Legs Mods</label>
+              <label for="modLegs" class="block text-xs font-bold uppercase tracking-wider text-amber-300">&#129461; Legs Mods</label>
               <textarea id="modLegs" rows="2" placeholder="3x Void Weapon Surge&#10;Innervation"
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[68px] outline-none"></textarea>
             </div>
             <div class="bg-d2-panel/90 border border-d2-border rounded-xl p-4 space-y-2 md:col-span-2 lg:col-span-2">
-              <label for="modClassItem" class="block text-xs font-bold uppercase tracking-wider text-amber-300">🎗️ Class Item Mods</label>
+              <label for="modClassItem" class="block text-xs font-bold uppercase tracking-wider text-amber-300">&#127895; Class Item Mods</label>
               <textarea id="modClassItem" rows="2" placeholder="Time Dilation&#10;Reaper / Bomber"
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white leading-relaxed resize-y min-h-[68px] outline-none"></textarea>
             </div>
@@ -646,14 +670,14 @@
 
         <!-- Armor Stats -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Armor Stats (Top 3 Automatically Highlighted on Cards & Rankings)</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Armor Stats (Top 3 Automatically Highlighted on Cards &amp; Rankings)</label>
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-            <div><label for="statWeapons" class="text-[11px] text-slate-400">Weapons</label><input id="statWeapons" type="number" value="160" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
-            <div><label for="statHealth" class="text-[11px] text-slate-400">Health</label><input id="statHealth" type="number" value="60" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
-            <div><label for="statClass" class="text-[11px] text-slate-400">Class</label><input id="statClass" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
-            <div><label for="statGrenade" class="text-[11px] text-slate-400">Grenade</label><input id="statGrenade" type="number" value="80" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
-            <div><label for="statSuper" class="text-[11px] text-slate-400">Super</label><input id="statSuper" type="number" value="100" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
-            <div><label for="statMelee" class="text-[11px] text-slate-400">Melee</label><input id="statMelee" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white"></div>
+            <div><label for="statWeapons" class="text-[11px] text-slate-400">Weapons</label><input id="statWeapons" type="number" value="160" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
+            <div><label for="statHealth" class="text-[11px] text-slate-400">Health</label><input id="statHealth" type="number" value="60" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
+            <div><label for="statClass" class="text-[11px] text-slate-400">Class</label><input id="statClass" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
+            <div><label for="statGrenade" class="text-[11px] text-slate-400">Grenade</label><input id="statGrenade" type="number" value="80" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
+            <div><label for="statSuper" class="text-[11px] text-slate-400">Super</label><input id="statSuper" type="number" value="100" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
+            <div><label for="statMelee" class="text-[11px] text-slate-400">Melee</label><input id="statMelee" type="number" value="70" class="w-full bg-d2-card border border-d2-border rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>
           </div>
         </div>
 
@@ -673,16 +697,16 @@
               </div>
               <div>
                 <label for="dps1Seconds" class="text-[11px] text-slate-400">Seconds</label>
-                <input id="dps1Seconds" type="number" step="0.1" value="30" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input id="dps1Seconds" type="number" step="0.1" value="30" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
               </div>
             </div>
             <div>
               <label for="dps1Damage" class="text-[11px] text-slate-400">Total Damage</label>
-              <input id="dps1Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-amber-300">
+              <input id="dps1Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-amber-300" />
             </div>
             <div>
-              <label for="dps1Buffs" class="text-[11px] text-slate-400">Extra Buffs & Debuffs Used</label>
-              <input id="dps1Buffs" type="text" placeholder="Well, Tractor, 3x Surge..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <label for="dps1Buffs" class="text-[11px] text-slate-400">Extra Buffs &amp; Debuffs Used</label>
+              <input id="dps1Buffs" type="text" placeholder="Well, Tractor, 3x Surge..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
 
@@ -700,16 +724,16 @@
               </div>
               <div>
                 <label for="dps2Seconds" class="text-[11px] text-slate-400">Seconds</label>
-                <input id="dps2Seconds" type="number" step="0.1" value="15" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input id="dps2Seconds" type="number" step="0.1" value="15" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
               </div>
             </div>
             <div>
               <label for="dps2Damage" class="text-[11px] text-slate-400">Total Damage</label>
-              <input id="dps2Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-sky-300">
+              <input id="dps2Damage" type="number" value="0" class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-sm font-bold text-sky-300" />
             </div>
             <div>
-              <label for="dps2Buffs" class="text-[11px] text-slate-400">Extra Buffs & Debuffs Used</label>
-              <input id="dps2Buffs" type="text" placeholder="Radiant, Tether..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <label for="dps2Buffs" class="text-[11px] text-slate-400">Extra Buffs &amp; Debuffs Used</label>
+              <input id="dps2Buffs" type="text" placeholder="Radiant, Tether..." class="w-full bg-d2-panel border border-d2-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
         </div>
@@ -722,7 +746,7 @@
               <div onclick="toggleArtifactDropdown(event)"
                 class="min-h-[42px] w-full bg-d2-card border border-d2-border hover:border-amber-400/50 rounded-xl px-2.5 py-1.5 text-xs text-white cursor-pointer flex flex-wrap items-center justify-between gap-1.5 transition">
                 <div id="selectedArtifactChips" class="flex flex-wrap items-center gap-1.5 flex-1">
-                  <span class="text-slate-500">Search & select artifact perks...</span>
+                  <span class="text-slate-500">Search &amp; select artifact perks...</span>
                 </div>
                 <svg id="artifactDropdownChevron" class="w-4 h-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -762,7 +786,7 @@
 
   <script>
     // =========================================================================
-    // 0. CONSTANTS, CATALOGS & PURE NORMALIZERS (DEFINED BEFORE STATE/FUNCTIONS)
+    // 0. CONSTANTS, CATALOGS AND PURE NORMALIZERS
     // =========================================================================
     const ARTIFACT_PERK_CATALOG = [
       // Anti-Champion
@@ -772,28 +796,28 @@
       'Unstoppable Sidearm',
       'Overload Sword',
       'Overload Auto Rifle / Submachine Gun',
-      // Elemental & Weapon Origin
+      // Elemental and Weapon Origin
       'Authorized Mods: Solar',
       'Authorized Mods: Void',
       'Authorized Mods: Arc',
       'Authorized Mods: Strand / Stasis',
       'Elemental Siphon',
       'Creeping Chill',
-      // Buffs & Debuffs
+      // Buffs and Debuffs
       'Solar Fulmination',
       'Flint Striker',
       'Rays of Precision',
       'Heart of the Flame',
       'Expanding Abyss',
       'Void Hegemony',
-      // Elemental & DPS Boosts
+      // Elemental and DPS Boosts
       'Argent Ordnance',
-      'Sniper’s Meditation',
+      'Sniper\u2019s Meditation',
       'From Whence You Came',
       'Precision Instrument',
       'Arc Compounding',
       'Galvanic Armor',
-      // Strand, Stasis & Prismatic
+      // Strand, Stasis and Prismatic
       'Horde Shuttle',
       'Unraveling Orbs',
       'Hail the Storm',
@@ -816,6 +840,11 @@
       'PvP/Crucible'
     ];
 
+    const ARMOR_SET_PIECE_OPTIONS = [
+      'Complete 4 Piece',
+      'Split 2 Piece'
+    ];
+
     const PLAYER_OPTIONS = ['Ty', 'Karson', 'Konner'];
     const PLAYER_CLASS_MAP = {
       Ty: 'Warlock',
@@ -824,7 +853,7 @@
     };
     const MAX_FRAGMENTS_ALLOWED = 5;
 
-    // Class-locked & element-filtered Subclass / Abilities / Aspects / Fragments catalog:
+    // Class-locked and element-filtered Subclass / Abilities / Aspects / Fragments catalog:
     // Ty = Warlock, Karson = Titan, Konner = Hunter
     const SUBCLASS_CATALOG = {
       Warlock: {
@@ -839,12 +868,12 @@
           bonusSlotAspects: ['Icarus Dash', 'Heat Rises']
         },
         Prismatic: {
-          supers: ['Needlestorm', 'Song of Flame', 'Nova Bomb: Cataclysm', 'Stormtrance', 'Winter’s Wrath'],
+          supers: ['Needlestorm', 'Song of Flame', 'Nova Bomb: Cataclysm', 'Stormtrance', 'Winter\u2019s Wrath'],
           classAbilities: ['Phoenix Dive', 'Healing Rift', 'Empowering Rift'],
           movements: ['Burst Glide', 'Strafe Glide', 'Balanced Glide'],
           melees: ['Arcane Needle', 'Incinerator Snap', 'Pocket Singularity', 'Chain Lightning', 'Penumbral Blast'],
           grenades: ['Storm Grenade', 'Healing Grenade', 'Vortex Grenade', 'Coldsnap Grenade', 'Threadling Grenade', 'Grapple'],
-          aspects: ['Feed the Void', 'Hellion', 'Bleak Watcher', 'Lightning Surge', 'Weaver’s Call'],
+          aspects: ['Feed the Void', 'Hellion', 'Bleak Watcher', 'Lightning Surge', 'Weaver\u2019s Call'],
           fragments: ['Facet of Courage', 'Facet of Dawn', 'Facet of Purpose', 'Facet of Protection', 'Facet of Dominance', 'Facet of Devotion', 'Facet of Hope', 'Facet of Ruin', 'Facet of Solitude', 'Facet of Blessing'],
           bonusSlotAspects: ['Lightning Surge']
         },
@@ -879,7 +908,7 @@
           bonusSlotAspects: ['The Wanderer']
         },
         Stasis: {
-          supers: ['Winter’s Wrath'],
+          supers: ['Winter\u2019s Wrath'],
           classAbilities: ['Healing Rift', 'Empowering Rift'],
           movements: ['Burst Glide', 'Strafe Glide', 'Balanced Glide'],
           melees: ['Penumbral Blast'],
@@ -906,7 +935,7 @@
           movements: ['Catapult Lift', 'Strafe Lift', 'High Lift'],
           melees: ['Frenzied Blade', 'Hammer Strike', 'Shield Throw', 'Thunderclap', 'Shiver Strike'],
           grenades: ['Pulse Grenade', 'Grapple', 'Suppressor Grenade', 'Thermite Grenade', 'Glacier Grenade'],
-          aspects: ['Knockout', 'Consecration', 'Diamond Lance', 'Unbreakable', 'Drengr’s Lash'],
+          aspects: ['Knockout', 'Consecration', 'Diamond Lance', 'Unbreakable', 'Drengr\u2019s Lash'],
           fragments: ['Facet of Courage', 'Facet of Dawn', 'Facet of Purpose', 'Facet of Protection', 'Facet of Dominance', 'Facet of Devotion', 'Facet of Hope', 'Facet of Ruin', 'Facet of Solitude', 'Facet of Blessing'],
           bonusSlotAspects: ['Knockout']
         },
@@ -936,7 +965,7 @@
           movements: ['Catapult Lift', 'Strafe Lift', 'High Lift'],
           melees: ['Frenzied Blade'],
           grenades: ['Grapple', 'Suspend Grenade', 'Shackle Grenade'],
-          aspects: ['Banner of War', 'Into the Fray', 'Flechette Storm', 'Drengr’s Lash'],
+          aspects: ['Banner of War', 'Into the Fray', 'Flechette Storm', 'Drengr\u2019s Lash'],
           fragments: ['Thread of Fury', 'Thread of Generation', 'Thread of Warding', 'Thread of Transmutation', 'Thread of Evolution', 'Thread of Ascent', 'Thread of Continuity', 'Thread of Rebirth'],
           bonusSlotAspects: ['Into the Fray']
         },
@@ -954,27 +983,27 @@
       Hunter: {
         Solar: {
           supers: ['Golden Gun: Marksman', 'Golden Gun: Deadshot', 'Blade Barrage'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Knife Trick', 'Weighted Throwing Knife', 'Proximity Explosive Knife', 'Lightweight Knife'],
           grenades: ['Healing Grenade', 'Incendiary Grenade', 'Tripmine Grenade', 'Swarm Grenade', 'Thermite Grenade'],
-          aspects: ['Knock ’Em Down', 'On Your Mark', 'Gunpowder Gamble'],
+          aspects: ['Knock \u2019Em Down', 'On Your Mark', 'Gunpowder Gamble'],
           fragments: ['Ember of Torches', 'Ember of Beams', 'Ember of Singeing', 'Ember of Wonders', 'Ember of Ashes', 'Ember of Empyrean', 'Ember of Mercy', 'Ember of Solace'],
           bonusSlotAspects: ['On Your Mark']
         },
         Prismatic: {
           supers: ['Golden Gun: Marksman', 'Silkstrike', 'Silence and Squall', 'Shadowshot: Deadfall', 'Arc Staff'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge', 'Acrobat’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge', 'Acrobat\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Combination Blow', 'Threaded Spike', 'Withering Blade', 'Knife Trick', 'Snare Bomb'],
           grenades: ['Grapple', 'Magnetic Grenade', 'Duskfield Grenade', 'Swarm Grenade', 'Arcbolt Grenade'],
-          aspects: ['Stylehunter', 'Winter’s Shroud', 'Ascension', 'Threaded Specter', 'Gunpowder Gamble'],
+          aspects: ['Stylehunter', 'Winter\u2019s Shroud', 'Ascension', 'Threaded Specter', 'Gunpowder Gamble'],
           fragments: ['Facet of Courage', 'Facet of Dawn', 'Facet of Purpose', 'Facet of Protection', 'Facet of Dominance', 'Facet of Devotion', 'Facet of Hope', 'Facet of Ruin', 'Facet of Solitude', 'Facet of Blessing'],
           bonusSlotAspects: ['Ascension']
         },
         Arc: {
           supers: ['Arc Staff', 'Gathering Storm'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Combination Blow', 'Disorienting Blow'],
           grenades: ['Flux Grenade', 'Arcbolt Grenade', 'Skip Grenade', 'Pulse Grenade', 'Flashbang Grenade'],
@@ -984,41 +1013,56 @@
         },
         Void: {
           supers: ['Shadowshot: Deadfall', 'Shadowshot: Moebius Quiver', 'Spectral Blades'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Snare Bomb'],
           grenades: ['Vortex Grenade', 'Magnetic Grenade', 'Spike Grenade', 'Voidwall Grenade', 'Suppression Grenade'],
-          aspects: ['Stylish Executioner', 'Trapper’s Ambush', 'Vanishing Step'],
+          aspects: ['Stylish Executioner', 'Trapper\u2019s Ambush', 'Vanishing Step'],
           fragments: ['Echo of Undermining', 'Echo of Cessation', 'Echo of Remnants', 'Echo of Obscurity', 'Echo of Starvation', 'Echo of Expulsion', 'Echo of Persistence', 'Echo of Vigilance'],
           bonusSlotAspects: ['Vanishing Step']
         },
         Strand: {
           supers: ['Silkstrike'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Threaded Spike'],
           grenades: ['Grapple', 'Snare Grenade', 'Threadling Grenade'],
-          aspects: ['Threaded Specter', 'Widow’s Silk', 'Whirling Maelstrom', 'Ensnaring Slam'],
+          aspects: ['Threaded Specter', 'Widow\u2019s Silk', 'Whirling Maelstrom', 'Ensnaring Slam'],
           fragments: ['Thread of Fury', 'Thread of Generation', 'Thread of Warding', 'Thread of Transmutation', 'Thread of Evolution', 'Thread of Ascent', 'Thread of Continuity', 'Thread of Rebirth'],
-          bonusSlotAspects: ['Widow’s Silk']
+          bonusSlotAspects: ['Widow\u2019s Silk']
         },
         Stasis: {
           supers: ['Silence and Squall'],
-          classAbilities: ['Gambler’s Dodge', 'Marksman’s Dodge'],
+          classAbilities: ['Gambler\u2019s Dodge', 'Marksman\u2019s Dodge'],
           movements: ['Triple Jump', 'Strafe Jump', 'High Jump'],
           melees: ['Withering Blade'],
           grenades: ['Duskfield Grenade', 'Coldsnap Grenade', 'Glacier Grenade'],
-          aspects: ['Winter’s Shroud', 'Touch of Winter', 'Grim Harvest', 'Shatterdive'],
+          aspects: ['Winter\u2019s Shroud', 'Touch of Winter', 'Grim Harvest', 'Shatterdive'],
           fragments: ['Whisper of Hedrons', 'Whisper of Fissures', 'Whisper of Shards', 'Whisper of Torment', 'Whisper of Rime', 'Whisper of Conduction', 'Whisper of Refraction', 'Whisper of Chains', 'Whisper of Durance'],
-          bonusSlotAspects: ['Winter’s Shroud']
+          bonusSlotAspects: ['Winter\u2019s Shroud']
         }
       }
     };
 
-    const STORAGE_KEY = 'd2_vanguard_roster_tracker_v2';
+    const STORAGE_KEY = 'd2_vanguard_roster_tracker_v3';
 
     function safeEl(id) {
       return document.getElementById(id) || null;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(value) {
+      return String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
     }
 
     function normalizePlayerOption(rawPlayer) {
@@ -1068,6 +1112,18 @@
       return 'Boss DPS - Close';
     }
 
+    function normalizeArmorSetPieces(rawPieces) {
+      const cleaned = String(rawPieces || '').trim().toLowerCase();
+      if (/split|2\s*piece|2pc|2-piece/i.test(cleaned)) return 'Split 2 Piece';
+      return 'Complete 4 Piece';
+    }
+
+    function formatArmorSetBadge(setName, setPieces) {
+      const name = String(setName || 'Raid / Artifice Mix').trim() || 'Raid / Artifice Mix';
+      const pieces = normalizeArmorSetPieces(setPieces);
+      return `${name} (${pieces})`;
+    }
+
     function formatNumber(num) {
       return Number(num || 0).toLocaleString('en-US');
     }
@@ -1084,8 +1140,8 @@
           warn: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
         };
         el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 animate-fade-slide ${palette[type] || palette.success}`;
-        const icon = type === 'gold' ? '🏆' : type === 'warn' ? '⚠️' : '✅';
-        el.innerHTML = `<span>${icon}</span><span>${String(message)}</span>`;
+        const icon = type === 'gold' ? '&#127942;' : type === 'warn' ? '&#9888;' : '&#9989;';
+        el.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
         container.appendChild(el);
         setTimeout(() => {
           el.style.opacity = '0';
@@ -1100,12 +1156,12 @@
 
     function getSubclassStyle(subclass) {
       const map = {
-        Solar: { color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/40', icon: '☀️' },
-        Arc: { color: 'text-sky-300', bg: 'bg-sky-500/15', border: 'border-sky-400/40', icon: '⚡' },
-        Void: { color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-500/40', icon: '🟣' },
-        Stasis: { color: 'text-blue-400', bg: 'bg-blue-500/15', border: 'border-blue-400/40', icon: '❄️' },
-        Strand: { color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-400/40', icon: '🕸️' },
-        Prismatic: { color: 'text-pink-400', bg: 'bg-gradient-to-r from-pink-500/20 to-sky-500/20', border: 'border-pink-400/40', icon: '💎' }
+        Solar: { color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/40', icon: '&#9728;' },
+        Arc: { color: 'text-sky-300', bg: 'bg-sky-500/15', border: 'border-sky-400/40', icon: '&#9889;' },
+        Void: { color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-400/40', icon: '&#128995;' },
+        Stasis: { color: 'text-blue-400', bg: 'bg-blue-500/15', border: 'border-blue-400/40', icon: '&#10052;' },
+        Strand: { color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-400/40', icon: '&#128376;' },
+        Prismatic: { color: 'text-pink-400', bg: 'bg-gradient-to-r from-pink-500/20 to-sky-500/20', border: 'border-pink-400/40', icon: '&#128142;' }
       };
       return map[subclass] || map.Solar;
     }
@@ -1149,11 +1205,11 @@
     function getArmorModsSummary(armorMods) {
       if (!armorMods || typeof armorMods !== 'object') return [];
       const pieces = [
-        ['Helmet', '🪖', armorMods.helmet],
-        ['Arms', '🥊', armorMods.arms],
-        ['Chest', '🦺', armorMods.chest],
-        ['Legs', '🦵', armorMods.legs],
-        ['Class Item', '🎗️', armorMods.classItem]
+        ['Helmet', '&#129714;', armorMods.helmet],
+        ['Arms', '&#129354;', armorMods.arms],
+        ['Chest', '&#129466;', armorMods.chest],
+        ['Legs', '&#129461;', armorMods.legs],
+        ['Class Item', '&#127895;', armorMods.classItem]
       ];
       return pieces
         .filter(([, , val]) => val && String(val).trim())
@@ -1170,6 +1226,17 @@
       const player = normalizePlayerOption(src.player);
       const subclass = src.subclass || 'Solar';
       const pool = getSubclassPool(player, subclass);
+
+      let armorSetName = String(src.armorSetName || src.armorSet || 'VoG Raid Set').trim();
+      let armorSetPieces = normalizeArmorSetPieces(src.armorSetPieces || src.armorSet || 'Complete 4 Piece');
+      if (!src.armorSetName && typeof src.armorSet === 'string') {
+        const cleanedSet = src.armorSet
+          .replace(/^(4-piece|2-piece|complete\s*4\s*piece|split\s*2\s*piece)\s*/i, '')
+          .replace(/\s*\((complete\s*4\s*piece|split\s*2\s*piece)\)$/i, '')
+          .trim();
+        if (cleanedSet) armorSetName = cleanedSet;
+      }
+
       return {
         id: src.id || `${player.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         player,
@@ -1212,7 +1279,8 @@
           }
         },
         exoticArmor: String(src.exoticArmor || 'Lunafaction Boots').trim(),
-        armorSet: String(src.armorSet || '4-Piece Raid / Artifice Mix').trim(),
+        armorSetName,
+        armorSetPieces,
         stats: {
           Weapons: Number(src.stats?.Weapons ?? 160),
           Health: Number(src.stats?.Health ?? 60),
@@ -1265,7 +1333,8 @@
           heavy: { name: 'Tractor Cannon', element: 'Void', exotic: true, perks: 'Repulsor Force / The Scientific Method' }
         },
         exoticArmor: 'Sunbracers / Necrotic Grips',
-        armorSet: '4-Piece VoG Raid Set',
+        armorSetName: 'VoG Raid Set',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 176, Health: 52, Class: 68, Grenade: 74, Super: 98, Melee: 100 },
         armorMods: {
           helmet: 'Harmonic Siphon\nAshes to Assets',
@@ -1297,7 +1366,8 @@
           heavy: { name: 'Truth', element: 'Void', exotic: true, perks: 'Prototype Trueseeker / Tripod' }
         },
         exoticArmor: 'Lunafaction Boots',
-        armorSet: '2-Piece Crystocrene + 2-Piece VoG',
+        armorSetName: 'Crystocrene + VoG',
+        armorSetPieces: 'Split 2 Piece',
         stats: { Weapons: 162, Health: 60, Class: 72, Grenade: 84, Super: 100, Melee: 45 },
         armorMods: {
           helmet: 'Solar Siphon\nHeavy Ammo Finder',
@@ -1325,11 +1395,12 @@
         artifact: 'Shieldcrush, Expanding Abyss',
         weapons: {
           primary: { name: 'The Call', element: 'Strand', exotic: false, perks: 'Lead from Gold / One for All' },
-          secondary: { name: 'Still Hunt', element: 'Solar', exotic: true, perks: 'Cayde’s Retribution / Golden Munitions' },
+          secondary: { name: 'Still Hunt', element: 'Solar', exotic: true, perks: 'Cayde\u2019s Retribution / Golden Munitions' },
           heavy: { name: 'Edge Transit', element: 'Void', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Solipsism',
-        armorSet: '4-Piece CODA',
+        armorSetName: 'CODA Armor',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 170, Health: 55, Class: 64, Grenade: 92, Super: 100, Melee: 60 },
         armorMods: {
           helmet: 'Harmonic Siphon\nFont of Wisdom',
@@ -1359,11 +1430,12 @@
         artifact: 'Solar Fulmination, Flint Striker, Heart of the Flame',
         weapons: {
           primary: { name: 'Heritage', element: 'Kinetic', exotic: false, perks: 'Reconstruction / Recombination' },
-          secondary: { name: 'Zaouli’s Bane', element: 'Solar', exotic: false, perks: 'Explosive Payload / Incandescent' },
-          heavy: { name: 'One Thousand Voices', element: 'Solar', exotic: true, perks: 'Ahamkara’s Eye' }
+          secondary: { name: 'Zaouli\u2019s Bane', element: 'Solar', exotic: false, perks: 'Explosive Payload / Incandescent' },
+          heavy: { name: 'One Thousand Voices', element: 'Solar', exotic: true, perks: 'Ahamkara\u2019s Eye' }
         },
         exoticArmor: 'Pyrogale Gauntlets',
-        armorSet: '4-Piece VoG Raid Set',
+        armorSetName: 'VoG Raid Set',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 168, Health: 72, Class: 68, Grenade: 78, Super: 100, Melee: 98 },
         armorMods: {
           helmet: 'Solar Siphon\nHeavy Ammo Finder',
@@ -1392,10 +1464,11 @@
         weapons: {
           primary: { name: 'Mountaintop', element: 'Kinetic', exotic: false, perks: 'Auto-Loading Holster / Recombination' },
           secondary: { name: 'The Call', element: 'Strand', exotic: false, perks: 'Lead from Gold / One for All' },
-          heavy: { name: 'The Lament', element: 'Solar', exotic: true, perks: 'Banshee’s Wail' }
+          heavy: { name: 'The Lament', element: 'Solar', exotic: true, perks: 'Banshee\u2019s Wail' }
         },
         exoticArmor: 'Synthoceps',
-        armorSet: '4-Piece CODA',
+        armorSetName: 'CODA Armor',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 164, Health: 74, Class: 66, Grenade: 72, Super: 94, Melee: 100 },
         armorMods: {
           helmet: 'Harmonic Siphon\nHands-On',
@@ -1427,7 +1500,8 @@
           heavy: { name: 'Edge Transit', element: 'Void', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
         exoticArmor: 'Cuirass of the Falling Star',
-        armorSet: '4-Piece Descending Echo',
+        armorSetName: 'Descending Echo + CODA',
+        armorSetPieces: 'Split 2 Piece',
         stats: { Weapons: 158, Health: 78, Class: 75, Grenade: 80, Super: 100, Melee: 84 },
         armorMods: {
           helmet: 'Arc Siphon\nHands-On',
@@ -1451,17 +1525,18 @@
         purpose: 'Boss DPS - Far',
         subclass: 'Solar',
         super: 'Golden Gun: Marksman',
-        abilities: { classAbility: 'Gambler’s Dodge', movement: 'Triple Jump', melee: 'Knife Trick', grenade: 'Healing Grenade' },
-        aspects: ['Knock ’Em Down', 'On Your Mark'],
+        abilities: { classAbility: 'Gambler\u2019s Dodge', movement: 'Triple Jump', melee: 'Knife Trick', grenade: 'Healing Grenade' },
+        aspects: ['Knock \u2019Em Down', 'On Your Mark'],
         fragments: ['Ember of Torches', 'Ember of Beams', 'Ember of Singeing', 'Ember of Wonders', 'Ember of Ashes'],
         artifact: 'Rays of Precision, Solar Fulmination, Precision Instrument',
         weapons: {
           primary: { name: 'Midnight Coup', element: 'Kinetic', exotic: false, perks: 'Firefly / One for All' },
-          secondary: { name: 'Still Hunt', element: 'Solar', exotic: true, perks: 'Cayde’s Retribution' },
+          secondary: { name: 'Still Hunt', element: 'Solar', exotic: true, perks: 'Cayde\u2019s Retribution' },
           heavy: { name: 'Apex Predator', element: 'Solar', exotic: false, perks: 'Reconstruction / Bait and Switch' }
         },
         exoticArmor: 'Celestial Nighthawk',
-        armorSet: '4-Piece VoG Raid Set',
+        armorSetName: 'VoG Raid Set',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 182, Health: 54, Class: 78, Grenade: 60, Super: 100, Melee: 68 },
         armorMods: {
           helmet: 'Solar Siphon\nHeavy Ammo Finder',
@@ -1479,12 +1554,12 @@
       {
         id: 'konner-2',
         player: 'Konner',
-        name: 'Liar’s Handshake Prismatic Punch',
+        name: 'Liar\u2019s Handshake Prismatic Punch',
         purpose: 'Boss DPS - Close',
         subclass: 'Prismatic',
         super: 'Silkstrike',
-        abilities: { classAbility: 'Gambler’s Dodge', movement: 'Triple Jump', melee: 'Combination Blow', grenade: 'Grapple' },
-        aspects: ['Stylehunter', 'Winter’s Shroud', 'Ascension'],
+        abilities: { classAbility: 'Gambler\u2019s Dodge', movement: 'Triple Jump', melee: 'Combination Blow', grenade: 'Grapple' },
+        aspects: ['Stylehunter', 'Winter\u2019s Shroud', 'Ascension'],
         fragments: ['Facet of Courage', 'Facet of Dawn', 'Facet of Protection', 'Facet of Purpose', 'Facet of Hope'],
         artifact: 'Shieldcrush, Horde Shuttle, Unraveling Orbs',
         weapons: {
@@ -1492,8 +1567,9 @@
           secondary: { name: 'Indebted Kindness', element: 'Arc', exotic: false, perks: 'Lead from Gold / Voltshot' },
           heavy: { name: 'Tractor Cannon', element: 'Void', exotic: true, perks: 'Repulsor Force' }
         },
-        exoticArmor: 'Liar’s Handshake',
-        armorSet: '4-Piece CODA',
+        exoticArmor: 'Liar\u2019s Handshake',
+        armorSetName: 'CODA Armor',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 148, Health: 68, Class: 85, Grenade: 74, Super: 92, Melee: 100 },
         armorMods: {
           helmet: 'Harmonic Siphon\nHands-On',
@@ -1515,8 +1591,8 @@
         purpose: 'Grandmaster/Ultimate',
         subclass: 'Void',
         super: 'Shadowshot: Deadfall',
-        abilities: { classAbility: 'Gambler’s Dodge', movement: 'Triple Jump', melee: 'Snare Bomb', grenade: 'Vortex Grenade' },
-        aspects: ['Stylish Executioner', 'Trapper’s Ambush', 'Vanishing Step'],
+        abilities: { classAbility: 'Gambler\u2019s Dodge', movement: 'Triple Jump', melee: 'Snare Bomb', grenade: 'Vortex Grenade' },
+        aspects: ['Stylish Executioner', 'Trapper\u2019s Ambush', 'Vanishing Step'],
         fragments: ['Echo of Undermining', 'Echo of Cessation', 'Echo of Remnants', 'Echo of Obscurity', 'Echo of Starvation'],
         artifact: 'Expanding Abyss, Void Hegemony',
         weapons: {
@@ -1524,8 +1600,9 @@
           secondary: { name: 'Graviton Lance', element: 'Void', exotic: true, perks: 'Black Hole' },
           heavy: { name: 'Edge Transit', element: 'Void', exotic: false, perks: 'Envious Assassin / Bait and Switch' }
         },
-        exoticArmor: 'Gyrfalcon’s Hauberk',
-        armorSet: '4-Piece Descending Echo',
+        exoticArmor: 'Gyrfalcon\u2019s Hauberk',
+        armorSetName: 'Descending Echo',
+        armorSetPieces: 'Complete 4 Piece',
         stats: { Weapons: 152, Health: 76, Class: 90, Grenade: 82, Super: 94, Melee: 55 },
         armorMods: {
           helmet: 'Void Siphon\nHeavy Ammo Finder',
@@ -1551,28 +1628,28 @@
     ];
 
     const ARMOR_SETS = [
-      { name: 'Vault of Glass (VoG) Raid Set', pieces: '4-Piece', bonus: 'Oracle disruption & Super energy synergy across Raid encounters.', status: 'Active Rotation ✅' },
-      { name: 'Descending Echo (Grasp of Avarice)', pieces: '4-Piece', bonus: 'Artifice extra stat slots for high Weapons + Super distributions.', status: 'In Progress' },
-      { name: 'CODA Armor (Prophecy)', pieces: '4-Piece', bonus: 'Strong stat spread for Prismatic, Arc, and Stasis builds.', status: 'In Progress' },
-      { name: 'Seventh Seraph Armor', pieces: '4-Piece', bonus: 'Reliable stat spikes for Solar & Heavy DPS loadouts.', status: 'In Progress' }
+      { name: 'Vault of Glass (VoG) Raid Set', pieces: 'Complete 4 Piece', bonus: 'Oracle disruption & Super energy synergy across Raid encounters.', status: 'Active Rotation' },
+      { name: 'Descending Echo (Grasp of Avarice)', pieces: 'Complete 4 Piece / Split 2 Piece', bonus: 'Artifice extra stat slots for high Weapons + Super distributions.', status: 'In Progress' },
+      { name: 'CODA Armor (Prophecy)', pieces: 'Complete 4 Piece', bonus: 'Strong stat spread for Prismatic, Arc, and Stasis builds.', status: 'In Progress' },
+      { name: 'Seventh Seraph Armor', pieces: 'Split 2 Piece', bonus: 'Reliable stat spikes for Solar & Heavy DPS loadouts.', status: 'In Progress' }
     ];
 
     const GODROLL_WEAPONS = [
-      { weapon: 'Truth', slot: 'Heavy (Void Rocket)', element: 'Void', perks: 'Prototype Trueseeker • Tripod (3 in mag) • Catalyst', note: 'High-consistency rocket rotation' },
-      { weapon: 'Edge Transit', slot: 'Heavy (Void GL)', element: 'Void', perks: 'Hard Launch • Spike Grenades • Envious Assassin • Bait and Switch', note: 'Premier Prismatic dump heavy' },
-      { weapon: 'Apex Predator', slot: 'Heavy (Solar Rocket)', element: 'Solar', perks: 'Quick Launch • Impact Casing • Reconstruction • Bait and Switch', note: 'Craftable Solar DPS staple' },
-      { weapon: 'Still Hunt', slot: 'Special (Solar Sniper)', element: 'Solar', perks: 'Cayde’s Retribution • Golden Munitions', note: 'Pairs cleanly with Golden Gun & Prismatic swaps' }
+      { weapon: 'Truth', slot: 'Heavy (Void Rocket)', element: 'Void', perks: 'Prototype Trueseeker \u2022 Tripod (3 in mag) \u2022 Catalyst', note: 'High-consistency rocket rotation' },
+      { weapon: 'Edge Transit', slot: 'Heavy (Void GL)', element: 'Void', perks: 'Hard Launch \u2022 Spike Grenades \u2022 Envious Assassin \u2022 Bait and Switch', note: 'Premier Prismatic dump heavy' },
+      { weapon: 'Apex Predator', slot: 'Heavy (Solar Rocket)', element: 'Solar', perks: 'Quick Launch \u2022 Impact Casing \u2022 Reconstruction \u2022 Bait and Switch', note: 'Craftable Solar DPS staple' },
+      { weapon: 'Still Hunt', slot: 'Special (Solar Sniper)', element: 'Solar', perks: 'Cayde\u2019s Retribution \u2022 Golden Munitions', note: 'Pairs cleanly with Golden Gun & Prismatic swaps' }
     ];
 
     const EXOTIC_CATALYSTS = [
-      { exotic: 'Truth', effect: '+1 Magazine Capacity (Tripod — 3 Rockets per mag)', completed: true, note: 'Completed' },
+      { exotic: 'Truth', effect: '+1 Magazine Capacity (Tripod \u2014 3 Rockets per mag)', completed: true, note: 'Completed' },
       { exotic: 'Tractor Cannon', effect: 'Deeper Pockets (7 in the mag)', completed: true, note: 'Completed' },
-      { exotic: 'The Lament', effect: 'Banshee’s Wail & healing efficiency', completed: true, note: 'Completed' },
+      { exotic: 'The Lament', effect: 'Banshee\u2019s Wail & healing efficiency', completed: true, note: 'Completed' },
       { exotic: 'Still Hunt', effect: 'Golden Gun ammo & precision synergy', completed: false, note: 'In progress' }
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE (INITIALIZED AFTER ALL CONSTANTS & NORMALIZERS)
+    // 2. APPLICATION STATE
     // =========================================================================
     function loadState() {
       try {
@@ -1601,7 +1678,7 @@
 
     let appState = loadState();
     let currentView = 'builds';
-    let selectedRosterFilter = 'All'; // 'All' | 'Ty' | 'Karson' | 'Konner'
+    let selectedRosterFilter = 'All';
     let selectedSubclassFilter = 'All';
     let buildSearchQuery = '';
     let selectedRankingTimer = 'Well Timer (30s)';
@@ -1676,7 +1753,7 @@
     }
 
     // =========================================================================
-    // 3. ROSTER TABS, DRAWER & NAVIGATION
+    // 3. ROSTER TABS, DRAWER AND NAVIGATION
     // =========================================================================
     function setRosterFilter(rosterName) {
       selectedRosterFilter = ['All', 'Ty', 'Karson', 'Konner'].includes(rosterName) ? rosterName : 'All';
@@ -1740,10 +1817,10 @@
       });
 
       const scopeLabel = selectedRosterFilter === 'All'
-        ? 'All Guardians (Ty • Karson • Konner)'
+        ? 'All Guardians (Ty \u2022 Karson \u2022 Konner)'
         : `${selectedRosterFilter} (${getGuardianClass(selectedRosterFilter)})`;
       const subtitles = {
-        builds: `${scopeLabel} • Dual DPS Timers on Every Card • Inspect for Edit`,
+        builds: `${scopeLabel} \u2022 Dual DPS Timers on Every Card \u2022 Inspect for Edit`,
         rankings: `Top 5 DPS Runs Leaderboard (${scopeLabel})`,
         fireteam: '3-Loadout Combined Boss DPS Planner',
         todos: 'Fireteam Build Crafting, Catalyst & Vault Checklist',
@@ -1757,7 +1834,7 @@
     }
 
     // =========================================================================
-    // 4. BUILDS VIEW (NO EDIT BUTTON ON CARDS — INSPECT ONLY)
+    // 4. BUILDS VIEW (DUAL DPS TIMERS ON CARDS + INSPECT ONLY)
     // =========================================================================
     function renderBuildsView() {
       const rosterPool = getRosterFilteredBuilds();
@@ -1772,6 +1849,8 @@
           b.guardianClass.toLowerCase().includes(q) ||
           b.subclass.toLowerCase().includes(q) ||
           b.exoticArmor.toLowerCase().includes(q) ||
+          b.armorSetName.toLowerCase().includes(q) ||
+          b.armorSetPieces.toLowerCase().includes(q) ||
           b.weapons.heavy.name.toLowerCase().includes(q) ||
           b.weapons.primary.name.toLowerCase().includes(q) ||
           b.weapons.secondary.name.toLowerCase().includes(q) ||
@@ -1790,13 +1869,13 @@
                   ? rosterPool.length
                   : rosterPool.filter(b => b.subclass === subName).length;
                 return `
-                  <button type="button" onclick="selectedSubclassFilter='${subName}'; renderCurrentView();"
+                  <button type="button" onclick="selectedSubclassFilter='${escapeJsSingle(subName)}'; renderCurrentView();"
                     class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition flex items-center gap-1.5 ${
                       active
                         ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
                         : 'bg-d2-card text-slate-300 hover:bg-d2-hover border border-d2-border'
                     }">
-                    <span>${subName}</span>
+                    <span>${escapeHtml(subName)}</span>
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'}">${count}</span>
                   </button>
                 `;
@@ -1804,11 +1883,11 @@
             </div>
 
             <div class="relative w-full md:w-80">
-              <input type="text" value="${buildSearchQuery.replace(/"/g, '&quot;')}" oninput="buildSearchQuery=this.value; renderCurrentView();"
-                placeholder="Search build, class, exotic, weapon..."
+              <input type="text" value="${escapeHtml(buildSearchQuery)}" oninput="buildSearchQuery=this.value; renderCurrentView();"
+                placeholder="Search build, class, exotic, set, weapon..."
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl pl-9 pr-4 py-2 text-xs text-white outline-none transition" />
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
               </svg>
             </div>
           </div>
@@ -1816,7 +1895,7 @@
           <!-- Build Cards Grid -->
           ${filtered.length === 0 ? `
             <div class="bg-d2-panel border border-d2-border rounded-2xl p-12 text-center">
-              <p class="text-slate-400 text-sm mb-3">No builds matched your current filter for <span class="text-white font-semibold">${selectedRosterFilter}</span>.</p>
+              <p class="text-slate-400 text-sm mb-3">No builds matched your current filter for <span class="text-white font-semibold">${escapeHtml(selectedRosterFilter)}</span>.</p>
               <button type="button" onclick="openNewBuildModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">+ Create New Build</button>
             </div>
           ` : `
@@ -1834,22 +1913,26 @@
                       <!-- Top Badges -->
                       <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2 flex-wrap">
-                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider border ${getPlayerBadgeStyle(build.player)}">${build.player.toUpperCase()} • ${build.guardianClass}</span>
-                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${build.subclass}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider border ${getPlayerBadgeStyle(build.player)}">${escapeHtml(build.player.toUpperCase())} &bull; ${escapeHtml(build.guardianClass)}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${escapeHtml(build.subclass)}</span>
                         </div>
-                        <span class="text-[11px] text-slate-400 font-medium text-right">${build.purpose}</span>
+                        <span class="text-[11px] text-slate-400 font-medium text-right">${escapeHtml(build.purpose)}</span>
                       </div>
 
                       <!-- Title & Super -->
-                      <h3 onclick="openInspectModal('${build.id}')" class="font-d2 text-xl font-bold text-white group-hover:text-d2-exotic uppercase tracking-wide cursor-pointer transition mb-1">
-                        ${build.name}
+                      <h3 onclick="openInspectModal('${escapeJsSingle(build.id)}')" class="font-d2 text-xl font-bold text-white group-hover:text-d2-exotic uppercase tracking-wide cursor-pointer transition mb-1">
+                        ${escapeHtml(build.name)}
                       </h3>
-                      <p class="text-xs text-slate-400 mb-3.5">Super: <span class="text-slate-200 font-medium">${build.super}</span> • <span class="text-sky-300 font-medium">${(build.fragments || []).length} Fragments</span></p>
+                      <p class="text-xs text-slate-400 mb-3.5">Super: <span class="text-slate-200 font-medium">${escapeHtml(build.super)}</span> &bull; <span class="text-sky-300 font-medium">${(build.fragments || []).length} Fragments</span></p>
 
-                      <!-- Exotic Armor -->
-                      <div class="exotic-card rounded-xl px-3 py-2 flex items-center justify-between gap-2 mb-3">
+                      <!-- Exotic Armor & Armor Set -->
+                      <div class="exotic-card rounded-xl px-3 py-2 flex items-center justify-between gap-2 mb-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-d2-exotic shrink-0">Exotic Armor</span>
-                        <span class="text-xs font-bold text-amber-100 truncate">${build.exoticArmor}</span>
+                        <span class="text-xs font-bold text-amber-100 truncate">${escapeHtml(build.exoticArmor)}</span>
+                      </div>
+                      <div class="rounded-xl bg-d2-bg/70 border border-d2-border px-3 py-1.5 flex items-center justify-between gap-2 mb-3">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 shrink-0">Armor Set</span>
+                        <span class="text-[11px] font-semibold text-slate-200 truncate">${escapeHtml(formatArmorSetBadge(build.armorSetName, build.armorSetPieces))}</span>
                       </div>
 
                       <!-- Weapons with Element Badge & Exotic Indicator -->
@@ -1861,10 +1944,10 @@
                             <div class="flex items-center justify-between gap-2 text-xs">
                               <div class="flex items-center gap-1.5 min-w-0">
                                 <span class="text-[10px] font-bold uppercase text-slate-500 w-7 shrink-0">${label}</span>
-                                <span class="truncate font-medium ${w.exotic ? 'text-d2-exotic font-semibold' : 'text-slate-200'}">${w.name}</span>
-                                ${w.exotic ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">EXO</span>' : ''}
+                                <span class="truncate font-medium ${w.exotic ? 'text-d2-exotic font-semibold' : 'text-slate-200'}">${escapeHtml(w.name)}</span>
+                                ${w.exotic ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">EXO</span>' : ''}
                               </div>
-                              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${getElementBadgeStyle(w.element)}">${w.element}</span>
+                              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${getElementBadgeStyle(w.element)}">${escapeHtml(w.element)}</span>
                             </div>
                           `;
                         }).join('')}
@@ -1873,15 +1956,15 @@
                       <!-- Top 3 Stats -->
                       <div class="text-[11px] text-slate-400 bg-d2-bg/50 border border-d2-border/70 rounded-lg px-3 py-1.5 mb-3.5">
                         <span class="text-slate-500 font-semibold">Top Stats:</span>
-                        <span class="text-slate-200">${getTop3StatsString(build.stats)}</span>
+                        <span class="text-slate-200">${escapeHtml(getTop3StatsString(build.stats))}</span>
                       </div>
 
                       <!-- Dual DPS Test Lab Timers Displayed Directly on the Front of Each Card -->
                       <div class="grid grid-cols-2 gap-2 mb-4">
                         <div class="p-2.5 rounded-xl bg-d2-card border border-amber-400/30">
                           <div class="flex items-center justify-between gap-1 text-[10px] font-bold uppercase text-amber-300">
-                            <span class="truncate">Lab 1 • ${lab1.preset}</span>
-                            <span class="font-mono text-amber-200 shrink-0">${lab1.seconds}s</span>
+                            <span class="truncate">Lab 1 &bull; ${escapeHtml(lab1.preset)}</span>
+                            <span class="font-mono text-amber-200 shrink-0">${escapeHtml(lab1.seconds)}s</span>
                           </div>
                           <div class="font-d2 text-base font-extrabold text-emerald-400 mt-0.5">${formatNumber(lab1.totalDamage)}</div>
                           <div class="text-[10px] text-slate-400">${formatNumber(dps1)} DPS</div>
@@ -1889,22 +1972,22 @@
 
                         <div class="p-2.5 rounded-xl bg-d2-card border border-sky-400/30">
                           <div class="flex items-center justify-between gap-1 text-[10px] font-bold uppercase text-sky-300">
-                            <span class="truncate">${lab2 ? `Lab 2 • ${lab2.preset}` : 'Lab 2 • Standby'}</span>
-                            <span class="font-mono text-sky-200 shrink-0">${lab2 ? `${lab2.seconds}s` : '—'}</span>
+                            <span class="truncate">${lab2 ? `Lab 2 &bull; ${escapeHtml(lab2.preset)}` : 'Lab 2 &bull; Standby'}</span>
+                            <span class="font-mono text-sky-200 shrink-0">${lab2 ? `${escapeHtml(lab2.seconds)}s` : '&mdash;'}</span>
                           </div>
                           <div class="font-d2 text-base font-extrabold ${lab2 ? 'text-sky-300' : 'text-slate-500'} mt-0.5">
                             ${lab2 ? formatNumber(lab2.totalDamage) : 'Not Logged'}
                           </div>
-                          <div class="text-[10px] text-slate-400">${lab2 ? `${formatNumber(dps2)} DPS` : 'Open Inspect to add'}</div>
+                          <div class="text-[10px] text-slate-400">${lab2 ? `${formatNumber(dps2)} DPS` : 'Open Inspect to view'}</div>
                         </div>
                       </div>
                     </div>
 
-                    <!-- Card Footer: Inspect Button Only (Edit lives inside Inspect modal header) -->
+                    <!-- Card Footer: Inspect Button Only -->
                     <div class="pt-3 border-t border-d2-border flex items-center justify-end">
-                      <button type="button" onclick="openInspectModal('${build.id}')"
+                      <button type="button" onclick="openInspectModal('${escapeJsSingle(build.id)}')"
                         class="w-full py-2 px-4 rounded-xl bg-d2-card hover:bg-amber-500 text-slate-200 hover:text-slate-950 border border-d2-border hover:border-amber-400 text-xs font-bold uppercase tracking-wider transition text-center">
-                        Inspect Loadout & DPS
+                        Inspect Loadout &amp; DPS
                       </button>
                     </div>
                   </article>
@@ -1936,7 +2019,8 @@
               subclass: build.subclass,
               super: build.super,
               exoticArmor: build.exoticArmor,
-              heavyWeapon: build.weapons?.heavy?.name || '—',
+              armorSetBadge: formatArmorSetBadge(build.armorSetName, build.armorSetPieces),
+              heavyWeapon: build.weapons?.heavy?.name || '&mdash;',
               heavyElement: build.weapons?.heavy?.element || 'Void',
               heavyExotic: Boolean(build.weapons?.heavy?.exotic),
               top3Stats: getTop3StatsString(build.stats),
@@ -1944,7 +2028,7 @@
               seconds,
               totalDamage,
               dps: Math.round(totalDamage / seconds),
-              buffs: test.buffs || '—'
+              buffs: test.buffs || '&mdash;'
             });
           }
         });
@@ -1963,22 +2047,22 @@
           <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <h2 class="font-d2 text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
-                <span>🏆</span> Top 5 DPS Runs (${selectedRosterFilter}) — ${selectedRankingTimer}
+                <span>&#127942;</span> Top 5 DPS Runs (${escapeHtml(selectedRosterFilter)}) &mdash; ${escapeHtml(selectedRankingTimer)}
               </h2>
-              <p class="text-xs text-slate-400 mt-1">Automatically ranks the top 5 highest Total Damage runs across DPS Test Lab 1 & Lab 2 for the active timer.</p>
+              <p class="text-xs text-slate-400 mt-1">Automatically ranks the top 5 highest Total Damage runs across DPS Test Lab 1 &amp; Lab 2 for the active timer.</p>
             </div>
 
             <div class="flex flex-wrap gap-2">
               ${presets.map(p => {
                 const active = selectedRankingTimer === p;
                 return `
-                  <button type="button" onclick="selectedRankingTimer='${p}'; renderCurrentView();"
+                  <button type="button" onclick="selectedRankingTimer='${escapeJsSingle(p)}'; renderCurrentView();"
                     class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                       active
                         ? 'bg-d2-exotic text-slate-950 shadow-lg shadow-amber-500/20'
                         : 'bg-d2-card text-slate-300 hover:bg-d2-hover border border-d2-border'
                     }">
-                    ${p}
+                    ${escapeHtml(p)}
                   </button>
                 `;
               }).join('')}
@@ -1997,47 +2081,48 @@
                     <th class="py-3.5 px-4">DPS</th>
                     <th class="py-3.5 px-4">Timer</th>
                     <th class="py-3.5 px-4">Subclass / Super</th>
-                    <th class="py-3.5 px-4">Exotic Armor & Heavy</th>
+                    <th class="py-3.5 px-4">Exotic Armor &amp; Heavy</th>
                     <th class="py-3.5 px-4">Top 3 Stats</th>
-                    <th class="py-3.5 px-4">Buffs & Debuffs</th>
+                    <th class="py-3.5 px-4">Buffs &amp; Debuffs</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-d2-border/60 text-xs">
                   ${top5.length === 0 ? `
                     <tr>
                       <td colspan="10" class="py-12 text-center text-slate-400">
-                        No DPS runs logged for <span class="text-white font-semibold">${selectedRankingTimer}</span> yet. Inspect a build to log a run!
+                        No DPS runs logged for <span class="text-white font-semibold">${escapeHtml(selectedRankingTimer)}</span> yet. Inspect a build and use Edit Build &amp; DPS to log a run.
                       </td>
                     </tr>
                   ` : top5.map((row, idx) => {
                     const rank = idx + 1;
-                    const medal = rank === 1 ? '🥇 #1' : rank === 2 ? '🥈 #2' : rank === 3 ? '🥉 #3' : `#${rank}`;
+                    const medal = rank === 1 ? '&#129351; #1' : rank === 2 ? '&#129352; #2' : rank === 3 ? '&#129353; #3' : `#${rank}`;
                     const sub = getSubclassStyle(row.subclass);
                     return `
                       <tr class="${rank === 1 ? 'bg-amber-500/[0.06]' : 'hover:bg-d2-card/60'} transition">
                         <td class="py-3.5 px-4 text-center font-d2 font-extrabold text-base ${rank === 1 ? 'text-amber-300' : 'text-slate-200'}">${medal}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${getPlayerBadgeStyle(row.player)}">${row.player}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${getPlayerBadgeStyle(row.player)}">${escapeHtml(row.player)}</span>
                         </td>
                         <td class="py-3.5 px-4">
-                          <button type="button" onclick="openInspectModal('${row.buildId}')" class="font-bold text-white hover:text-d2-exotic underline decoration-slate-600 hover:decoration-amber-400 text-left">
-                            ${row.buildName}
+                          <button type="button" onclick="openInspectModal('${escapeJsSingle(row.buildId)}')" class="font-bold text-white hover:text-d2-exotic underline decoration-slate-600 hover:decoration-amber-400 text-left">
+                            ${escapeHtml(row.buildName)}
                           </button>
-                          <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${row.labLabel}</span>
+                          <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${escapeHtml(row.labLabel)}</span>
                         </td>
                         <td class="py-3.5 px-4 font-d2 text-lg font-extrabold text-emerald-400 whitespace-nowrap">${formatNumber(row.totalDamage)}</td>
                         <td class="py-3.5 px-4 font-semibold text-sky-300 whitespace-nowrap">${formatNumber(row.dps)}/s</td>
-                        <td class="py-3.5 px-4 font-mono text-slate-300 whitespace-nowrap">${row.seconds}s</td>
+                        <td class="py-3.5 px-4 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(row.seconds)}s</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${row.subclass}</span>
-                          <div class="text-[11px] text-slate-400 mt-0.5">${row.super}</div>
+                          <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${escapeHtml(row.subclass)}</span>
+                          <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(row.super)}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                          <div class="text-amber-300 font-semibold">${row.exoticArmor}</div>
-                          <div class="text-[11px] ${row.heavyExotic ? 'text-d2-exotic font-semibold' : 'text-slate-300'}">${row.heavyWeapon} (${row.heavyElement})</div>
+                          <div class="text-amber-300 font-semibold">${escapeHtml(row.exoticArmor)}</div>
+                          <div class="text-[10px] text-sky-300">${escapeHtml(row.armorSetBadge)}</div>
+                          <div class="text-[11px] ${row.heavyExotic ? 'text-d2-exotic font-semibold' : 'text-slate-300'}">${escapeHtml(row.heavyWeapon)} (${escapeHtml(row.heavyElement)})</div>
                         </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-200">${row.top3Stats}</td>
-                        <td class="py-3.5 px-4 text-slate-300 max-w-[240px]">${row.buffs}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-200">${escapeHtml(row.top3Stats)}</td>
+                        <td class="py-3.5 px-4 text-slate-300 max-w-[240px]">${escapeHtml(row.buffs)}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -2050,7 +2135,7 @@
     }
 
     // =========================================================================
-    // 6. CHARACTER INSPECT MODAL (EDIT BUILD & DPS EXCLUSIVE HEADER ACTION)
+    // 6. CHARACTER INSPECT MODAL (READ-ONLY DUAL DPS TEST LABS TAB)
     // =========================================================================
     function openInspectModal(buildId) {
       const target = appState.builds.find(b => b.id === buildId);
@@ -2088,7 +2173,7 @@
       const modalEl = safeEl('deleteBuildModal');
       if (nameEl) nameEl.textContent = build.name;
       if (badgeEl) {
-        badgeEl.textContent = `${build.player.toUpperCase()} • ${build.guardianClass.toUpperCase()}`;
+        badgeEl.textContent = `${build.player.toUpperCase()} \u2022 ${build.guardianClass.toUpperCase()}`;
         badgeEl.className = `px-2 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0 border ${getPlayerBadgeStyle(build.player)}`;
       }
       if (modalEl) modalEl.classList.remove('hidden');
@@ -2113,28 +2198,6 @@
       showToast(`Deleted "${removedName}" and recalculated Top 5 Rankings.`, 'warn');
     }
 
-    function saveQuickDpsFromInspect(event) {
-      event.preventDefault();
-      const build = appState.builds.find(b => b.id === inspectBuildId);
-      if (!build) return;
-
-      const labSlot = parseInt(safeEl('inspectLabSlot')?.value || '0', 10) || 0;
-      const preset = safeEl('inspectDpsPreset')?.value || 'Well Timer (30s)';
-      const seconds = parseFloat(safeEl('inspectDpsSeconds')?.value || '30') || 30;
-      const totalDamage = parseInt(safeEl('inspectDpsDamage')?.value || '0', 10) || 0;
-      const buffs = (safeEl('inspectDpsBuffs')?.value || '').trim() || 'Standard Buffs';
-
-      if (!Array.isArray(build.dpsTests)) build.dpsTests = [];
-      build.dpsTests[labSlot] = { preset, seconds, totalDamage, buffs };
-
-      saveState();
-      renderInspectModalContent();
-      if (currentView === 'builds' || currentView === 'rankings') {
-        renderCurrentView();
-      }
-      showToast(`Updated DPS Test Lab ${labSlot + 1} (${formatNumber(totalDamage)} dmg)!`, 'gold');
-    }
-
     function renderInspectModalContent() {
       const build = appState.builds.find(b => b.id === inspectBuildId);
       if (!build) return;
@@ -2146,11 +2209,11 @@
       const body = safeEl('inspectModalBody');
 
       if (badgeEl) {
-        badgeEl.textContent = `${build.player.toUpperCase()} • ${build.guardianClass.toUpperCase()}`;
+        badgeEl.textContent = `${build.player.toUpperCase()} \u2022 ${build.guardianClass.toUpperCase()}`;
         badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider border shrink-0 ${getPlayerBadgeStyle(build.player)}`;
       }
       if (nameEl) nameEl.textContent = build.name;
-      if (metaEl) metaEl.textContent = `${build.guardianClass} • ${build.subclass} • ${build.super} • ${build.purpose}`;
+      if (metaEl) metaEl.textContent = `${build.guardianClass} \u2022 ${build.subclass} \u2022 ${build.super} \u2022 ${build.purpose}`;
       if (dimEl) dimEl.href = build.dimUrl || 'https://app.destinyitemmanager.com/';
 
       document.querySelectorAll('.inspect-tab-btn').forEach(btn => {
@@ -2171,9 +2234,9 @@
             <!-- Subclass & Weapons -->
             <div class="space-y-3">
               <div class="p-4 rounded-xl border ${sub.bg} ${sub.border}">
-                <div class="text-[10px] font-bold uppercase tracking-widest ${sub.color}">${build.guardianClass} • Subclass & Super</div>
-                <div class="font-d2 text-xl font-bold text-white mt-0.5">${sub.icon} ${build.subclass} — ${build.super}</div>
-                <div class="text-xs text-slate-300 mt-1">Artifact Perks: ${build.artifact || 'Standard'}</div>
+                <div class="text-[10px] font-bold uppercase tracking-widest ${sub.color}">${escapeHtml(build.guardianClass)} &bull; Subclass &amp; Super</div>
+                <div class="font-d2 text-xl font-bold text-white mt-0.5">${sub.icon} ${escapeHtml(build.subclass)} &mdash; ${escapeHtml(build.super)}</div>
+                <div class="text-xs text-slate-300 mt-1">Artifact Perks: ${escapeHtml(build.artifact || 'Standard')}</div>
               </div>
 
               <div class="space-y-2">
@@ -2183,14 +2246,14 @@
                   return `
                     <div class="p-3 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'}">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot}</span>
+                        <span class="text-[10px] font-bold uppercase ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${escapeHtml(slot)}</span>
                         <div class="flex items-center gap-1.5">
-                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${w.element}</span>
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${escapeHtml(w.element)}</span>
                           ${w.exotic ? '<span class="text-[10px] font-extrabold text-d2-exotic">EXOTIC</span>' : ''}
                         </div>
                       </div>
-                      <div class="text-sm font-bold text-white mt-1">${w.name}</div>
-                      <div class="text-[11px] text-slate-300 mt-0.5">${w.perks || ''}</div>
+                      <div class="text-sm font-bold text-white mt-1">${escapeHtml(w.name)}</div>
+                      <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(w.perks || '')}</div>
                     </div>
                   `;
                 }).join('')}
@@ -2207,8 +2270,8 @@
                     return `
                       <div>
                         <div class="flex justify-between text-xs mb-1">
-                          <span class="font-semibold text-slate-300">${statName}</span>
-                          <span class="font-bold ${val >= 100 ? 'text-amber-300' : 'text-white'}">${val}</span>
+                          <span class="font-semibold text-slate-300">${escapeHtml(statName)}</span>
+                          <span class="font-bold ${val >= 100 ? 'text-amber-300' : 'text-white'}">${escapeHtml(val)}</span>
                         </div>
                         <div class="w-full h-2 bg-d2-bg rounded-full overflow-hidden">
                           <div class="h-full ${val >= 100 ? 'bg-amber-400' : 'bg-sky-400'}" style="width: ${pct}%"></div>
@@ -2219,7 +2282,7 @@
                 </div>
               </div>
               <div class="mt-4 pt-3 border-t border-d2-border text-xs text-slate-400">
-                Armor Set Target: <span class="text-slate-200 font-semibold">${build.armorSet || 'Custom'}</span>
+                Armor Set Bonus: <span class="text-slate-200 font-semibold">${escapeHtml(formatArmorSetBadge(build.armorSetName, build.armorSetPieces))}</span>
               </div>
             </div>
 
@@ -2228,7 +2291,7 @@
               <div class="exotic-card rounded-xl p-4 space-y-3">
                 <div>
                   <div class="text-[10px] font-bold uppercase tracking-widest text-d2-exotic">Equipped Exotic Armor</div>
-                  <div class="font-d2 text-xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
+                  <div class="font-d2 text-xl font-bold text-white mt-0.5">${escapeHtml(build.exoticArmor)}</div>
                 </div>
                 <div class="pt-2 border-t border-amber-400/20 space-y-2">
                   <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">Equipped Armor Mods</div>
@@ -2236,11 +2299,11 @@
                     <div class="p-2.5 rounded-lg bg-black/35 border border-amber-400/15 space-y-1.5">
                       <div class="text-[11px] font-bold text-amber-200 flex items-center gap-1.5">
                         <span>${row.icon}</span>
-                        <span>${row.piece}</span>
+                        <span>${escapeHtml(row.piece)}</span>
                       </div>
                       <div class="flex flex-wrap gap-1.5">
                         ${row.items.map(modName => `
-                          <span class="px-2 py-0.5 rounded-md bg-d2-panel/90 border border-d2-border text-[11px] text-slate-100">${modName}</span>
+                          <span class="px-2 py-0.5 rounded-md bg-d2-panel/90 border border-d2-border text-[11px] text-slate-100">${escapeHtml(modName)}</span>
                         `).join('')}
                       </div>
                     </div>
@@ -2253,10 +2316,10 @@
                 ${(build.dpsTests || []).map((t, i) => `
                   <div class="p-3 rounded-lg bg-d2-card border border-d2-border">
                     <div class="flex justify-between items-center text-xs">
-                      <span class="font-bold text-amber-300">Lab ${i + 1}: ${t.preset} (${t.seconds}s)</span>
+                      <span class="font-bold text-amber-300">Lab ${i + 1}: ${escapeHtml(t.preset)} (${escapeHtml(t.seconds)}s)</span>
                       <span class="font-d2 text-lg font-extrabold text-emerald-400">${formatNumber(t.totalDamage)}</span>
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-1">${t.buffs || 'No extra buffs noted'}</div>
+                    <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(t.buffs || 'No extra buffs noted')}</div>
                   </div>
                 `).join('')}
               </div>
@@ -2270,25 +2333,25 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-slide">
             <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <h4 class="font-d2 text-lg font-bold text-white uppercase">Abilities & Super</h4>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-d2-card text-amber-300 border border-d2-border">${build.player} • ${build.guardianClass}</span>
+                <h4 class="font-d2 text-lg font-bold text-white uppercase">Abilities &amp; Super</h4>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-d2-card text-amber-300 border border-d2-border">${escapeHtml(build.player)} &bull; ${escapeHtml(build.guardianClass)}</span>
               </div>
               <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Element / Super</span><span class="font-bold text-white">${build.subclass} — ${build.super}</span></div>
-                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Class Ability</span><span class="font-bold text-white">${build.abilities?.classAbility || '—'}</span></div>
-                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Jump / Movement</span><span class="font-bold text-white">${build.abilities?.movement || '—'}</span></div>
-                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Melee / Grenade</span><span class="font-bold text-white">${build.abilities?.melee || '—'} • ${build.abilities?.grenade || '—'}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Element / Super</span><span class="font-bold text-white">${escapeHtml(build.subclass)} &mdash; ${escapeHtml(build.super)}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Class Ability</span><span class="font-bold text-white">${escapeHtml(build.abilities?.classAbility || '&mdash;')}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Jump / Movement</span><span class="font-bold text-white">${escapeHtml(build.abilities?.movement || '&mdash;')}</span></div>
+                <div class="p-3 rounded-lg bg-d2-card"><span class="text-slate-400 block">Melee / Grenade</span><span class="font-bold text-white">${escapeHtml(build.abilities?.melee || '&mdash;')} &bull; ${escapeHtml(build.abilities?.grenade || '&mdash;')}</span></div>
               </div>
             </div>
             <div class="bg-d2-panel border border-d2-border rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <h4 class="font-d2 text-lg font-bold text-white uppercase">Aspects, Fragments & Artifact</h4>
+                <h4 class="font-d2 text-lg font-bold text-white uppercase">Aspects, Fragments &amp; Artifact</h4>
                 <span class="text-[11px] font-bold text-sky-300">${frags.length} / ${slotCap} Slots (Max 5)</span>
               </div>
               <div>
                 <div class="text-xs font-bold text-purple-300 mb-1.5">Aspects</div>
                 <div class="flex flex-wrap gap-2">
-                  ${(build.aspects || []).map(a => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-purple-400/30 text-xs font-semibold text-purple-200">${a}</span>`).join('')}
+                  ${(build.aspects || []).map(a => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-purple-400/30 text-xs font-semibold text-purple-200">${escapeHtml(a)}</span>`).join('')}
                 </div>
               </div>
               <div>
@@ -2297,7 +2360,7 @@
                   ${Array.from({ length: MAX_FRAGMENTS_ALLOWED }, (_, idx) => {
                     const frag = frags[idx];
                     return frag
-                      ? `<div class="px-3 py-1.5 rounded-lg bg-d2-card border border-sky-400/30 text-xs text-sky-100"><span class="font-bold text-sky-300">Slot ${idx + 1}:</span> ${frag}</div>`
+                      ? `<div class="px-3 py-1.5 rounded-lg bg-d2-card border border-sky-400/30 text-xs text-sky-100"><span class="font-bold text-sky-300">Slot ${idx + 1}:</span> ${escapeHtml(frag)}</div>`
                       : `<div class="px-3 py-1.5 rounded-lg bg-d2-bg/60 border border-dashed border-d2-border text-[11px] text-slate-500">Slot ${idx + 1}: Open</div>`;
                   }).join('')}
                 </div>
@@ -2305,7 +2368,7 @@
               <div>
                 <div class="text-xs font-bold text-amber-300 mb-1.5">Artifact Perks</div>
                 <div class="flex flex-wrap gap-2">
-                  ${(build.artifact ? build.artifact.split(',').map(p => p.trim()).filter(Boolean) : ['None']).map(p => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-amber-400/30 text-xs text-amber-200">${p}</span>`).join('')}
+                  ${(build.artifact ? build.artifact.split(',').map(p => p.trim()).filter(Boolean) : ['None']).map(p => `<span class="px-3 py-1 rounded-lg bg-d2-card border border-amber-400/30 text-xs text-amber-200">${escapeHtml(p)}</span>`).join('')}
                 </div>
               </div>
             </div>
@@ -2319,14 +2382,14 @@
               return `
                 <div class="p-5 rounded-xl ${w.exotic ? 'exotic-card' : 'legendary-card'} space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${slot} Slot</span>
+                    <span class="text-xs font-bold uppercase tracking-wider ${w.exotic ? 'text-d2-exotic' : 'text-purple-300'}">${escapeHtml(slot)} Slot</span>
                     <div class="flex items-center gap-1.5">
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${w.element}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${escapeHtml(w.element)}</span>
                       ${w.exotic ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">EXOTIC</span>' : ''}
                     </div>
                   </div>
-                  <div class="font-d2 text-2xl font-bold text-white">${w.name}</div>
-                  <div class="text-xs text-slate-300 bg-black/30 p-2.5 rounded-lg border border-white/10">Perks: ${w.perks || 'Godroll Setup'}</div>
+                  <div class="font-d2 text-2xl font-bold text-white">${escapeHtml(w.name)}</div>
+                  <div class="text-xs text-slate-300 bg-black/30 p-2.5 rounded-lg border border-white/10">Perks: ${escapeHtml(w.perks || 'Godroll Setup')}</div>
                 </div>
               `;
             }).join('')}
@@ -2334,28 +2397,32 @@
         `;
       } else if (inspectActiveTab === 'armor') {
         const armorSlotList = [
-          ['Helmet', '🪖', build.armorMods?.helmet],
-          ['Arms', '🥊', build.armorMods?.arms],
-          ['Chest', '🦺', build.armorMods?.chest],
-          ['Legs', '🦵', build.armorMods?.legs],
-          ['Class Item', '🎗️', build.armorMods?.classItem]
+          ['Helmet', '&#129714;', build.armorMods?.helmet],
+          ['Arms', '&#129354;', build.armorMods?.arms],
+          ['Chest', '&#129466;', build.armorMods?.chest],
+          ['Legs', '&#129461;', build.armorMods?.legs],
+          ['Class Item', '&#127895;', build.armorMods?.classItem]
         ];
         body.innerHTML = `
           <div class="space-y-5 animate-fade-slide">
-            <div class="exotic-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="exotic-card rounded-2xl p-5 flex flex-col justify-between gap-2">
                 <div class="text-xs font-bold uppercase tracking-wider text-d2-exotic">Exotic Armor Piece</div>
-                <div class="font-d2 text-2xl font-bold text-white mt-0.5">${build.exoticArmor}</div>
+                <div class="font-d2 text-2xl font-bold text-white">${escapeHtml(build.exoticArmor)}</div>
               </div>
-              <div class="text-xs text-slate-300 bg-black/30 px-3.5 py-2 rounded-xl border border-amber-400/25">
-                Target Set Bonus: <span class="text-white font-semibold">${build.armorSet || 'Raid / Artifice Mix'}</span>
+              <div class="bg-d2-panel border border-sky-400/35 rounded-2xl p-5 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Armor Set Bonus</span>
+                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-200 border border-sky-400/30">${escapeHtml(normalizeArmorSetPieces(build.armorSetPieces))}</span>
+                </div>
+                <div class="font-d2 text-2xl font-bold text-white">${escapeHtml(build.armorSetName || 'VoG Raid Set')}</div>
               </div>
             </div>
 
             <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Piece-Specific Armor Mods Breakdown</div>
-                <span class="text-[11px] text-slate-400">Helmet • Arms • Chest • Legs • Class Item</span>
+                <span class="text-[11px] text-slate-400">Helmet &bull; Arms &bull; Chest &bull; Legs &bull; Class Item</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 ${armorSlotList.map(([piece, icon, val]) => {
@@ -2365,18 +2432,18 @@
                       <div class="flex items-center justify-between gap-2 pb-2 border-b border-d2-border/70">
                         <span class="font-d2 text-lg font-bold text-white uppercase tracking-wide flex items-center gap-2">
                           <span>${icon}</span>
-                          <span>${piece}</span>
+                          <span>${escapeHtml(piece)}</span>
                         </span>
                         <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-d2-panel text-slate-400 border border-d2-border">${mods.length} ${mods.length === 1 ? 'Mod' : 'Mods'}</span>
                       </div>
                       ${mods.length ? `
                         <div class="flex flex-wrap gap-2">
                           ${mods.map(mod => `
-                            <span class="px-2.5 py-1.5 rounded-lg bg-d2-panel border border-sky-400/25 text-xs font-medium text-slate-100 leading-snug">${mod}</span>
+                            <span class="px-2.5 py-1.5 rounded-lg bg-d2-panel border border-sky-400/25 text-xs font-medium text-slate-100 leading-snug">${escapeHtml(mod)}</span>
                           `).join('')}
                         </div>
                       ` : `
-                        <div class="text-xs text-slate-500 italic py-1">No mods logged for ${piece}.</div>
+                        <div class="text-xs text-slate-500 italic py-1">No mods logged for ${escapeHtml(piece)}.</div>
                       `}
                     </div>
                   `;
@@ -2386,46 +2453,41 @@
           </div>
         `;
       } else if (inspectActiveTab === 'dps') {
+        // Strictly read-only display of Lab 1 and Lab 2 runs
         body.innerHTML = `
-          <div class="space-y-5 animate-fade-slide">
+          <div class="space-y-4 animate-fade-slide">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-d2-border/70">
+              <div>
+                <h4 class="font-d2 text-xl font-bold text-white uppercase tracking-wide">Dual DPS Test Labs (Read-Only)</h4>
+                <p class="text-xs text-slate-400">Logged damage runs for Lab 1 and Lab 2. Use <span class="text-amber-300 font-semibold">Edit Build &amp; DPS</span> in the header above to modify.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-d2-panel border border-d2-border text-slate-300">2 Fixed Test Labs</span>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${[0, 1].map(idx => {
-                const t = (build.dpsTests && build.dpsTests[idx]) || { preset: 'Well Timer (30s)', seconds: 30, totalDamage: 0, buffs: 'None' };
-                const dps = t.seconds > 0 ? Math.round(t.totalDamage / t.seconds) : 0;
+                const t = (build.dpsTests && build.dpsTests[idx]) || { preset: idx === 0 ? 'Well Timer (30s)' : 'Short Phase', seconds: idx === 0 ? 30 : 15, totalDamage: 0, buffs: 'None' };
+                const secs = Number(t.seconds) || 0;
+                const dmg = Number(t.totalDamage) || 0;
+                const dps = secs > 0 ? Math.round(dmg / secs) : 0;
                 return `
-                  <div class="p-4 rounded-xl bg-d2-panel border border-d2-border">
-                    <div class="flex items-center justify-between mb-2">
+                  <div class="p-5 rounded-2xl bg-d2-panel border ${idx === 0 ? 'border-amber-400/35' : 'border-sky-400/35'} space-y-3">
+                    <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-extrabold uppercase tracking-wider ${idx === 0 ? 'text-amber-300' : 'text-sky-300'}">DPS Test Lab ${idx + 1}</span>
-                      <span class="px-2 py-0.5 rounded bg-d2-card text-xs text-slate-300">${t.preset} (${t.seconds}s)</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-d2-card border border-d2-border text-xs font-semibold text-slate-200">${escapeHtml(t.preset)} (${escapeHtml(secs)}s)</span>
                     </div>
-                    <div class="font-d2 text-3xl font-extrabold text-emerald-400">${formatNumber(t.totalDamage)} <span class="text-sm text-slate-400 font-sans">(${formatNumber(dps)} DPS)</span></div>
-                    <p class="text-xs text-slate-400 mt-2">Buffs: ${t.buffs || '—'}</p>
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-slate-400">Total Damage</div>
+                      <div class="font-d2 text-3xl font-extrabold text-emerald-400 mt-0.5">${formatNumber(dmg)}</div>
+                      <div class="text-xs font-semibold text-sky-300 mt-0.5">${formatNumber(dps)} DPS</div>
+                    </div>
+                    <div class="pt-2.5 border-t border-d2-border/70 text-xs text-slate-300">
+                      <span class="text-slate-400 font-semibold">Buffs &amp; Debuffs:</span> ${escapeHtml(t.buffs || 'No extra buffs noted')}
+                    </div>
                   </div>
                 `;
               }).join('')}
             </div>
-
-            <form onsubmit="saveQuickDpsFromInspect(event)" class="p-4 rounded-xl bg-d2-card border border-d2-border space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-white">Quick Log / Update DPS Test Lab</div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <select id="inspectLabSlot" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white">
-                  <option value="0">DPS Test Lab 1</option>
-                  <option value="1">DPS Test Lab 2</option>
-                </select>
-                <select id="inspectDpsPreset" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white">
-                  <option value="Well Timer (30s)">Well Timer (30s)</option>
-                  <option value="Short Phase">Short Phase</option>
-                  <option value="Long Phase (45s)">Long Phase (45s)</option>
-                  <option value="Custom Timer">Custom Timer</option>
-                </select>
-                <input id="inspectDpsSeconds" type="number" step="0.1" value="30" placeholder="Seconds" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white" />
-                <input id="inspectDpsDamage" type="number" required placeholder="Total Damage" class="bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-emerald-300 font-bold" />
-              </div>
-              <div class="flex flex-col sm:flex-row gap-3">
-                <input id="inspectDpsBuffs" type="text" placeholder="Buffs & Debuffs used..." class="flex-1 bg-d2-bg border border-d2-border rounded-lg px-3 py-2 text-xs text-white" />
-                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold uppercase">Save DPS Result</button>
-              </div>
-            </form>
           </div>
         `;
       }
@@ -2441,7 +2503,7 @@
       if (currentValue && !items.some(i => i.toLowerCase() === String(currentValue).toLowerCase())) {
         items.unshift(String(currentValue));
       }
-      sel.innerHTML = items.map(item => `<option value="${item.replace(/"/g, '&quot;')}">${item}</option>`).join('');
+      sel.innerHTML = items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
       const found = items.find(i => i.toLowerCase() === String(currentValue || '').toLowerCase());
       sel.value = found || items[0];
     }
@@ -2456,7 +2518,7 @@
       if (badge) badge.textContent = guardianClass;
 
       const subTitle = safeEl('buildEditorClassSubtitle');
-      if (subTitle) subTitle.textContent = `${player} • Locked Class: ${guardianClass} • Element: ${subclass}`;
+      if (subTitle) subTitle.textContent = `${player} \u2022 Locked Class: ${guardianClass} \u2022 Element: ${subclass}`;
 
       const countBadge = safeEl('fragmentCountBadge');
       if (countBadge) countBadge.textContent = `${selectedFragmentsState.length} / ${MAX_FRAGMENTS_ALLOWED} selected`;
@@ -2471,8 +2533,8 @@
           const isFifthSlot = idx === 4;
           if (frag) {
             return `
-              <div class="px-2 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 text-[10px] text-sky-100 truncate" title="Slot ${idx + 1}: ${frag}">
-                <span class="font-bold text-sky-300">S${idx + 1}:</span> ${frag}
+              <div class="px-2 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/40 text-[10px] text-sky-100 truncate" title="Slot ${idx + 1}: ${escapeHtml(frag)}">
+                <span class="font-bold text-sky-300">S${idx + 1}:</span> ${escapeHtml(frag)}
               </div>
             `;
           }
@@ -2506,8 +2568,8 @@
       }
       chips.innerHTML = selectedAspectsState.map((asp, idx) => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[11px] font-semibold">
-          <span>${asp}</span>
-          <button type="button" onclick="removeAspectChip(${idx}, event)" title="Remove aspect" class="text-purple-300 hover:text-white font-bold leading-none px-0.5">×</button>
+          <span>${escapeHtml(asp)}</span>
+          <button type="button" onclick="removeAspectChip(${idx}, event)" title="Remove aspect" class="text-purple-300 hover:text-white font-bold leading-none px-0.5">&times;</button>
         </span>
       `).join('');
       updateClassAndFragmentIndicators();
@@ -2518,14 +2580,14 @@
       const chips = safeEl('selectedFragmentChips');
       if (!chips) return;
       if (!selectedFragmentsState.length) {
-        chips.innerHTML = `<span class="text-slate-500">Search & select up to 5 fragments...</span>`;
+        chips.innerHTML = `<span class="text-slate-500">Search &amp; select up to 5 fragments...</span>`;
         updateClassAndFragmentIndicators();
         return;
       }
       chips.innerHTML = selectedFragmentsState.map((frag, idx) => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">
-          <span>${frag}</span>
-          <button type="button" onclick="removeFragmentChip(${idx}, event)" title="Remove fragment" class="text-sky-300 hover:text-white font-bold leading-none px-0.5">×</button>
+          <span>${escapeHtml(frag)}</span>
+          <button type="button" onclick="removeFragmentChip(${idx}, event)" title="Remove fragment" class="text-sky-300 hover:text-white font-bold leading-none px-0.5">&times;</button>
         </span>
       `).join('');
       updateClassAndFragmentIndicators();
@@ -2583,10 +2645,10 @@
 
       let html = '';
       if (query && !exactMatch) {
-        const escaped = searchEl.value.trim().replace(/'/g, "\\'");
+        const escapedLabel = escapeHtml(searchEl.value.trim());
         html += `
           <button type="button" onclick="addCustomAspect()" class="w-full text-left px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center justify-between transition">
-            <span>+ Add custom aspect "${escaped}"</span>
+            <span>+ Add custom aspect &ldquo;${escapedLabel}&rdquo;</span>
             <span class="text-[10px] uppercase font-bold text-sky-300">Enter</span>
           </button>
         `;
@@ -2594,9 +2656,8 @@
 
       html += filtered.map(asp => {
         const isSelected = selectedAspectsState.some(a => a.toLowerCase() === asp.toLowerCase());
-        const safeAsp = asp.replace(/'/g, "\\'");
         return `
-          <button type="button" onclick="toggleAspectChoice('${safeAsp}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
+          <button type="button" onclick="toggleAspectChoice('${escapeJsSingle(asp)}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
             isSelected
               ? 'bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold'
               : 'hover:bg-d2-card text-slate-200 border border-transparent'
@@ -2604,8 +2665,8 @@
             <span class="flex items-center gap-2">
               <span class="w-4 h-4 rounded flex items-center justify-center border ${
                 isSelected ? 'bg-purple-400 border-purple-400 text-slate-950 font-extrabold' : 'border-slate-500 text-transparent'
-              }">✓</span>
-              <span>${asp}</span>
+              }">&#10003;</span>
+              <span>${escapeHtml(asp)}</span>
             </span>
             ${isSelected ? '<span class="text-[10px] uppercase font-bold text-purple-300">Selected</span>' : ''}
           </button>
@@ -2702,10 +2763,10 @@
 
       let html = '';
       if (query && !exactMatch) {
-        const escaped = searchEl.value.trim().replace(/'/g, "\\'");
+        const escapedLabel = escapeHtml(searchEl.value.trim());
         html += `
           <button type="button" onclick="addCustomFragment()" class="w-full text-left px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center justify-between transition">
-            <span>+ Add custom fragment "${escaped}"</span>
+            <span>+ Add custom fragment &ldquo;${escapedLabel}&rdquo;</span>
             <span class="text-[10px] uppercase font-bold text-sky-300">Enter</span>
           </button>
         `;
@@ -2714,9 +2775,8 @@
       html += filtered.map(frag => {
         const isSelected = selectedFragmentsState.some(f => f.toLowerCase() === frag.toLowerCase());
         const atCap = !isSelected && selectedFragmentsState.length >= MAX_FRAGMENTS_ALLOWED;
-        const safeFrag = frag.replace(/'/g, "\\'");
         return `
-          <button type="button" onclick="toggleFragmentChoice('${safeFrag}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
+          <button type="button" onclick="toggleFragmentChoice('${escapeJsSingle(frag)}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
             isSelected
               ? 'bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold'
               : atCap
@@ -2726,8 +2786,8 @@
             <span class="flex items-center gap-2">
               <span class="w-4 h-4 rounded flex items-center justify-center border ${
                 isSelected ? 'bg-sky-400 border-sky-400 text-slate-950 font-extrabold' : 'border-slate-500 text-transparent'
-              }">✓</span>
-              <span>${frag}</span>
+              }">&#10003;</span>
+              <span>${escapeHtml(frag)}</span>
             </span>
             ${isSelected ? '<span class="text-[10px] uppercase font-bold text-sky-300">Selected</span>' : ''}
           </button>
@@ -2812,14 +2872,14 @@
       if (!chipsContainer) return;
 
       if (selectedArtifactPerks.length === 0) {
-        chipsContainer.innerHTML = `<span class="text-slate-500">Search & select artifact perks...</span>`;
+        chipsContainer.innerHTML = `<span class="text-slate-500">Search &amp; select artifact perks...</span>`;
         return;
       }
 
       chipsContainer.innerHTML = selectedArtifactPerks.map((perk, idx) => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">
-          <span>${perk}</span>
-          <button type="button" onclick="removeArtifactPerk(${idx}, event)" title="Remove perk" class="text-amber-300 hover:text-white font-bold leading-none px-0.5">×</button>
+          <span>${escapeHtml(perk)}</span>
+          <button type="button" onclick="removeArtifactPerk(${idx}, event)" title="Remove perk" class="text-amber-300 hover:text-white font-bold leading-none px-0.5">&times;</button>
         </span>
       `).join('');
     }
@@ -2873,10 +2933,10 @@
 
       let html = '';
       if (query && !exactMatch) {
-        const escapedRaw = searchEl.value.trim().replace(/'/g, "\\'");
+        const escapedLabel = escapeHtml(searchEl.value.trim());
         html += `
           <button type="button" onclick="addCustomArtifactPerkFromSearch()" class="w-full text-left px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-semibold flex items-center justify-between transition">
-            <span>+ Add custom perk "${escapedRaw}"</span>
+            <span>+ Add custom perk &ldquo;${escapedLabel}&rdquo;</span>
             <span class="text-[10px] uppercase font-bold text-sky-300">Enter</span>
           </button>
         `;
@@ -2887,9 +2947,8 @@
       } else {
         html += filtered.map(perk => {
           const isSelected = selectedArtifactPerks.some(p => p.toLowerCase() === perk.toLowerCase());
-          const safePerk = perk.replace(/'/g, "\\'");
           return `
-            <button type="button" onclick="toggleArtifactPerk('${safePerk}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
+            <button type="button" onclick="toggleArtifactPerk('${escapeJsSingle(perk)}')" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition ${
               isSelected
                 ? 'bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold'
                 : 'hover:bg-d2-card text-slate-200 border border-transparent'
@@ -2897,8 +2956,8 @@
               <span class="flex items-center gap-2">
                 <span class="w-4 h-4 rounded flex items-center justify-center border ${
                   isSelected ? 'bg-amber-400 border-amber-400 text-slate-950 font-extrabold' : 'border-slate-500 text-transparent'
-                }">✓</span>
-                <span>${perk}</span>
+                }">&#10003;</span>
+                <span>${escapeHtml(perk)}</span>
               </span>
               ${isSelected ? '<span class="text-[10px] uppercase font-bold text-amber-300">Selected</span>' : ''}
             </button>
@@ -2973,6 +3032,8 @@
       if (safeEl('editPlayer')) safeEl('editPlayer').value = normalizePlayerOption(b.player);
       if (safeEl('editName')) safeEl('editName').value = b.name;
       if (safeEl('editExoticArmor')) safeEl('editExoticArmor').value = b.exoticArmor;
+      if (safeEl('editArmorSetName')) safeEl('editArmorSetName').value = b.armorSetName;
+      if (safeEl('editArmorSetPieces')) safeEl('editArmorSetPieces').value = normalizeArmorSetPieces(b.armorSetPieces);
       if (safeEl('editSubclass')) safeEl('editSubclass').value = b.subclass;
 
       applyPlayerAndElementOptions({
@@ -3037,7 +3098,7 @@
       const defaultPlayer = selectedRosterFilter === 'All' ? 'Ty' : selectedRosterFilter;
       const guardianClass = getGuardianClass(defaultPlayer);
       const titleEl = safeEl('buildEditorTitle');
-      if (titleEl) titleEl.textContent = `Create New Build (${defaultPlayer} • ${guardianClass})`;
+      if (titleEl) titleEl.textContent = `Create New Build (${defaultPlayer} \u2022 ${guardianClass})`;
       populateBuildForm({
         id: '',
         player: defaultPlayer,
@@ -3045,6 +3106,8 @@
         purpose: 'Boss DPS - Close',
         subclass: 'Solar',
         exoticArmor: '',
+        armorSetName: 'VoG Raid Set',
+        armorSetPieces: 'Complete 4 Piece',
         weapons: {
           primary: { name: '', element: 'Kinetic', exotic: false, perks: '' },
           secondary: { name: '', element: 'Solar', exotic: false, perks: '' },
@@ -3074,7 +3137,7 @@
       closeAspectDropdown();
       closeFragmentDropdown();
       const titleEl = safeEl('buildEditorTitle');
-      if (titleEl) titleEl.textContent = `Edit Build: ${target.name} (${target.player} • ${target.guardianClass})`;
+      if (titleEl) titleEl.textContent = `Edit Build: ${target.name} (${target.player} \u2022 ${target.guardianClass})`;
       populateBuildForm(target);
       const modalEl = safeEl('buildEditorModal');
       if (modalEl) modalEl.classList.remove('hidden');
@@ -3104,6 +3167,8 @@
         name: (safeEl('editName')?.value || '').trim(),
         purpose: normalizePurposeOption(safeEl('editPurpose')?.value || 'Boss DPS - Close'),
         exoticArmor: (safeEl('editExoticArmor')?.value || '').trim() || 'Exotic Armor',
+        armorSetName: (safeEl('editArmorSetName')?.value || '').trim() || 'VoG Raid Set',
+        armorSetPieces: normalizeArmorSetPieces(safeEl('editArmorSetPieces')?.value || 'Complete 4 Piece'),
         subclass: safeEl('editSubclass')?.value || 'Solar',
         super: (safeEl('editSuper')?.value || '').trim() || 'Super',
         abilities: {
@@ -3177,7 +3242,7 @@
       saveState();
       closeBuildEditorModal();
       renderCurrentView();
-      showToast(`Saved "${updated.name}" (${updated.player} • ${updated.guardianClass})!`, 'gold');
+      showToast(`Saved "${updated.name}" (${updated.player} \u2022 ${updated.guardianClass})!`, 'gold');
     }
 
     // =========================================================================
@@ -3231,44 +3296,48 @@
       else if (/arc|geomag|chaos|liar|thundercrash|gathering/i.test(textBlob)) detectedSubclass = 'Arc';
 
       const pool = getSubclassPool(effectivePlayer, detectedSubclass);
-      const matchedSuper = (pool.supers || []).find(s => new RegExp(s.replace(/[’']/g, "['’]"), 'i').test(textBlob))
+      const matchedSuper = (pool.supers || []).find(s => new RegExp(s.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
         || (pool.supers && pool.supers[0])
         || 'Well of Radiance';
-      const matchedClassAbility = (pool.classAbilities || []).find(a => new RegExp(a.replace(/[’']/g, "['’]"), 'i').test(textBlob))
+      const matchedClassAbility = (pool.classAbilities || []).find(a => new RegExp(a.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
         || (pool.classAbilities && pool.classAbilities[0])
         || 'Phoenix Dive';
-      const matchedMovement = (pool.movements || []).find(m => new RegExp(m.replace(/[’']/g, "['’]"), 'i').test(textBlob))
+      const matchedMovement = (pool.movements || []).find(m => new RegExp(m.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
         || (pool.movements && pool.movements[0])
         || 'Burst Glide';
-      const matchedMelee = (pool.melees || []).find(m => new RegExp(m.replace(/[’']/g, "['’]"), 'i').test(textBlob))
+      const matchedMelee = (pool.melees || []).find(m => new RegExp(m.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
         || (pool.melees && pool.melees[0])
         || 'Incinerator Snap';
-      const matchedGrenade = (pool.grenades || []).find(g => new RegExp(g.replace(/[’']/g, "['’]"), 'i').test(textBlob))
+      const matchedGrenade = (pool.grenades || []).find(g => new RegExp(g.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob))
         || (pool.grenades && pool.grenades[0])
         || 'Healing Grenade';
 
       const matchedAspects = (pool.aspects || []).filter(asp =>
-        new RegExp(asp.replace(/[’']/g, "['’]"), 'i').test(textBlob)
+        new RegExp(asp.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)
       );
       const detectedAspects = Array.isArray(parsed?.aspects) && parsed.aspects.length
         ? parsed.aspects
         : (matchedAspects.length ? matchedAspects : (pool.aspects || []).slice(0, 2));
 
       const matchedFragments = (pool.fragments || []).filter(frag =>
-        new RegExp(frag.replace(/[’']/g, "['’]"), 'i').test(textBlob)
+        new RegExp(frag.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)
       );
       const detectedFragments = Array.isArray(parsed?.fragments) && parsed.fragments.length
         ? parsed.fragments.slice(0, MAX_FRAGMENTS_ALLOWED)
         : (matchedFragments.length ? matchedFragments.slice(0, MAX_FRAGMENTS_ALLOWED) : (pool.fragments || []).slice(0, 4));
 
       const exoticsKnown = [
-        'Lunafaction Boots', 'Sunbracers', 'Rain of Fire', 'Speaker’s Sight',
+        'Lunafaction Boots', 'Sunbracers', 'Rain of Fire', 'Speaker\u2019s Sight',
         'Getaway Artist', 'Cenotaph Mask', 'Briarbinds', 'Geomag Stabilizers',
         'Swarmers', 'Osmiomancy Gloves', 'Solipsism', 'Celestial Nighthawk',
-        'Liar’s Handshake', 'Gyrfalcon’s Hauberk', 'Synthoceps', 'Pyrogale Gauntlets',
+        'Liar\u2019s Handshake', 'Gyrfalcon\u2019s Hauberk', 'Synthoceps', 'Pyrogale Gauntlets',
         'Cuirass of the Falling Star'
       ];
-      const matchedExotic = exoticsKnown.find(ex => new RegExp(ex.replace(/[’']/g, "['’]"), 'i').test(textBlob)) || 'Lunafaction Boots';
+      const matchedExotic = exoticsKnown.find(ex => new RegExp(ex.replace(/[\u2019']/g, "['\u2019]"), 'i').test(textBlob)) || 'Lunafaction Boots';
+
+      const setsKnown = ['VoG Raid Set', 'Descending Echo', 'CODA Armor', 'Seventh Seraph Armor', 'Crystocrene'];
+      const matchedSetName = setsKnown.find(s => new RegExp(s, 'i').test(textBlob)) || 'VoG Raid Set';
+      const detectedSetPieces = /split|2\s*piece|2pc|2-piece/i.test(textBlob) ? 'Split 2 Piece' : 'Complete 4 Piece';
 
       const heavyMatches = [
         { name: 'Truth', element: 'Void', exotic: true },
@@ -3308,6 +3377,8 @@
         aspects: detectedAspects,
         fragments: detectedFragments,
         exoticArmor: parsed?.exoticArmor || matchedExotic,
+        armorSetName: parsed?.armorSetName || matchedSetName,
+        armorSetPieces: parsed?.armorSetPieces || detectedSetPieces,
         weapons: {
           primary: {
             name: parsed?.weapons?.primary?.name || 'Mountaintop',
@@ -3352,7 +3423,7 @@
     }
 
     // =========================================================================
-    // 9. TO-DO LIST & SECONDARY VIEWS
+    // 9. TO-DO LIST AND SECONDARY VIEWS
     // =========================================================================
     function toggleTodo(id) {
       const item = appState.todos.find(t => t.id === id);
@@ -3391,7 +3462,7 @@
         <div class="max-w-4xl mx-auto space-y-6 animate-fade-slide">
           <div class="bg-d2-panel border border-amber-400/40 rounded-2xl p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h2 class="font-d2 text-2xl font-bold text-white uppercase tracking-wide">✅ Fireteam Build Crafting & Checklist</h2>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase tracking-wide">&#9989; Fireteam Build Crafting &amp; Checklist</h2>
               <span class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">${doneCount} / ${total} Completed (${pct}%)</span>
             </div>
             <div class="w-full h-2.5 bg-d2-bg rounded-full overflow-hidden border border-d2-border">
@@ -3414,11 +3485,11 @@
             ${appState.todos.map(item => `
               <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${item.done ? 'bg-d2-bg/50 border-d2-border/50 opacity-70' : 'bg-d2-card border-d2-border'}">
                 <label class="flex items-center gap-3 cursor-pointer flex-1">
-                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodo('${item.id}')" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
-                  <span class="text-xs font-medium ${item.done ? 'line-through text-slate-400' : 'text-white'}">${item.text}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${item.category}</span>
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodo('${escapeJsSingle(item.id)}')" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+                  <span class="text-xs font-medium ${item.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(item.text)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(item.category)}</span>
                 </label>
-                <button type="button" onclick="deleteTodo('${item.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-1.5">✕</button>
+                <button type="button" onclick="deleteTodo('${escapeJsSingle(item.id)}')" class="text-slate-500 hover:text-rose-400 text-xs px-1.5">&#10005;</button>
               </div>
             `).join('')}
           </div>
@@ -3444,14 +3515,15 @@
               <span class="font-d2 text-xl font-bold text-emerald-400">${formatNumber(dmg)}</span>
             </div>
             <select onchange="fireteamSlots[${idx}]=this.value; renderCurrentView();" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-white">
-              ${fallbackPool.map(b => `<option value="${b.id}" ${chosen && chosen.id === b.id ? 'selected' : ''}>${b.player} (${b.guardianClass}) — ${b.name}</option>`).join('')}
+              ${fallbackPool.map(b => `<option value="${escapeHtml(b.id)}" ${chosen && chosen.id === b.id ? 'selected' : ''}>${escapeHtml(b.player)} (${escapeHtml(b.guardianClass)}) &mdash; ${escapeHtml(b.name)}</option>`).join('')}
             </select>
             ${chosen ? `
               <div class="text-xs text-slate-300 bg-d2-card p-3 rounded-xl border border-d2-border space-y-1">
-                <div><span class="text-slate-500">Guardian:</span> <span class="font-semibold text-white">${chosen.player} (${chosen.guardianClass})</span></div>
-                <div><span class="text-slate-500">Subclass:</span> ${chosen.subclass} (${chosen.super})</div>
-                <div><span class="text-slate-500">Exotic:</span> <span class="text-amber-300">${chosen.exoticArmor}</span></div>
-                <div><span class="text-slate-500">Heavy:</span> ${chosen.weapons.heavy.name} (${chosen.weapons.heavy.element})</div>
+                <div><span class="text-slate-500">Guardian:</span> <span class="font-semibold text-white">${escapeHtml(chosen.player)} (${escapeHtml(chosen.guardianClass)})</span></div>
+                <div><span class="text-slate-500">Subclass:</span> ${escapeHtml(chosen.subclass)} (${escapeHtml(chosen.super)})</div>
+                <div><span class="text-slate-500">Exotic:</span> <span class="text-amber-300">${escapeHtml(chosen.exoticArmor)}</span></div>
+                <div><span class="text-slate-500">Armor Set:</span> <span class="text-sky-300">${escapeHtml(formatArmorSetBadge(chosen.armorSetName, chosen.armorSetPieces))}</span></div>
+                <div><span class="text-slate-500">Heavy:</span> ${escapeHtml(chosen.weapons.heavy.name)} (${escapeHtml(chosen.weapons.heavy.element)})</div>
               </div>
             ` : ''}
           </div>
@@ -3462,7 +3534,7 @@
         <div class="space-y-6 animate-fade-slide">
           <div class="bg-gradient-to-r from-amber-500/15 via-d2-panel to-sky-500/15 border border-amber-400/40 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="font-d2 text-2xl font-bold text-white uppercase">🔥 3-Loadout Combined Boss DPS Planner</h2>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#128293; 3-Loadout Combined Boss DPS Planner</h2>
               <p class="text-xs text-slate-400">Combine three loadouts across Ty (Warlock), Karson (Titan), and Konner (Hunter) to preview total phase damage.</p>
             </div>
             <div class="sm:text-right">
@@ -3478,16 +3550,16 @@
     function renderArmorView() {
       return `
         <div class="space-y-4 animate-fade-slide">
-          <h2 class="font-d2 text-2xl font-bold text-white uppercase">🪖 Targeted Armor Set Bonuses</h2>
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#129714; Targeted Armor Set Bonuses</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${ARMOR_SETS.map(s => `
               <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-bold">${s.pieces}</span>
-                  <span class="text-[11px] text-slate-400">${s.status}</span>
+                  <span class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-bold">${escapeHtml(s.pieces)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHtml(s.status)}</span>
                 </div>
-                <h3 class="font-d2 text-xl font-bold text-white">${s.name}</h3>
-                <p class="text-xs text-slate-300 leading-relaxed">${s.bonus}</p>
+                <h3 class="font-d2 text-xl font-bold text-white">${escapeHtml(s.name)}</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(s.bonus)}</p>
               </div>
             `).join('')}
           </div>
@@ -3498,17 +3570,17 @@
     function renderGodrollsView() {
       return `
         <div class="space-y-4 animate-fade-slide">
-          <h2 class="font-d2 text-2xl font-bold text-white uppercase">🔫 Weapon Godrolls</h2>
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#128299; Weapon Godrolls</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${GODROLL_WEAPONS.map(w => `
               <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase text-sky-400">${w.slot}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${w.element}</span>
+                  <span class="text-[11px] font-bold uppercase text-sky-400">${escapeHtml(w.slot)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${getElementBadgeStyle(w.element)}">${escapeHtml(w.element)}</span>
                 </div>
-                <h3 class="font-d2 text-xl font-bold text-white">${w.weapon}</h3>
-                <div class="text-xs text-amber-300 font-semibold bg-d2-card p-2.5 rounded-xl border border-d2-border">${w.perks}</div>
-                <p class="text-xs text-slate-400">${w.note}</p>
+                <h3 class="font-d2 text-xl font-bold text-white">${escapeHtml(w.weapon)}</h3>
+                <div class="text-xs text-amber-300 font-semibold bg-d2-card p-2.5 rounded-xl border border-d2-border">${escapeHtml(w.perks)}</div>
+                <p class="text-xs text-slate-400">${escapeHtml(w.note)}</p>
               </div>
             `).join('')}
           </div>
@@ -3519,17 +3591,17 @@
     function renderCatalystsView() {
       return `
         <div class="space-y-4 animate-fade-slide">
-          <h2 class="font-d2 text-2xl font-bold text-white uppercase">✨ Exotic Catalysts</h2>
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#10024; Exotic Catalysts</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${EXOTIC_CATALYSTS.map(c => `
               <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 flex items-start justify-between gap-3">
                 <div class="space-y-1">
-                  <h3 class="font-d2 text-xl font-bold text-d2-exotic">${c.exotic}</h3>
-                  <p class="text-xs text-slate-200">${c.effect}</p>
-                  <p class="text-[11px] text-slate-400">${c.note}</p>
+                  <h3 class="font-d2 text-xl font-bold text-d2-exotic">${escapeHtml(c.exotic)}</h3>
+                  <p class="text-xs text-slate-200">${escapeHtml(c.effect)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(c.note)}</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${c.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
-                  ${c.completed ? '✅ Done' : '⏳ Pending'}
+                  ${c.completed ? '&#9989; Done' : '&#8987; Pending'}
                 </span>
               </div>
             `).join('')}
@@ -3559,22 +3631,22 @@
         <div class="max-w-2xl mx-auto space-y-6 animate-fade-slide">
           <div class="bg-d2-panel border border-d2-border rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="font-d2 text-2xl font-bold text-white uppercase">🎲 Loadout Roulette</h2>
-              <p class="text-xs text-slate-400">Spin a random Subclass & Heavy/Exotic combo for encounters or DPS.</p>
+              <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#127922; Loadout Roulette</h2>
+              <p class="text-xs text-slate-400">Spin a random Subclass &amp; Heavy/Exotic combo for encounters or DPS.</p>
             </div>
             <button type="button" onclick="spinRoulette()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg">
-              🎲 Spin Roulette
+              &#127922; Spin Roulette
             </button>
           </div>
 
           ${rouletteResult ? `
             <div class="bg-d2-panel border border-amber-400/50 rounded-2xl p-6 space-y-3">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase border ${getPlayerBadgeStyle(rouletteResult.player)}">${rouletteResult.player} • ${rouletteResult.guardianClass}</span>
-                <span class="px-3 py-1 rounded-lg text-xs font-bold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${rouletteResult.subclass}</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase border ${getPlayerBadgeStyle(rouletteResult.player)}">${escapeHtml(rouletteResult.player)} &bull; ${escapeHtml(rouletteResult.guardianClass)}</span>
+                <span class="px-3 py-1 rounded-lg text-xs font-bold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${escapeHtml(rouletteResult.subclass)}</span>
               </div>
-              <div class="font-d2 text-3xl font-bold text-white">${rouletteResult.subclass} Subclass</div>
-              <div class="text-base font-bold text-d2-exotic">Featured Weapon: ${rouletteResult.exotic}</div>
+              <div class="font-d2 text-3xl font-bold text-white">${escapeHtml(rouletteResult.subclass)} Subclass</div>
+              <div class="text-base font-bold text-d2-exotic">Featured Weapon: ${escapeHtml(rouletteResult.exotic)}</div>
             </div>
           ` : ''}
         </div>
@@ -3582,7 +3654,7 @@
     }
 
     // =========================================================================
-    // 10. SAFE RENDER ROUTER & INITIALIZATION
+    // 10. SAFE RENDER ROUTER AND INITIALIZATION
     // =========================================================================
     function renderCurrentView() {
       const container = safeEl('appContainer');
@@ -3632,7 +3704,7 @@
       }
     }
 
-    window.onload = function () {
+    function initApp() {
       try {
         updateRosterTabsHighlight();
         updateDrawerCounters();
@@ -3641,7 +3713,13 @@
       } catch (err) {
         console.error('Initialization error:', err);
       }
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
