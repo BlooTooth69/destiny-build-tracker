@@ -3143,7 +3143,7 @@
       if (safeEl('editDimUrl')) safeEl('editDimUrl').value = b.dimUrl;
     }
 
-    function openNewBuildModal() {
+   function openNewBuildModal() {
       closeArtifactDropdown();
       closeAspectDropdown();
       closeFragmentDropdown();
@@ -3151,33 +3151,45 @@
       const guardianClass = getGuardianClass(defaultPlayer);
       const titleEl = safeEl('buildEditorTitle');
       if (titleEl) titleEl.textContent = `Create New Build (${defaultPlayer} \u2022 ${guardianClass})`;
-      populateBuildForm({
-        id: '',
-        player: defaultPlayer,
-        name: '',
-        purpose: 'Boss DPS - Close',
-        subclass: 'Solar',
-        exoticArmor: '',
-        armorSetName: 'VoG Raid Set',
-        armorSetPieces: 'Complete 4 Piece',
-        weapons: {
-          primary: { name: '', element: 'Kinetic', exotic: false, perks: '' },
-          secondary: { name: '', element: 'Solar', exotic: false, perks: '' },
-          heavy: { name: '', element: 'Void', exotic: true, perks: '' }
+      populateBuildForm(
+        {
+          id: '',
+          player: defaultPlayer,
+          name: '',
+          purpose: 'Boss DPS - Close',
+          subclass: 'Solar',
+          exoticArmor: '',
+          armorSetName: '',
+          armorSetPieces: 'Complete 4 Piece',
+          weapons: {
+            primary: { name: '', element: 'Kinetic', exotic: false, perks: '' },
+            secondary: { name: '', element: 'Solar', exotic: false, perks: '' },
+            heavy: { name: '', element: 'Void', exotic: false, perks: '' }
+          },
+          armorMods: {
+            helmet: '',
+            arms: '',
+            chest: '',
+            legs: '',
+            classItem: ''
+          },
+          stats: {
+            Weapons: '',
+            Health: '',
+            Class: '',
+            Grenade: '',
+            Super: '',
+            Melee: ''
+          },
+          dpsTests: [
+            { preset: 'Well Timer', seconds: 30, totalDamage: '', buffs: '' },
+            { preset: 'Short Phase', seconds: 20, totalDamage: '', buffs: '' }
+          ],
+          artifact: '',
+          dimUrl: ''
         },
-        armorMods: {
-          helmet: 'Harmonic Siphon, Ashes to Assets',
-          arms: 'Firepower, Momentum Transfer',
-          chest: 'Void Reserves, Concussive Dampener',
-          legs: '3x Void Weapon Surge',
-          classItem: 'Time Dilation, Bomber'
-        },
-        dpsTests: [
-          { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' },
-          { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' }
-        ],
-        artifact: ''
-      });
+        true
+      );
       const modalEl = safeEl('buildEditorModal');
       if (modalEl) modalEl.classList.remove('hidden');
     }
