@@ -1882,6 +1882,18 @@ weapons: {
     // =========================================================================
     // 4. BUILDS VIEW (DUAL DPS TIMERS ON CARDS + INSPECT ONLY)
     // =========================================================================
+    function handleBuildSearchInput(el) {
+      const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+      const selEnd = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
+      buildSearchQuery = el.value;
+      renderCurrentView();
+      const restored = safeEl('buildSearchInput');
+      if (restored) {
+        restored.focus();
+        restored.setSelectionRange(selStart, selEnd);
+      }
+    }
+    
     function renderBuildsView() {
       const rosterPool = getRosterFilteredBuilds();
       const subclasses = ['All', 'Solar', 'Prismatic', 'Arc', 'Void', 'Strand', 'Stasis'];
@@ -1929,7 +1941,7 @@ weapons: {
             </div>
 
             <div class="relative w-full md:w-80">
-              <input type="text" value="${escapeHtml(buildSearchQuery)}" oninput="buildSearchQuery=this.value; renderCurrentView();"
+              <input id="buildSearchInput" type="text" value="${escapeHtml(buildSearchQuery)}" oninput="handleBuildSearchInput(this)"
                 placeholder="Search build, class, exotic, set, weapon..."
                 class="w-full bg-d2-card border border-d2-border focus:border-sky-400 rounded-xl pl-9 pr-4 py-2 text-xs text-white outline-none transition" />
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
