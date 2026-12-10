@@ -3402,30 +3402,21 @@ const D2_MANIFEST_CACHE_KEY = 'd2_bungie_manifest_items_v1';
       return map[code] || 'Kinetic';
     }
 
-async function tryFetchDimSharePayload(dimUrl) {
-      const match = dimUrl.match(/dim\.gg\/([a-z0-9]+)/i);
-      if (!match) return null;
-      const shareId = match[1];
+const GOOGLE_DIM_PROXY_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_ID/exec';
 
-      // Official DIM share endpoint: https://api.destinyitemmanager.com/loadout_share?shareId=XXXXX
-      const targetUrl = `https://api.destinyitemmanager.com/loadout_share?shareId=${encodeURIComponent(shareId)}`;
-      const candidates = [
-        targetUrl,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-      ];
-
-      for (const ep of candidates) {
-        try {
-          const res = await fetch(ep, { headers: { Accept: 'application/json' } });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const candidate = json?.loadout || json?.share?.loadout || json;
-          if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
-            return candidate;
-          }
-        } catch (_) {}
+    async function tryFetchDimSharePayload(dimUrl) {
+      if (!GOOGLE_DIM_PROXY_URL || GOOGLE_DIM_PROXY_URL.includes('YOUR_DEPLOYED_ID')) {
+        return null;
       }
+      try {
+        const res = await fetch(`${GOOGLE_DIM_PROXY_URL}?url=${encodeURIComponent(dimUrl)}`);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const candidate = json?.loadout || json?.share?.loadout || json;
+        if (candidate && Array.isArray(candidate.items) && candidate.items.length > 0) {
+          return candidate;
+        }
+      } catch (_) {}
       return null;
     }
 
