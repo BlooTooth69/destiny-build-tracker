@@ -3073,74 +3073,100 @@
       renderArtifactPerkOptions();
     }
 
-    function populateBuildForm(data) {
-      const b = normalizeBuildRecord(data);
+function populateBuildForm(data, isBlankNew = false) {
+      const b = isBlankNew ? null : normalizeBuildRecord(data);
+      const player = normalizePlayerOption(data?.player || 'Ty');
+      const subclass = data?.subclass || 'Solar';
+
       const purposeSelect = safeEl('editPurpose');
       if (purposeSelect) {
-        purposeSelect.value = normalizePurposeOption(b.purpose);
+        purposeSelect.value = normalizePurposeOption(data?.purpose || 'Boss DPS - Close');
       }
 
-      if (safeEl('editBuildId')) safeEl('editBuildId').value = data?.id || '';
-      if (safeEl('editPlayer')) safeEl('editPlayer').value = normalizePlayerOption(b.player);
-      if (safeEl('editName')) safeEl('editName').value = b.name;
-      if (safeEl('editExoticArmor')) safeEl('editExoticArmor').value = b.exoticArmor;
-      if (safeEl('editArmorSetName')) safeEl('editArmorSetName').value = b.armorSetName;
-      if (safeEl('editArmorSetPieces')) safeEl('editArmorSetPieces').value = normalizeArmorSetPieces(b.armorSetPieces);
-      if (safeEl('editSubclass')) safeEl('editSubclass').value = b.subclass;
+      if (safeEl('editBuildId')) safeEl('editBuildId').value = isBlankNew ? '' : (data?.id || '');
+      if (safeEl('editPlayer')) safeEl('editPlayer').value = player;
+      if (safeEl('editName')) safeEl('editName').value = isBlankNew ? '' : b.name;
+      if (safeEl('editExoticArmor')) safeEl('editExoticArmor').value = isBlankNew ? '' : b.exoticArmor;
+      if (safeEl('editArmorSetName')) safeEl('editArmorSetName').value = isBlankNew ? '' : (b.armorSetName || '');
+      if (safeEl('editArmorSetPieces')) {
+        safeEl('editArmorSetPieces').value = isBlankNew
+          ? 'Complete 4 Piece'
+          : normalizeArmorSetPieces(b.armorSetPieces);
+      }
+      if (safeEl('editSubclass')) safeEl('editSubclass').value = subclass;
 
-      applyPlayerAndElementOptions({
-        super: b.super,
-        classAbility: b.abilities?.classAbility,
-        movement: b.abilities?.movement,
-        melee: b.abilities?.melee,
-        grenade: b.abilities?.grenade,
-        aspects: b.aspects,
-        fragments: b.fragments
-      });
+      applyPlayerAndElementOptions(
+        isBlankNew
+          ? {
+              super: '',
+              classAbility: '',
+              movement: '',
+              melee: '',
+              grenade: '',
+              aspects: [],
+              fragments: []
+            }
+          : {
+              super: b.super,
+              classAbility: b.abilities?.classAbility,
+              movement: b.abilities?.movement,
+              melee: b.abilities?.melee,
+              grenade: b.abilities?.grenade,
+              aspects: b.aspects,
+              fragments: b.fragments
+            }
+      );
 
-      if (safeEl('editPrimaryName')) safeEl('editPrimaryName').value = b.weapons.primary.name;
-      if (safeEl('editPrimaryElement')) safeEl('editPrimaryElement').value = b.weapons.primary.element;
-      if (safeEl('editPrimaryExotic')) safeEl('editPrimaryExotic').checked = Boolean(b.weapons.primary.exotic);
-      if (safeEl('editPrimaryPerks')) safeEl('editPrimaryPerks').value = b.weapons.primary.perks || '';
+      if (safeEl('editPrimaryName')) safeEl('editPrimaryName').value = isBlankNew ? '' : b.weapons.primary.name;
+      if (safeEl('editPrimaryElement')) safeEl('editPrimaryElement').value = isBlankNew ? 'Kinetic' : b.weapons.primary.element;
+      if (safeEl('editPrimaryExotic')) safeEl('editPrimaryExotic').checked = isBlankNew ? false : Boolean(b.weapons.primary.exotic);
+      if (safeEl('editPrimaryPerks')) safeEl('editPrimaryPerks').value = isBlankNew ? '' : (b.weapons.primary.perks || '');
 
-      if (safeEl('editSecondaryName')) safeEl('editSecondaryName').value = b.weapons.secondary.name;
-      if (safeEl('editSecondaryElement')) safeEl('editSecondaryElement').value = b.weapons.secondary.element;
-      if (safeEl('editSecondaryExotic')) safeEl('editSecondaryExotic').checked = Boolean(b.weapons.secondary.exotic);
-      if (safeEl('editSecondaryPerks')) safeEl('editSecondaryPerks').value = b.weapons.secondary.perks || '';
+      if (safeEl('editSecondaryName')) safeEl('editSecondaryName').value = isBlankNew ? '' : b.weapons.secondary.name;
+      if (safeEl('editSecondaryElement')) safeEl('editSecondaryElement').value = isBlankNew ? 'Solar' : b.weapons.secondary.element;
+      if (safeEl('editSecondaryExotic')) safeEl('editSecondaryExotic').checked = isBlankNew ? false : Boolean(b.weapons.secondary.exotic);
+      if (safeEl('editSecondaryPerks')) safeEl('editSecondaryPerks').value = isBlankNew ? '' : (b.weapons.secondary.perks || '');
 
-      if (safeEl('editHeavyName')) safeEl('editHeavyName').value = b.weapons.heavy.name;
-      if (safeEl('editHeavyElement')) safeEl('editHeavyElement').value = b.weapons.heavy.element;
-      if (safeEl('editHeavyExotic')) safeEl('editHeavyExotic').checked = Boolean(b.weapons.heavy.exotic);
-      if (safeEl('editHeavyPerks')) safeEl('editHeavyPerks').value = b.weapons.heavy.perks || '';
+      if (safeEl('editHeavyName')) safeEl('editHeavyName').value = isBlankNew ? '' : b.weapons.heavy.name;
+      if (safeEl('editHeavyElement')) safeEl('editHeavyElement').value = isBlankNew ? 'Void' : b.weapons.heavy.element;
+      if (safeEl('editHeavyExotic')) safeEl('editHeavyExotic').checked = isBlankNew ? false : Boolean(b.weapons.heavy.exotic);
+      if (safeEl('editHeavyPerks')) safeEl('editHeavyPerks').value = isBlankNew ? '' : (b.weapons.heavy.perks || '');
 
-      if (safeEl('modHelmet')) safeEl('modHelmet').value = b.armorMods.helmet;
-      if (safeEl('modArms')) safeEl('modArms').value = b.armorMods.arms;
-      const t1 = b.dpsTests[0] || { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' };
-      const t2 = b.dpsTests[1] || { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' };
+      if (safeEl('modHelmet')) safeEl('modHelmet').value = isBlankNew ? '' : b.armorMods.helmet;
+      if (safeEl('modArms')) safeEl('modArms').value = isBlankNew ? '' : b.armorMods.arms;
+      if (safeEl('modChest')) safeEl('modChest').value = isBlankNew ? '' : b.armorMods.chest;
+      if (safeEl('modLegs')) safeEl('modLegs').value = isBlankNew ? '' : b.armorMods.legs;
+      if (safeEl('modClassItem')) safeEl('modClassItem').value = isBlankNew ? '' : b.armorMods.classItem;
 
-      const t1Preset = normalizeTimerPreset(t1.preset);
-      const t2Preset = normalizeTimerPreset(t2.preset);
+      if (safeEl('statWeapons')) safeEl('statWeapons').value = isBlankNew ? '' : b.stats.Weapons;
+      if (safeEl('statHealth')) safeEl('statHealth').value = isBlankNew ? '' : b.stats.Health;
+      if (safeEl('statClass')) safeEl('statClass').value = isBlankNew ? '' : b.stats.Class;
+      if (safeEl('statGrenade')) safeEl('statGrenade').value = isBlankNew ? '' : b.stats.Grenade;
+      if (safeEl('statSuper')) safeEl('statSuper').value = isBlankNew ? '' : b.stats.Super;
+      if (safeEl('statMelee')) safeEl('statMelee').value = isBlankNew ? '' : b.stats.Melee;
+
+      const t1 = isBlankNew
+        ? { preset: 'Well Timer', seconds: 30, totalDamage: '', buffs: '' }
+        : (b.dpsTests[0] || { preset: 'Well Timer', seconds: 30, totalDamage: 0, buffs: '' });
+      const t2 = isBlankNew
+        ? { preset: 'Short Phase', seconds: 20, totalDamage: '', buffs: '' }
+        : (b.dpsTests[1] || { preset: 'Short Phase', seconds: 20, totalDamage: 0, buffs: '' });
+
+      const t1Preset = isBlankNew ? 'Well Timer' : normalizeTimerPreset(t1.preset);
+      const t2Preset = isBlankNew ? 'Short Phase' : normalizeTimerPreset(t2.preset);
 
       if (safeEl('dps1Preset')) safeEl('dps1Preset').value = t1Preset;
-      if (safeEl('dps1Seconds')) {
-        safeEl('dps1Seconds').disabled = false;
-        safeEl('dps1Seconds').readOnly = false;
-        safeEl('dps1Seconds').value = t1.seconds;
-      }
+      if (safeEl('dps1Seconds')) safeEl('dps1Seconds').value = t1.seconds;
       if (safeEl('dps1Damage')) safeEl('dps1Damage').value = t1.totalDamage;
       if (safeEl('dps1Buffs')) safeEl('dps1Buffs').value = t1.buffs;
 
       if (safeEl('dps2Preset')) safeEl('dps2Preset').value = t2Preset;
-      if (safeEl('dps2Seconds')) {
-        safeEl('dps2Seconds').disabled = false;
-        safeEl('dps2Seconds').readOnly = false;
-        safeEl('dps2Seconds').value = t2.seconds;
-      }
+      if (safeEl('dps2Seconds')) safeEl('dps2Seconds').value = t2.seconds;
       if (safeEl('dps2Damage')) safeEl('dps2Damage').value = t2.totalDamage;
       if (safeEl('dps2Buffs')) safeEl('dps2Buffs').value = t2.buffs;
 
-      setArtifactPerksState(b.artifact);
-      if (safeEl('editDimUrl')) safeEl('editDimUrl').value = b.dimUrl;
+      setArtifactPerksState(isBlankNew ? '' : b.artifact);
+      if (safeEl('editDimUrl')) safeEl('editDimUrl').value = isBlankNew ? '' : b.dimUrl;
     }
 
    function openNewBuildModal() {
