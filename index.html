@@ -4144,55 +4144,251 @@ const GOOGLE_DIM_PROXY_URL = '/api/dim';
       `;
     }
 
-    function renderFireteamView() {
-      let totalDmg = 0;
-      const fallbackPool = appState.builds.length ? appState.builds : DEFAULT_BUILDS.map(normalizeBuildRecord);
+    function setFireteamLabBuild(labIndex, playerName, buildId) {
+  ensureFireteamDpsState();
+  const lab = appState.fireteamTestLabs[labIndex];
+  if (!lab) return;
+  lab.builds[playerName] = buildId;
+  saveState();
+  renderCurrentView();
+}
 
-      const slots = [0, 1, 2].map(idx => {
-        const chosen = fallbackPool.find(b => b.id === fireteamSlots[idx]) || fallbackPool[idx % fallbackPool.length];
-        if (chosen) fireteamSlots[idx] = chosen.id;
-        const best = chosen ? [...(chosen.dpsTests || [])].sort((a, b) => b.totalDamage - a.totalDamage)[0] : null;
-        const dmg = best ? Number(best.totalDamage) : 0;
-        totalDmg += dmg;
+function setFireteamLabTimerPreset(labIndex, preset) {
+  ensureFireteamDpsState();
+  const lab = appState.fireteamTestLabs[labIndex];
+  if (!lab) return;
+  const normalized = normalizeTimerPreset ? normalizeTimerPreset(preset) : preset;
+  lab.timerPreset = normalized;
+  if (normalized !== 'Custom') {
+    lab.seconds = getTimerDefaultSeconds(normalized);
+  }
+  saveState();
+  renderCurrentView();
+}
 
-        return `
-          <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase text-amber-300">Guardian Slot ${idx + 1}</span>
-              <span class="font-d2 text-xl font-bold text-emerald-400">${formatNumber(dmg)}</span>
-            </div>
-            <select onchange="fireteamSlots[${idx}]=this.value; renderCurrentView();" class="w-full bg-d2-card border border-d2-border rounded-xl px-3 py-2 text-xs text-white">
-              ${fallbackPool.map(b => `<option value="${escapeHtml(b.id)}" ${chosen && chosen.id === b.id ? 'selected' : ''}>${escapeHtml(b.player)} (${escapeHtml(b.guardianClass)}) &mdash; ${escapeHtml(b.name)}</option>`).join('')}
-            </select>
-            ${chosen ? `
-              <div class="text-xs text-slate-300 bg-d2-card p-3 rounded-xl border border-d2-border space-y-1">
-                <div><span class="text-slate-500">Guardian:</span> <span class="font-semibold text-white">${escapeHtml(chosen.player)} (${escapeHtml(chosen.guardianClass)})</span></div>
-                <div><span class="text-slate-500">Subclass:</span> ${escapeHtml(chosen.subclass)} (${escapeHtml(chosen.super)})</div>
-                <div><span class="text-slate-500">Exotic:</span> <span class="text-amber-300">${escapeHtml(chosen.exoticArmor)}</span></div>
-                <div><span class="text-slate-500">Armor Set:</span> <span class="text-sky-300">${escapeHtml(formatArmorSetBadge(chosen.armorSetName, chosen.armorSetPieces))}</span></div>
-                <div><span class="text-slate-500">Heavy:</span> ${escapeHtml(chosen.weapons.heavy.name)} (${escapeHtml(chosen.weapons.heavy.element)})</div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+function updateFireteamLabField(labIndex, fieldPath, value) {
+  ensureFireteamDpsState();
+  const lab = appState.fireteamTestLabs[labIndex];
+  if (!lab) return;
 
-      return `
-        <div class="space-y-6 animate-fade-slide">
-          <div class="bg-gradient-to-r from-amber-500/15 via-d2-panel to-sky-500/15 border border-amber-400/40 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#128293; 3-Loadout Combined Boss DPS Planner</h2>
-              <p class="text-xs text-slate-400">Combine three loadouts across Ty (Warlock), Karson (Titan), and Konner (Hunter) to preview total phase damage.</p>
-            </div>
-            <div class="sm:text-right">
-              <div class="text-[11px] font-bold uppercase text-amber-300">Combined Phase Damage</div>
-              <div class="font-d2 text-4xl font-extrabold text-emerald-400">${formatNumber(totalDmg)}</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">${slots}</div>
-        </div>
-      `;
+  if (fieldPath === 'seconds') {
+    lab.seconds = value;
+  } else if (fieldPath === 'totalDamage') {
+    lab.totalDamage = value;
+  } else if (fieldPath.startsWith('individualDamage.')) {
+    const pName = fieldPath.split('.')[1];
+    if (pName && lab.individualDamage && pName in lab.individualDamage) {
+      lab.individualDamage[pName] = value;
     }
+  }
+
+  saveState();
+  renderCurrentView();
+}
+
+function clearFireteamLab(labIndex) {
+  ensureFireteamDpsState();
+  appState.fireteamTestLabs[labIndex] = createDefaultFireteamLab(labIndex);
+  saveState();
+  renderCurrentView();
+  if (typeof showToast === 'function') {
+    showToast(`Cleared Fireteam DPS Lab ${labIndex + 1}`, 'info');
+  }
+}
+
+function renderFireteamLabCard(lab, idx, allBuilds) {
+  const playerConfigs = [
+    { name: 'Ty', classLabel: 'Warlock', colorClass: 'text-sky-400', borderClass: 'border-sky-500/30' },
+    { name: 'Karson', classLabel: 'Titan', colorClass: 'text-rose-400', borderClass: 'border-rose-500/30' },
+    { name: 'Konner', classLabel: 'Hunter', colorClass: 'text-amber-400', borderClass: 'border-amber-500/30' }
+  ];
+
+  const seconds = Math.max(1, Number(lab.seconds) || getTimerDefaultSeconds(lab.timerPreset));
+  const totalDmgNum = Math.max(0, Number(lab.totalDamage) || 0);
+  const fireteamDps = lab.totalDamage !== '' && !Number.isNaN(Number(lab.totalDamage))
+    ? Math.round(totalDmgNum / seconds)
+    : 0;
+
+  const playerColumnsHtml = playerConfigs.map(pCfg => {
+    const playerBuilds = allBuilds.filter(b => (b.player || '').toLowerCase() === pCfg.name.toLowerCase());
+    const buildPool = playerBuilds.length ? playerBuilds : allBuilds;
+    const selectedId = lab.builds?.[pCfg.name] || '';
+    const chosen = buildPool.find(b => b.id === selectedId) || null;
+    const exoticWep = chosen
+      ? [chosen.weapons?.primary, chosen.weapons?.secondary, chosen.weapons?.heavy].find(w => w && w.exotic && w.name)
+      : null;
+
+    const rawIndiv = lab.individualDamage?.[pCfg.name] ?? '';
+    const indivNum = Math.max(0, Number(rawIndiv) || 0);
+    const indivDps = rawIndiv !== '' && !Number.isNaN(Number(rawIndiv))
+      ? Math.round(indivNum / seconds)
+      : 0;
+
+    const optionsHtml = [
+      `<option value="">-- Select ${escapeHtml(pCfg.name)} (${escapeHtml(pCfg.classLabel)}) Build --</option>`,
+      ...buildPool.map(b => {
+        const isSel = chosen && chosen.id === b.id ? ' selected' : '';
+        return `<option value="${escapeHtml(b.id)}"${isSel}>${escapeHtml(b.name || 'Unnamed Build')} (${escapeHtml(b.subclass || '')})</option>`;
+      })
+    ].join('');
+
+    return `
+      <div class="bg-d2-card border ${pCfg.borderClass} rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider ${pCfg.colorClass}">
+              ${escapeHtml(pCfg.name)} <span class="text-slate-400 font-semibold">(${escapeHtml(pCfg.classLabel)})</span>
+            </span>
+            <span class="text-[11px] font-bold text-sky-300">${formatNumber(indivDps)} DPS</span>
+          </div>
+
+          <select
+            onchange="setFireteamLabBuild(${idx}, '${escapeHtml(pCfg.name)}', this.value)"
+            class="w-full bg-d2-panel border border-d2-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            ${optionsHtml}
+          </select>
+
+          ${chosen ? `
+            <div class="bg-d2-panel/80 border border-d2-border/70 rounded-lg p-2.5 text-[11px] space-y-1 text-slate-300">
+              <div class="font-bold text-white truncate">${escapeHtml(chosen.name || 'Unnamed Build')}</div>
+              <div class="text-slate-400 truncate">
+                ${escapeHtml(chosen.subclass || 'No Subclass')}${chosen.super ? ` &bull; ${escapeHtml(chosen.super)}` : ''}
+              </div>
+              <div class="text-amber-300/90 truncate">
+                Armor: ${escapeHtml(chosen.exoticArmor || 'None')}
+              </div>
+              <div class="text-sky-300/90 truncate">
+                Exotic Weapon: ${escapeHtml(exoticWep ? exoticWep.name : 'None')}
+              </div>
+            </div>
+          ` : `
+            <div class="bg-d2-panel/40 border border-dashed border-d2-border/70 rounded-lg p-2.5 text-[11px] text-slate-500">
+              Pick a build to preview subclass, super, exotic armor, and exotic weapon.
+            </div>
+          `}
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            ${escapeHtml(pCfg.name)} Individual Damage
+          </label>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0"
+            value="${escapeHtml(String(rawIndiv))}"
+            onchange="updateFireteamLabField(${idx}, 'individualDamage.${escapeHtml(pCfg.name)}', this.value)"
+            class="w-full bg-d2-panel border border-d2-border rounded-xl px-3 py-2 text-xs text-white font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const presets = ['Well Timer', 'Short Phase', 'Long Phase', 'Custom'];
+  const presetOptionsHtml = presets.map(p =>
+    `<option value="${escapeHtml(p)}"${lab.timerPreset === p ? ' selected' : ''}>${escapeHtml(p)}</option>`
+  ).join('');
+
+  return `
+    <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-d2-border pb-4">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 font-d2 text-xs font-extrabold uppercase text-amber-300">
+            DPS Test Lab ${idx + 1}
+          </span>
+          <span class="text-xs text-slate-400">Select 3 builds, enter timer &amp; damage numbers, or save snapshot to Top 3.</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button"
+            onclick="clearFireteamLab(${idx})"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-d2-card border border-d2-border text-slate-300 hover:text-white transition">
+            Clear Lab
+          </button>
+          <button type="button"
+            onclick="saveFireteamLabToRankings(${idx})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+            Save to Rankings
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-d2-card/70 border border-d2-border rounded-xl p-3.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Timer Preset</label>
+          <select
+            onchange="setFireteamLabTimerPreset(${idx}, this.value)"
+            class="w-full bg-d2-panel border border-d2-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            ${presetOptionsHtml}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Duration (Seconds)</label>
+          <input
+            type="number"
+            min="1"
+            step="0.5"
+            value="${escapeHtml(String(lab.seconds ?? ''))}"
+            onchange="updateFireteamLabField(${idx}, 'seconds', this.value)"
+            class="w-full bg-d2-panel border border-d2-border rounded-xl px-3 py-2 text-xs text-white font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fireteam Total Damage</label>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0"
+            value="${escapeHtml(String(lab.totalDamage ?? ''))}"
+            onchange="updateFireteamLabField(${idx}, 'totalDamage', this.value)"
+            class="w-full bg-d2-panel border border-d2-border rounded-xl px-3 py-2 text-xs text-emerald-300 font-bold focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div class="bg-d2-panel border border-d2-border rounded-xl px-3.5 py-2 flex flex-col justify-center">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Auto Fireteam DPS</span>
+          <span class="font-d2 text-lg font-bold text-sky-300">${formatNumber(fireteamDps)}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${playerColumnsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderFireteamView() {
+  ensureFireteamDpsState();
+  const allBuilds = appState.builds && appState.builds.length
+    ? appState.builds
+    : DEFAULT_BUILDS.map(normalizeBuildRecord);
+
+  const labsHtml = appState.fireteamTestLabs
+    .map((lab, idx) => renderFireteamLabCard(lab, idx, allBuilds))
+    .join('');
+
+  return `
+    <div class="space-y-6 animate-fade-slide">
+      <div class="bg-gradient-to-r from-amber-500/15 via-d2-panel to-sky-500/15 border border-amber-400/40 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-d2 text-2xl font-bold text-white uppercase">&#128293; Fireteam DPS Test Labs &amp; Top 3 Rankings</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            5 independent test labs for Ty, Karson, and Konner with auto-calculated DPS and per-timer Top 3 frozen snapshots.
+          </p>
+        </div>
+      </div>
+
+      ${renderFireteamTop3Section()}
+
+      <div class="space-y-5">
+        ${labsHtml}
+      </div>
+    </div>
+  `;
+}
 
     function renderArmorView() {
       return `
