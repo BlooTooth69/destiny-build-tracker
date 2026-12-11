@@ -2099,19 +2099,85 @@ weapons: {
       return runs.slice(0, 5);
     }
 
+    function getTop5RankingsForTimer(timerPreset) {
+      const normalizedPreset = normalizeTimerPreset(timerPreset);
+      const players = ['Ty', 'Karson', 'Konner'];
+      const candidateRuns = [];
+
+      for (const b of (appState.builds || [])) {
+        const playerName = normalizePlayerOption(b.player);
+        const tests = Array.isArray(b.dpsTests) ? b.dpsTests : [];
+
+        for (const t of tests) {
+          const tPreset = normalizeTimerPreset(t.preset || t.label || 'Well Timer');
+          if (tPreset !== normalizedPreset) continue;
+
+          const totalDamage = Number(t.totalDamage) || 0;
+          if (totalDamage <= 0) continue;
+
+          const seconds = Number(t.seconds) || (
+            normalizedPreset === 'Well Timer' ? 30 :
+            normalizedPreset === 'Short Phase' ? 20 :
+            normalizedPreset === 'Long Phase' ? 45 : 30
+          );
+          const dps = Number(t.dps) > 0
+            ? Number(t.dps)
+            : (seconds > 0 ? Math.round(totalDamage / seconds) : totalDamage);
+
+          candidateRuns.push({
+            buildId: b.id,
+            player: playerName,
+            buildName: b.name || 'Untitled Build',
+            totalDamage,
+            dps,
+            seconds,
+            preset: normalizedPreset,
+            subclass: b.subclass || '',
+            super: b.super || '',
+            exoticArmor: b.exoticArmor || '',
+            heavyWeapon: b.weapons?.heavy?.name || '',
+            topStats: b.topStats || b.statsSummary || ''
+          });
+        }
+      }
+
+      // Top 5 highest Total Damage entries per player (Ty, Karson, Konner) -> up to 15 slots per timer
+      const perPlayerTop5 = [];
+      for (const p of players) {
+        const topForPlayer = candidateRuns
+          .filter(run => run.player === p)
+          .sort((a, b) => b.totalDamage - a.totalDamage)
+          .slice(0, 5);
+        perPlayerTop5.push(...topForPlayer);
+      }
+
+      return perPlayerTop5
+        .sort((a, b) => b.totalDamage - a.totalDamage)
+        .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+    }
+
     function renderRankingsView() {
       const presets = DPS_TIMER_PRESET_OPTIONS;
       selectedRankingTimer = normalizeTimerPreset(selectedRankingTimer);
-      const top5 = getTop5RankingsForTimer(selectedRankingTimer);
+      const allSlots = getTop5RankingsForTimer(selectedRankingTimer);
+      const visibleSlots = selectedRosterFilter === 'All'
+        ? allSlots
+        : allSlots.filter(r => r.player === selectedRosterFilter);
+
+      const tyCount = allSlots.filter(r => r.player === 'Ty').length;
+      const karsonCount = allSlots.filter(r => r.player === 'Karson').length;
+      const konnerCount = allSlots.filter(r => r.player === 'Konner').length;
 
       return `
         <div class="space-y-6 animate-fade-slide">
           <div class="bg-d2-panel border border-d2-border rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <h2 class="font-d2 text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide flex items-center gap-2">
-                <span>&#127942;</span> Top 5 DPS Runs (${escapeHtml(selectedRosterFilter)}) &mdash; ${escapeHtml(selectedRankingTimer)}
+                <span>&#127942;</span> Top 5 Per Player DPS (${escapeHtml(selectedRosterFilter)}) &mdash; ${escapeHtml(selectedRankingTimer)}
               </h2>
-              <p class="text-xs text-slate-400 mt-1">Automatically ranks the top 5 highest Total Damage runs across DPS Test Lab 1 &amp; Lab 2 for the active timer.</p>
+              <p class="text-xs text-slate-400 mt-1">
+                Top 5 highest Total Damage runs per Guardian (Ty, Karson, Konner &mdash; up to 15 slots) for ${escapeHtml(selectedRankingTimer)} · Active: <strong class="text-amber-400">${allSlots.length}/15</strong> (Ty ${tyCount}/5, Karson ${karsonCount}/5, Konner ${konnerCount}/5)
+              </p>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -2145,49 +2211,28 @@ weapons: {
                     <th class="py-3.5 px-4">Subclass / Super</th>
                     <th class="py-3.5 px-4">Exotic Armor &amp; Heavy</th>
                     <th class="py-3.5 px-4">Top 3 Stats</th>
-                    <th class="py-3.5 px-4">Buffs &amp; Debuffs</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-d2-border/60 text-xs">
-                  ${top5.length === 0 ? `
+                  ${visibleSlots.length === 0 ? `
                     <tr>
-                      <td colspan="10" class="py-12 text-center text-slate-400">
-                        No DPS runs logged for <span class="text-white font-semibold">${escapeHtml(selectedRankingTimer)}</span> yet. Inspect a build and use Edit Build &amp; DPS to log a run.
+                      <td colspan="9" class="py-10 px-4 text-center text-slate-400">
+                        No DPS runs recorded for <strong class="text-white">${escapeHtml(selectedRankingTimer)}</strong> yet.
                       </td>
                     </tr>
-                  ` : top5.map((row, idx) => {
-                    const rank = idx + 1;
-                    const medal = rank === 1 ? '&#129351; #1' : rank === 2 ? '&#129352; #2' : rank === 3 ? '&#129353; #3' : `#${rank}`;
-                    const sub = getSubclassStyle(row.subclass);
-                    return `
-                      <tr class="${rank === 1 ? 'bg-amber-500/[0.06]' : 'hover:bg-d2-card/60'} transition">
-                        <td class="py-3.5 px-4 text-center font-d2 font-extrabold text-base ${rank === 1 ? 'text-amber-300' : 'text-slate-200'}">${medal}</td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${getPlayerBadgeStyle(row.player)}">${escapeHtml(row.player)}</span>
-                        </td>
-                        <td class="py-3.5 px-4">
-                          <button type="button" onclick="openInspectModal('${escapeJsSingle(row.buildId)}')" class="font-bold text-white hover:text-d2-exotic underline decoration-slate-600 hover:decoration-amber-400 text-left">
-                            ${escapeHtml(row.buildName)}
-                          </button>
-                          <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${escapeHtml(row.labLabel)}</span>
-                        </td>
-                        <td class="py-3.5 px-4 font-d2 text-lg font-extrabold text-emerald-400 whitespace-nowrap">${formatNumber(row.totalDamage)}</td>
-                        <td class="py-3.5 px-4 font-semibold text-sky-300 whitespace-nowrap">${formatNumber(row.dps)}/s</td>
-                        <td class="py-3.5 px-4 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(row.seconds)}s</td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${sub.bg} ${sub.color} ${sub.border}">${sub.icon} ${escapeHtml(row.subclass)}</span>
-                          <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(row.super)}</div>
-                        </td>
-                        <td class="py-3.5 px-4">
-                          <div class="text-amber-300 font-semibold">${escapeHtml(row.exoticArmor)}</div>
-                          <div class="text-[10px] text-sky-300">${escapeHtml(row.armorSetBadge)}</div>
-                          <div class="text-[11px] ${row.heavyExotic ? 'text-d2-exotic font-semibold' : 'text-slate-300'}">${escapeHtml(row.heavyWeapon)} (${escapeHtml(row.heavyElement)})</div>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-slate-200">${escapeHtml(row.top3Stats)}</td>
-                        <td class="py-3.5 px-4 text-slate-300 max-w-[240px]">${escapeHtml(row.buffs)}</td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ` : visibleSlots.map((row, idx) => `
+                    <tr class="hover:bg-d2-hover/40 transition cursor-pointer" onclick="openInspectBuildModal('${escapeJsSingle(row.buildId)}')">
+                      <td class="py-3.5 px-4 text-center font-bold text-amber-400">#${idx + 1}</td>
+                      <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(row.player)}</td>
+                      <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(row.buildName)}</td>
+                      <td class="py-3.5 px-4 font-bold text-emerald-400">${Number(row.totalDamage).toLocaleString()}</td>
+                      <td class="py-3.5 px-4 font-semibold text-sky-300">${Number(row.dps).toLocaleString()}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(String(row.seconds))}s</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(row.subclass)}${row.super ? ` / ${escapeHtml(row.super)}` : ''}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml([row.exoticArmor, row.heavyWeapon].filter(Boolean).join(' · ') || '—')}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(row.topStats || '—')}</td>
+                    </tr>
+                  `).join('')}
                 </tbody>
               </table>
             </div>
