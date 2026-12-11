@@ -740,6 +740,19 @@
         <!-- Searchable Multi-Select Artifact Perks + DIM URL -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
+            <div class="mb-3">
+          <label for="buildArtifactSelect" class="block text-xs font-semibold text-slate-400 mb-1">Artifact</label>
+          <select id="buildArtifactSelect" class="w-full bg-d2-card border border-d2-border focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition">
+            <option value="">Select Artifact...</option>
+            <option value="Encrypted Data Disk">Encrypted Data Disk</option>
+            <option value="Hunter's Journal">Hunter's Journal</option>
+            <option value="Implement of Curiosity">Implement of Curiosity</option>
+            <option value="NPA Repulsion Regulator">NPA Repulsion Regulator</option>
+            <option value="Queensfoil Censer">Queensfoil Censer</option>
+            <option value="Slayer Baron Apothecary Satchel">Slayer Baron Apothecary Satchel</option>
+            <option value="Tablet of Ruin">Tablet of Ruin</option>
+          </select>
+        </div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Artifact Perks (Searchable Multi-Select)</label>
             <div id="artifactMultiSelectContainer" class="relative">
               <div onclick="toggleArtifactDropdown(event)"
@@ -855,6 +868,16 @@
       'Short Phase',
       'Long Phase',
       'Custom'
+    ];
+    
+    const ARTIFACT_OPTIONS = [
+      'Encrypted Data Disk',
+      'Hunter\'s Journal',
+      'Implement of Curiosity',
+      'NPA Repulsion Regulator',
+      'Queensfoil Censer',
+      'Slayer Baron Apothecary Satchel',
+      'Tablet of Ruin'
     ];
 
     function normalizeTimerPreset(rawPreset) {
@@ -3251,6 +3274,7 @@ function populateBuildForm(data, isBlankNew = false) {
 
       setArtifactPerksState(isBlankNew ? '' : b.artifact);
       if (safeEl('editDimUrl')) safeEl('editDimUrl').value = isBlankNew ? '' : b.dimUrl;
+      if (safeEl('buildArtifactSelect')) safeEl('buildArtifactSelect').value = isBlankNew ? '' : (b.artifactName || '');
     }
 
    function openNewBuildModal() {
@@ -3295,6 +3319,7 @@ function populateBuildForm(data, isBlankNew = false) {
             { preset: 'Well Timer', seconds: 30, totalDamage: '', buffs: '' },
             { preset: 'Short Phase', seconds: 20, totalDamage: '', buffs: '' }
           ],
+          artifactName: '',
           artifact: '',
           dimUrl: ''
         },
@@ -3402,6 +3427,7 @@ function populateBuildForm(data, isBlankNew = false) {
             buffs: (safeEl('dps2Buffs')?.value || '').trim()
           }
         ],
+        artifactName: (safeEl('buildArtifactSelect')?.value || '').trim(),
         artifact: (safeEl('editArtifact')?.value || '').trim(),
         dimUrl: (safeEl('editDimUrl')?.value || '').trim() || 'https://app.destinyitemmanager.com/'
       });
