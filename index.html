@@ -2099,6 +2099,38 @@ weapons: {
       return runs.slice(0, 5);
     }
 
+    function getPlayerRankColorClass(playerName) {
+      const p = normalizePlayerOption(playerName);
+      if (p === 'Konner') return 'text-orange-400';
+      if (p === 'Ty') return 'text-sky-400';
+      if (p === 'Karson') return 'text-rose-400';
+      return 'text-white';
+    }
+
+    function getBuildExoticWeaponName(build) {
+      const w = build?.weapons || {};
+      const slots = [w.primary, w.secondary, w.heavy].filter(Boolean);
+      const markedExotic = slots.find(slot => slot.exotic && slot.name);
+      if (markedExotic) return markedExotic.name.trim();
+
+      const knownExoticNames = [
+        'tractor cannon', 'one thousand voices', 'the lament', 'edge transit', 'whisper of the worm',
+        'divinity', 'conditional finality', 'buried bloodline', 'outbreak perfected', 'still hunt',
+        'izanagi', 'witherhoard', 'anarchy', 'deathbringer', 'gjallarhorn', 'parasite',
+        'thunderlord', 'sweet business', 'monte carlo', 'sunshot', 'graviton lance', 'riskrunner',
+        'le monarque', 'tarrabah', 'vex mythoclast', 'collective obligation', 'ruinous effigy',
+        'lord of wolves', 'merciless', 'telesto'
+      ];
+      for (const slot of slots) {
+        const name = String(slot.name || '').trim();
+        if (!name) continue;
+        if (knownExoticNames.some(ex => name.toLowerCase().includes(ex))) {
+          return name;
+        }
+      }
+      return '';
+    }
+
     function getTop5RankingsForTimer(timerPreset) {
       const normalizedPreset = normalizeTimerPreset(timerPreset);
       const players = ['Ty', 'Karson', 'Konner'];
@@ -2135,13 +2167,11 @@ weapons: {
             subclass: b.subclass || '',
             super: b.super || '',
             exoticArmor: b.exoticArmor || '',
-            heavyWeapon: b.weapons?.heavy?.name || '',
-            topStats: b.topStats || b.statsSummary || ''
+            exoticWeapon: getBuildExoticWeaponName(b)
           });
         }
       }
 
-      // Top 5 highest Total Damage entries per player (Ty, Karson, Konner) -> up to 15 slots per timer
       const perPlayerTop5 = [];
       for (const p of players) {
         const topForPlayer = candidateRuns
@@ -2176,7 +2206,7 @@ weapons: {
                 <span>&#127942;</span> Top 5 Per Player DPS (${escapeHtml(selectedRosterFilter)}) &mdash; ${escapeHtml(selectedRankingTimer)}
               </h2>
               <p class="text-xs text-slate-400 mt-1">
-                Top 5 highest Total Damage runs per Guardian (Ty, Karson, Konner &mdash; up to 15 slots) for ${escapeHtml(selectedRankingTimer)} · Active: <strong class="text-amber-400">${allSlots.length}/15</strong> (Ty ${tyCount}/5, Karson ${karsonCount}/5, Konner ${konnerCount}/5)
+                Top 5 highest Total Damage runs per Guardian (<span class="text-sky-400 font-semibold">Ty</span>, <span class="text-rose-400 font-semibold">Karson</span>, <span class="text-orange-400 font-semibold">Konner</span> &mdash; up to 15 slots) for ${escapeHtml(selectedRankingTimer)} · Active: <strong class="text-amber-400">${allSlots.length}/15</strong> (Ty ${tyCount}/5, Karson ${karsonCount}/5, Konner ${konnerCount}/5)
               </p>
             </div>
 
@@ -2199,7 +2229,7 @@ weapons: {
 
           <div class="bg-d2-panel border border-d2-border rounded-2xl overflow-hidden shadow-xl">
             <div class="overflow-x-auto custom-scrollbar">
-              <table class="w-full text-left border-collapse min-w-[1050px]">
+              <table class="w-full text-left border-collapse min-w-[920px]">
                 <thead>
                   <tr class="bg-[#161d2c] border-b border-d2-border text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     <th class="py-3.5 px-4 text-center w-20">Rank</th>
@@ -2209,28 +2239,26 @@ weapons: {
                     <th class="py-3.5 px-4">DPS</th>
                     <th class="py-3.5 px-4">Timer</th>
                     <th class="py-3.5 px-4">Subclass / Super</th>
-                    <th class="py-3.5 px-4">Exotic Armor &amp; Heavy</th>
-                    <th class="py-3.5 px-4">Top 3 Stats</th>
+                    <th class="py-3.5 px-4">Exotic Armor &amp; Exotic Weapon</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-d2-border/60 text-xs">
                   ${visibleSlots.length === 0 ? `
                     <tr>
-                      <td colspan="9" class="py-10 px-4 text-center text-slate-400">
+                      <td colspan="8" class="py-10 px-4 text-center text-slate-400">
                         No DPS runs recorded for <strong class="text-white">${escapeHtml(selectedRankingTimer)}</strong> yet.
                       </td>
                     </tr>
                   ` : visibleSlots.map((row, idx) => `
                     <tr class="hover:bg-d2-hover/40 transition cursor-pointer" onclick="openInspectBuildModal('${escapeJsSingle(row.buildId)}')">
                       <td class="py-3.5 px-4 text-center font-bold text-amber-400">#${idx + 1}</td>
-                      <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(row.player)}</td>
+                      <td class="py-3.5 px-4 font-bold ${getPlayerRankColorClass(row.player)}">${escapeHtml(row.player)}</td>
                       <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(row.buildName)}</td>
                       <td class="py-3.5 px-4 font-bold text-emerald-400">${Number(row.totalDamage).toLocaleString()}</td>
                       <td class="py-3.5 px-4 font-semibold text-sky-300">${Number(row.dps).toLocaleString()}</td>
                       <td class="py-3.5 px-4 text-slate-300">${escapeHtml(String(row.seconds))}s</td>
                       <td class="py-3.5 px-4 text-slate-300">${escapeHtml(row.subclass)}${row.super ? ` / ${escapeHtml(row.super)}` : ''}</td>
-                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml([row.exoticArmor, row.heavyWeapon].filter(Boolean).join(' · ') || '—')}</td>
-                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml(row.topStats || '—')}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHtml([row.exoticArmor, row.exoticWeapon].filter(Boolean).join(' · ') || '—')}</td>
                     </tr>
                   `).join('')}
                 </tbody>
